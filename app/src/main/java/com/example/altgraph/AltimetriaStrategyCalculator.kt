@@ -1842,6 +1842,11 @@ class AltimetriaStrategyCalculator {
     private var avgSpeedEma = 0.0
     private var avgSpeedEmaMs = 0L
     private var movingSeconds = 0.0
+    private var movingMeters = 0.0
+
+    // Media en movimiento propia, usada si el stream de Karoo no da velocidad media
+    val fallbackAverageSpeed: Double
+        get() = if (movingSeconds > 5.0) movingMeters / movingSeconds else 0.0
 
     private fun updateAvgSpeed() {
         val now = System.currentTimeMillis()
@@ -1852,7 +1857,10 @@ class AltimetriaStrategyCalculator {
         }
         val dt = ((now - avgSpeedEmaMs) / 1000.0).coerceIn(0.0, 5.0)
         avgSpeedEmaMs = now
-        if (currentSpeed > 0.8) movingSeconds += dt
+        if (currentSpeed > 0.8) {
+            movingSeconds += dt
+            movingMeters += currentSpeed * dt
+        }
         if (currentSpeed > 1.0) {
             val a = 1.0 - Math.exp(-dt / 600.0)
             avgSpeedEma = if (avgSpeedEma <= 0.0) currentSpeed else avgSpeedEma + a * (currentSpeed - avgSpeedEma)
