@@ -29,6 +29,19 @@ private const val FIT_AXIS_REFIT_PEAK = 0.95f // se reajusta el eje en cuanto la
 private const val FIT_AXIS_MIN_SPAN_M = 30f
 private const val FIT_AXIS_MAX_SPAN_M = 100f
 private const val FIT_AXIS_HYSTERESIS = 0.20f
+private const val FIT_AXIS_MIN_MARGIN = 0.05f // el terreno más bajo queda al menos a esta fracción del eje sobre el fondo
+private const val FIT_AXIS_ANIM_TAU_S = 1f // constante de tiempo de la transición del eje
+
+private class FitAxisPreset(val placement: Float, val cap: Float, val hysteresis: Float, val minSpan: Float)
+
+// Mismo orden que el desplegable de ajustes: equilibrado, bajo, alto, relieve, estable
+private val FIT_AXIS_PRESETS = arrayOf(
+    FitAxisPreset(FIT_AXIS_PLACEMENT, FIT_AXIS_CAP, FIT_AXIS_HYSTERESIS, FIT_AXIS_MIN_SPAN_M),
+    FitAxisPreset(0.30f, 0.55f, FIT_AXIS_HYSTERESIS, FIT_AXIS_MIN_SPAN_M),
+    FitAxisPreset(0.60f, 0.75f, FIT_AXIS_HYSTERESIS, FIT_AXIS_MIN_SPAN_M),
+    FitAxisPreset(0.45f, 0.80f, FIT_AXIS_HYSTERESIS, 20f),
+    FitAxisPreset(FIT_AXIS_PLACEMENT, FIT_AXIS_CAP, 0.35f, FIT_AXIS_MIN_SPAN_M)
+)
 
 // Anchura de sub-bloque (px) por debajo de la cual el modo "auto" fusiona bloques vecinos del mismo color
 private const val MERGE_AUTO_MAX_BLOCK_PX = 56f
@@ -1630,18 +1643,20 @@ class Altimetria3DView @JvmOverloads constructor(
             val fitRange = (medMax - medMin).coerceAtLeast(0f)
             // Eje ajustado a la ventana visible: tramo mínimo que crece con el zoom, redondeado a 5 m,
             // con el perfil en la parte alta del eje (FIT_AXIS_HEADROOM de la altura) para dejar aire arriba
-            val minSpan = (maxPeakHeight * totalMetersAhead.toFloat() / (w * AppPreferences.getInstance(context).chartExaggeration.toFloat())).coerceIn(FIT_AXIS_MIN_SPAN_M, FIT_AXIS_MAX_SPAN_M)
-            val span = (Math.ceil((maxOf(fitRange / FIT_AXIS_CAP, minSpan) / 5f).toDouble()) * 5.0).toFloat()
+            val prefsNow = AppPreferences.getInstance(context)
+            val preset = FIT_AXIS_PRESETS[prefsNow.chartAxisPreset]
+            val minSpan = (maxPeakHeight * totalMetersAhead.toFloat() / (w * prefsNow.chartExaggeration.toFloat())).coerceIn(preset.minSpan, FIT_AXIS_MAX_SPAN_M)
+            val span = (Math.ceil((maxOf(fitRange / preset.cap, minSpan) / 5f).toDouble()) * 5.0).toFloat()
             // Histéresis: se mantiene el eje mientras los datos quepan, la cima no pase del 70 % de la altura
-            // y el tramo nuevo no difiera más del 20 %
+            // y el tramo nuevo no difiera más de la histéresis del preset
             val stillFits = fitAxisSpan > 0f &&
                 medMin >= fitAxisMin && medMax <= fitAxisMin + fitAxisSpan &&
                 (medMax - fitAxisMin) <= fitAxisSpan * FIT_AXIS_REFIT_PEAK &&
-                abs(span - fitAxisSpan) <= fitAxisSpan * FIT_AXIS_HYSTERESIS
+                abs(span - fitAxisSpan) <= fitAxisSpan * preset.hysteresis
             if (!stillFits) {
-                var axisMin = (Math.ceil(((medMax - FIT_AXIS_PLACEMENT * span) / 5f).toDouble()) * 5.0).toFloat()
-                // Si el mínimo queda por debajo del eje, se baja de 5 en 5 hasta que quepa
-                while (medMin < axisMin) axisMin -= 5f
+                var axisMin = (Math.ceil(((medMax - preset.placement * span) / 5f).toDouble()) * 5.0).toFloat()
+                // El terreno más bajo deja al menos un 5 % del eje por debajo: se baja de 5 en 5 hasta que quepa
+                while (medMin < axisMin + FIT_AXIS_MIN_MARGIN * span) axisMin -= 5f
                 // Nivel del mar: si no hay datos negativos, el eje no baja de 0
                 if (rawMinElev >= 0f) axisMin = maxOf(axisMin, 0f)
                 // La parte alta de los datos nunca queda fuera del gráfico
@@ -1649,13 +1664,13 @@ class Altimetria3DView @JvmOverloads constructor(
                 fitAxisMin = axisMin
                 fitAxisSpan = span
             }
-            // Transición suave hacia el eje objetivo (constante de tiempo ~3,5 s) en lugar de saltar de golpe
+            // Transición suave hacia el eje objetivo en lugar de saltar de golpe
             val nowN = System.nanoTime()
             if (animAxisSpan <= 0f || animAxisLastNanos == 0L) {
                 animAxisMin = fitAxisMin; animAxisSpan = fitAxisSpan
             } else {
                 val dt = ((nowN - animAxisLastNanos) / 1e9f).coerceIn(0f, 1.5f)
-                val k = 1f - Math.exp((-dt / 3.5f).toDouble()).toFloat()
+                val k = 1f - Math.exp((-dt / FIT_AXIS_ANIM_TAU_S).toDouble()).toFloat()
                 animAxisMin += (fitAxisMin - animAxisMin) * k
                 animAxisSpan += (fitAxisSpan - animAxisSpan) * k
                 if (abs(fitAxisMin - animAxisMin) < 0.05f && abs(fitAxisSpan - animAxisSpan) < 0.05f) {

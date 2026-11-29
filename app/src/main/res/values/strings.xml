@@ -634,4 +634,11 @@ Terrain files: %3$d (%4$d MB)
     <string name="setting_3d_match_radar_zoom_desc">Synchronizes the 3D Global Route zoom with the Altimetry Radar. Adjusting map zoom with Karoo buttons on the map screen automatically scales the 3D view to the same metric range, even when viewed on a different page.</string>
     <string name="setting_chart_exaggeration">Vertical exaggeration</string>
     <string name="setting_chart_exaggeration_desc">Higher = more pronounced relief in the fitted axis (x15 is the default). Only applies when the axis is fitted to the visible window.</string>
+    <string name="setting_chart_axis_preset">Axis scaling</string>
+    <string name="axis_preset_balanced">Balanced</string>
+    <string name="axis_preset_low">Low profile</string>
+    <string name="axis_preset_high">High profile</string>
+    <string name="axis_preset_relief">Max relief</string>
+    <string name="axis_preset_calm">Steady</string>
+    <string name="setting_chart_axis_preset_desc">Placement of the profile in the fitted axis. Low profile leaves more room under the terrain; Steady changes the axis less often. The lowest terrain always keeps at least 5% of the chart below it.</string>
 </resources>

@@ -607,4 +607,11 @@ Gel?ndedateien: %3$d (%4$d MB)
     <string name="setting_3d_match_radar_zoom_desc">Synchronisiert den Maßstab der 3D-Global-Route mit dem Höhenradar. Wenn der Kartenzoom mit den Tasten geändert wird, passt sich die 3D-Ansicht automatisch derselben Distanz an.</string>
     <string name="setting_chart_exaggeration">Vertikale Überhöhung</string>
     <string name="setting_chart_exaggeration_desc">Höher = ausgeprägteres Relief bei angepasster Achse (x15 ist der Standard). Gilt nur, wenn die Achse an das sichtbare Fenster angepasst ist.</string>
+    <string name="setting_chart_axis_preset">Achsenskalierung</string>
+    <string name="axis_preset_balanced">Ausgewogen</string>
+    <string name="axis_preset_low">Niedriges Profil</string>
+    <string name="axis_preset_high">Hohes Profil</string>
+    <string name="axis_preset_relief">Maximales Relief</string>
+    <string name="axis_preset_calm">Ruhig</string>
+    <string name="setting_chart_axis_preset_desc">Position des Profils in der angepassten Achse. Niedriges Profil lässt mehr Platz unter dem Gelände; Ruhig ändert die Achse seltener. Unter dem tiefsten Gelände bleiben immer mindestens 5 % des Diagramms frei.</string>
 </resources>

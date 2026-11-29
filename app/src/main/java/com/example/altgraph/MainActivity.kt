@@ -532,6 +532,27 @@ class MainActivity : Activity() {
         fitAxisCard.addView(TextView(this).apply {
             text = getString(R.string.setting_chart_exaggeration_desc); textSize = 12f; setTextColor(Color.LTGRAY); setPadding(0, 4, 0, 4)
         })
+        val axisPresetLabels = listOf(
+            R.string.axis_preset_balanced, R.string.axis_preset_low, R.string.axis_preset_high,
+            R.string.axis_preset_relief, R.string.axis_preset_calm
+        ).map { getString(it) }
+        fitAxisCard.addView(TextView(this).apply {
+            text = getString(R.string.setting_chart_axis_preset); textSize = 13f; setTextColor(Color.WHITE); setPadding(0, 12, 0, 0)
+        })
+        fitAxisCard.addView(Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, axisPresetLabels)
+            setSelection(prefs.chartAxisPreset)
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                    (v as? TextView)?.setTextColor(Color.parseColor("#4CAF50"))
+                    if (pos != prefs.chartAxisPreset) prefs.chartAxisPreset = pos
+                }
+                override fun onNothingSelected(p: AdapterView<*>?) {}
+            }
+        })
+        fitAxisCard.addView(TextView(this).apply {
+            text = getString(R.string.setting_chart_axis_preset_desc); textSize = 12f; setTextColor(Color.LTGRAY); setPadding(0, 4, 0, 4)
+        })
         val climbRotate90Card = createCardContainer()
         val climbSwitchRotate90 = Switch(this).apply {
             text = getString(R.string.setting_rotate_90_cw) + getString(R.string.suffix_puertos)

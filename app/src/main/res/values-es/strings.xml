@@ -634,4 +634,11 @@ Archivos de terreno: %3$d (%4$d MB)
     <string name="setting_3d_match_radar_zoom_desc">Sincroniza la escala de la Ruta Global 3D con el Radar Altimétrico. Al cambiar el zoom del mapa con los botones físicos del Karoo en la pantalla del mapa, el 3D adaptará automáticamente su escala a la misma distancia aunque esté en otra página.</string>
     <string name="setting_chart_exaggeration">Exageración vertical</string>
     <string name="setting_chart_exaggeration_desc">Más alto = relieve más marcado en el eje ajustado (x15 por defecto). Solo se aplica con el eje ajustado a la ventana visible.</string>
+    <string name="setting_chart_axis_preset">Escalado del eje</string>
+    <string name="axis_preset_balanced">Equilibrado</string>
+    <string name="axis_preset_low">Perfil bajo</string>
+    <string name="axis_preset_high">Perfil alto</string>
+    <string name="axis_preset_relief">Máximo relieve</string>
+    <string name="axis_preset_calm">Estable</string>
+    <string name="setting_chart_axis_preset_desc">Posición del perfil en el eje ajustado. Perfil bajo deja más espacio bajo el terreno; Estable cambia el eje con menos frecuencia. El terreno más bajo conserva siempre al menos un 5 % del gráfico por debajo.</string>
 </resources>

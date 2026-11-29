@@ -607,4 +607,11 @@ File del terreno: %3$d (%4$d MB)
     <string name="setting_3d_match_radar_zoom_desc">Sincronizza la scala del percorso 3D con il radar altimetrico. Regolando lo zoom della mappa tramite i tasti fisici, la vista 3D si adatterà automaticamente alla stessa distanza metrica anche su un\'altra pagina.</string>
     <string name="setting_chart_exaggeration">Esagerazione verticale</string>
     <string name="setting_chart_exaggeration_desc">Più alto = rilievo più marcato con l\'asse adattato (x15 è il valore predefinito). Si applica solo con l\'asse adattato alla finestra visibile.</string>
+    <string name="setting_chart_axis_preset">Scala dell\'asse</string>
+    <string name="axis_preset_balanced">Bilanciato</string>
+    <string name="axis_preset_low">Profilo basso</string>
+    <string name="axis_preset_high">Profilo alto</string>
+    <string name="axis_preset_relief">Massimo rilievo</string>
+    <string name="axis_preset_calm">Stabile</string>
+    <string name="setting_chart_axis_preset_desc">Posizione del profilo nell\'asse adattato. Profilo basso lascia più spazio sotto il terreno; Stabile cambia l\'asse meno spesso. Il terreno più basso mantiene sempre almeno il 5 % del grafico sotto di sé.</string>
 </resources>

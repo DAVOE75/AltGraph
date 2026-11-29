@@ -607,4 +607,11 @@ Fichiers de terrain : %3$d (%4$d Mo)
     <string name="setting_3d_match_radar_zoom_desc">Synchronise l\'échelle de la Route Globale 3D avec le Radar Altimétrique. Ajuster le zoom de la carte avec les boutons physiques adapte automatiquement l\'échelle 3D à la même distance métrique même sur une autre page.</string>
     <string name="setting_chart_exaggeration">Exagération verticale</string>
     <string name="setting_chart_exaggeration_desc">Plus élevé = relief plus marqué avec l\'axe ajusté (x15 par défaut). S\'applique uniquement quand l\'axe est ajusté à la fenêtre visible.</string>
+    <string name="setting_chart_axis_preset">Échelle de l\'axe</string>
+    <string name="axis_preset_balanced">Équilibré</string>
+    <string name="axis_preset_low">Profil bas</string>
+    <string name="axis_preset_high">Profil haut</string>
+    <string name="axis_preset_relief">Relief maximal</string>
+    <string name="axis_preset_calm">Stable</string>
+    <string name="setting_chart_axis_preset_desc">Position du profil dans l\'axe ajusté. Profil bas laisse plus d\'espace sous le terrain ; Stable change l\'axe moins souvent. Le terrain le plus bas garde toujours au moins 5 % du graphique en dessous.</string>
 </resources>
