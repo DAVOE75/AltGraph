@@ -43,6 +43,16 @@ class AppPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_SHOW_BLOCK_PERCENTAGES, true)
         set(value) = prefs.edit().putBoolean(KEY_SHOW_BLOCK_PERCENTAGES, value).apply()
 
+    // Etiquetas de pendiente del gráfico 3D en porcentajes enteros
+    var roundGradeLabels: Boolean
+        get() = prefs.getBoolean("round_grade_labels", false)
+        set(value) = prefs.edit().putBoolean("round_grade_labels", value).apply()
+
+    // Esquema de color de pendientes: false = AltGraph, true = inspirado en Wahoo
+    var wahooColors: Boolean
+        get() = prefs.getBoolean("wahoo_colors", false)
+        set(value) { prefs.edit().putBoolean("wahoo_colors", value).apply(); GradeColorScale.wahoo = value }
+
     var lookaheadMeters3d: Int
         get() = prefs.getInt(KEY_LOOKAHEAD_METERS_3D, 350)
         set(value) = prefs.edit().putInt(KEY_LOOKAHEAD_METERS_3D, value).apply()
@@ -836,19 +846,35 @@ class AppPreferences(context: Context) {
         const val HEADER_STAT_RIDE_DIST = "ride_dist"
         const val HEADER_STAT_SPEED = "speed"
         const val HEADER_STAT_AVG_SPEED = "avg_speed"
+        // Valores tal cual los publica Karoo (streams); sin dato se muestra "--"
+        const val HEADER_STAT_K_ASCENT = "k_ascent"
+        const val HEADER_STAT_K_GRADE = "k_grade"
+        const val HEADER_STAT_K_NP = "k_np"
+        const val HEADER_STAT_K_ELEV = "k_elev"
+        const val HEADER_STAT_K_SPEED = "k_speed"
+        const val HEADER_STAT_K_DIST = "k_dist"
+        const val HEADER_STAT_K_P2W = "k_p2w"
+        const val HEADER_STAT_K_AVG_POWER = "k_avg_power"
+        const val HEADER_STAT_POWER = "power"
+        const val HEADER_STAT_HR = "hr"
+        const val HEADER_STAT_CADENCE = "cadence"
+        val KAROO_STAT_KEYS = listOf(
+            HEADER_STAT_K_ASCENT, HEADER_STAT_K_GRADE, HEADER_STAT_K_NP, HEADER_STAT_K_ELEV,
+            HEADER_STAT_K_SPEED, HEADER_STAT_K_DIST, HEADER_STAT_K_P2W, HEADER_STAT_K_AVG_POWER
+        )
         // Metricas que tienen sentido sin ruta, en el orden del selector
         val NOROUTE_STAT_KEYS = listOf(
             HEADER_STAT_NONE, HEADER_STAT_CURRENT, HEADER_STAT_AVG, HEADER_STAT_MAX,
             HEADER_STAT_ELEV, HEADER_STAT_RIDE_ASC, HEADER_STAT_RIDE_DIST,
             HEADER_STAT_SPEED, HEADER_STAT_AVG_SPEED
-        )
+        ) + KAROO_STAT_KEYS + listOf(HEADER_STAT_POWER, HEADER_STAT_HR, HEADER_STAT_CADENCE)
         val NOROUTE_DEFAULTS = listOf(HEADER_STAT_RIDE_ASC, HEADER_STAT_ELEV, HEADER_STAT_RIDE_DIST, HEADER_STAT_CURRENT, HEADER_STAT_MAX)
         val HEADER_STAT_KEYS = listOf(
             HEADER_STAT_NONE, HEADER_STAT_CURRENT, HEADER_STAT_AVG, HEADER_STAT_MAX, HEADER_STAT_ROUTE, HEADER_STAT_LEFT, HEADER_STAT_DIST,
             HEADER_STAT_ASC_TOTAL, HEADER_STAT_ASC_LEFT, HEADER_STAT_ELEV, HEADER_STAT_TOP_DIST, HEADER_STAT_TOP_ELEV,
             HEADER_STAT_NEXT_DIST, HEADER_STAT_NEXT_LEN, HEADER_STAT_NEXT_GAIN, HEADER_STAT_NEXT_GRADE,
             HEADER_STAT_RESUPPLY, HEADER_STAT_ETA, HEADER_STAT_PACE
-        )
+        ) + KAROO_STAT_KEYS
         private const val KEY_SHOW_3D_ROUTE_NAME = "show_3d_route_name"
         private const val KEY_SHOW_3D_SCALE_BAR = "show_3d_scale_bar"
         private const val KEY_SHOW_3D_BLOCK_LEGEND = "show_3d_block_legend"

@@ -4,6 +4,20 @@ import android.graphics.Color
 
 object GradeColorScale {
 
+    // Esquema inspirado en Wahoo; se asigna desde los ajustes (AppPreferences.colorScheme)
+    @Volatile var wahoo: Boolean = false
+
+    private fun wahooHex(grade: Double): String = when {
+        grade <= -5.0 -> "#4A4A4A"
+        grade < 0.0 -> "#B8B8B8"
+        grade < 2.0 -> "#8BC34A"
+        grade < 4.0 -> "#2E7D32"
+        grade < 8.0 -> "#FDD835"
+        grade < 12.0 -> "#FB8C00"
+        grade < 20.0 -> "#800020"
+        else -> "#B71C1C"
+    }
+
     /**
      * Obtiene el código hexadecimal del color según la pendiente:
      * - < 0%: Gris claro tirando a blanco
@@ -16,6 +30,7 @@ object GradeColorScale {
      * - > 17%: Negro
      */
     fun getColorHex(grade: Double): String {
+        if (wahoo) return wahooHex(grade)
         return when {
             grade <= -10.0 -> "#041E42" // Descenso pronunciado (Azul marino muy oscuro)
             grade <= -5.0 -> "#004B87" // Descenso medio (Azul oscuro)
@@ -36,6 +51,7 @@ object GradeColorScale {
      * Descents remain blue.
      */
     fun getClimbColorHex(grade: Double): String {
+        if (wahoo) return wahooHex(grade)
         return when {
             grade <= -10.0 -> "#041E42" // Descenso pronunciado
             grade <= -5.0 -> "#004B87" // Descenso medio
@@ -55,7 +71,7 @@ object GradeColorScale {
      * Color para telemetría de texto sobre fondo oscuro (evita texto negro sobre fondo negro)
      */
     fun getTelemetryColor(grade: Double): Int {
-        return if (grade > 17.0) {
+        return if (grade > 17.0 && !wahoo) {
             Color.WHITE
         } else {
             Color.parseColor(getColorHex(grade))

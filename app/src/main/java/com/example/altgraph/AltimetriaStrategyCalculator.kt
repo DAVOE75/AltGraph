@@ -214,6 +214,8 @@ class AltimetriaStrategyCalculator {
     var currentLongitude = 0.0
     var currentSpeed = 0.0
     var rideAverageSpeed = 0.0
+    // Últimos valores de los streams de Karoo para el encabezado 3D (clave = AppPreferences.HEADER_STAT_*)
+    val karooStats = java.util.concurrent.ConcurrentHashMap<String, Double>()
     var currentElevation = 350.0
     var viewWidth = 480
 
@@ -2005,6 +2007,23 @@ class AltimetriaStrategyCalculator {
         return true
     }
 
+    private fun isReversedOf(points: List<Pair<Double, Double>>, old: List<RoutePoint>): Boolean {
+        if (points.size < 2 || old.size < 2) return false
+        fun d(la1: Double, lo1: Double, la2: Double, lo2: Double): Double {
+            val r = FloatArray(1)
+            android.location.Location.distanceBetween(la1, lo1, la2, lo2, r)
+            return r[0].toDouble()
+        }
+        val oldFirst = old.first()
+        val oldLast = old.last()
+        val newFirst = points.first()
+        val newLast = points.last()
+        val endsApart = d(oldFirst.latitude, oldFirst.longitude, oldLast.latitude, oldLast.longitude) > 300.0
+        return endsApart &&
+            d(newFirst.first, newFirst.second, oldLast.latitude, oldLast.longitude) < 100.0 &&
+            d(newLast.first, newLast.second, oldFirst.latitude, oldFirst.longitude) < 100.0
+    }
+
     fun setRouteFromPolyline(polyline: String, routeName: String? = null) {
         if (polyline == lastRoutePolyline) return
         lastRoutePolyline = polyline
@@ -2028,6 +2047,19 @@ class AltimetriaStrategyCalculator {
             activeRouteName = null
             lastRoutePolyline = ""
             return
+        }
+
+        // Misma ruta recorrida al revés (opción de Karoo): extremos intercambiados, hay que empezar de cero
+        if (!isNewRouteName && fullRoutePolyline.isNotEmpty() && routePoints.isNotEmpty() && isReversedOf(points, routePoints)) {
+            polylineScaleFactor = 1.0
+            isNewRouteName = true
+            routeEnded = false
+            offRoute = false
+            routeClimbs = emptyList()
+            routeKeyForClimbs = null
+            routeElevationProfile = emptyList()
+            lastElevationPolyline = ""
+            routeCropped = false
         }
 
         var isSuperset = false

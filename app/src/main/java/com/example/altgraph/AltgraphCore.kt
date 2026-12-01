@@ -28,7 +28,8 @@ data class Snapshot(
     // Hay ruta cargada (trazado o perfil), no solo "navegando"
     val hasRoute: Boolean = false,
     val rideDistanceM: Double = 0.0,
-    val rideAscentM: Double = 0.0
+    val rideAscentM: Double = 0.0,
+    val karooStats: Map<String, Double> = emptyMap()
 )
 
 /**
@@ -119,7 +120,8 @@ class AltgraphCore(val calculator: AltimetriaStrategyCalculator = AltimetriaStra
             hasRoute = calculator.isNavigatingRoute &&
                 (calculator.routePoints.isNotEmpty() || calculator.routeElevationProfile.isNotEmpty()),
             rideDistanceM = calculator.rideDistanceM,
-            rideAscentM = calculator.rideAscentM
+            rideAscentM = calculator.rideAscentM,
+            karooStats = HashMap(calculator.karooStats)
         )
     }
 

@@ -26,7 +26,11 @@ object NavigationSync {
         DataType.Type.ELEVATION_TO_TOP,
         DataType.Type.DISTANCE_FROM_BOTTOM,
         DataType.Type.ELEVATION_FROM_BOTTOM,
-        DataType.Type.ELEVATION_REMAINING
+        DataType.Type.ELEVATION_REMAINING,
+        DataType.Type.ELEVATION_GAIN,
+        DataType.Type.NORMALIZED_POWER,
+        DataType.Type.POWER_TO_WEIGHT,
+        DataType.Type.AVERAGE_POWER
     )
 
     // Secuencia copiada del consumer de OnNavigationState del campo 3D
@@ -92,9 +96,29 @@ object NavigationSync {
         }
     }
 
+    private fun storeKarooStats(calc: AltimetriaStrategyCalculator, type: String, values: Map<String, Double>, single: Double?) {
+        val (key, field) = when (type) {
+            DataType.Type.ELEVATION_GAIN -> AppPreferences.HEADER_STAT_K_ASCENT to DataType.Field.ELEVATION_GAIN
+            DataType.Type.ELEVATION_GRADE -> AppPreferences.HEADER_STAT_K_GRADE to DataType.Field.ELEVATION_GRADE
+            DataType.Type.NORMALIZED_POWER -> AppPreferences.HEADER_STAT_K_NP to DataType.Field.NORMALIZED_POWER
+            DataType.Type.PRESSURE_ELEVATION_CORRECTION -> AppPreferences.HEADER_STAT_K_ELEV to DataType.Field.PRESSURE_ELEVATION
+            DataType.Type.SPEED -> AppPreferences.HEADER_STAT_K_SPEED to DataType.Field.SPEED
+            DataType.Type.DISTANCE -> AppPreferences.HEADER_STAT_K_DIST to DataType.Field.DISTANCE
+            DataType.Type.POWER_TO_WEIGHT -> AppPreferences.HEADER_STAT_K_P2W to DataType.Field.POWER_TO_WEIGHT
+            DataType.Type.AVERAGE_POWER -> AppPreferences.HEADER_STAT_K_AVG_POWER to DataType.Field.AVERAGE_POWER
+            DataType.Type.POWER -> AppPreferences.HEADER_STAT_POWER to DataType.Field.POWER
+            DataType.Type.HEART_RATE -> AppPreferences.HEADER_STAT_HR to DataType.Field.HEART_RATE
+            DataType.Type.CADENCE -> AppPreferences.HEADER_STAT_CADENCE to DataType.Field.CADENCE
+            else -> return
+        }
+        val v = values[field] ?: single
+        if (v == null || v.isNaN()) calc.karooStats.remove(key) else calc.karooStats[key] = v
+    }
+
     // Claves y fallbacks idénticos a los consumers del campo 3D (POWER, del RouteBar)
     fun applyStream(calc: AltimetriaStrategyCalculator, type: String, values: Map<String, Double>) {
         val single = values[DataType.Field.SINGLE]
+        storeKarooStats(calc, type, values, single)
         
         when (type) {
             DataType.Type.SPEED -> {

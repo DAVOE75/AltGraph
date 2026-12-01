@@ -715,6 +715,13 @@ class Altimetria3DView @JvmOverloads constructor(
     var rideAscentM: Double = 0.0
     var rideDistanceM: Double = 0.0
     var rideAverageSpeedMs: Double = 0.0
+    var karooStats: Map<String, Double> = emptyMap()
+    // Etiquetas de pendiente del gráfico 3D en porcentajes enteros (mitades hacia fuera del cero)
+    var roundGradeLabels: Boolean = false
+    private fun wholePct(g: Float): String {
+        val r = Math.floor(abs(g) + 0.5).toInt() * (if (g < 0f) -1 else 1)
+        return "$r%"
+    }
     var oasisDistanceToNextCrucible: Double? = null
     var energyBatteryLevel: Double = 100.0
     
@@ -1160,6 +1167,17 @@ class Altimetria3DView @JvmOverloads constructor(
                 AppPreferences.HEADER_STAT_RIDE_DIST -> Triple(context.getString(R.string.hdr_ride_dist), formatRouteKm(rideDistanceM), lightComp(Color.WHITE))
                 AppPreferences.HEADER_STAT_SPEED -> Triple(context.getString(R.string.hdr_speed), Units.speed(context, currentSpeedMs * 3.6), lightComp(Color.WHITE))
                 AppPreferences.HEADER_STAT_AVG_SPEED -> Triple(context.getString(R.string.hdr_avg_speed), Units.speed(context, rideAverageSpeedMs * 3.6), lightComp(Color.WHITE))
+                AppPreferences.HEADER_STAT_K_ASCENT -> Triple(context.getString(R.string.hdr_k_ascent), karooStats[key]?.let { Units.elev(context, it, true) } ?: "--", lightComp(Color.WHITE))
+                AppPreferences.HEADER_STAT_K_GRADE -> Triple(context.getString(R.string.hdr_k_grade), karooStats[key]?.let { "%.1f%%".format(it) } ?: "--", lightComp(karooStats[key]?.let { GradeColorScale.getTelemetryColor(it) } ?: Color.WHITE))
+                AppPreferences.HEADER_STAT_K_NP -> Triple(context.getString(R.string.hdr_k_np), karooStats[key]?.let { "%d W".format(Math.round(it)) } ?: "--", lightComp(Color.WHITE))
+                AppPreferences.HEADER_STAT_K_ELEV -> Triple(context.getString(R.string.hdr_k_elev), karooStats[key]?.let { Units.elev(context, it, true) } ?: "--", lightComp(Color.WHITE))
+                AppPreferences.HEADER_STAT_K_SPEED -> Triple(context.getString(R.string.hdr_k_speed), karooStats[key]?.let { Units.speed(context, it * 3.6) } ?: "--", lightComp(Color.WHITE))
+                AppPreferences.HEADER_STAT_K_DIST -> Triple(context.getString(R.string.hdr_k_dist), karooStats[key]?.let { formatRouteKm(it) } ?: "--", lightComp(Color.WHITE))
+                AppPreferences.HEADER_STAT_K_P2W -> Triple(context.getString(R.string.hdr_k_p2w), karooStats[key]?.let { "%.2f".format(it) } ?: "--", lightComp(Color.WHITE))
+                AppPreferences.HEADER_STAT_K_AVG_POWER -> Triple(context.getString(R.string.hdr_k_avg_power), karooStats[key]?.let { "%d W".format(Math.round(it)) } ?: "--", lightComp(Color.WHITE))
+                AppPreferences.HEADER_STAT_POWER -> Triple(context.getString(R.string.hdr_power), karooStats[key]?.let { "%d W".format(Math.round(it)) } ?: "--", lightComp(Color.WHITE))
+                AppPreferences.HEADER_STAT_HR -> Triple(context.getString(R.string.hdr_hr), karooStats[key]?.let { "%d bpm".format(Math.round(it)) } ?: "--", lightComp(Color.WHITE))
+                AppPreferences.HEADER_STAT_CADENCE -> Triple(context.getString(R.string.hdr_cadence), karooStats[key]?.let { "%d rpm".format(Math.round(it)) } ?: "--", lightComp(Color.WHITE))
                 else -> Triple(context.getString(R.string.label_current_gradient), "%.1f%%".format(currentGrade), lightComp(GradeColorScale.getTelemetryColor(currentGrade)))
             }
         }
@@ -1980,7 +1998,7 @@ class Altimetria3DView @JvmOverloads constructor(
                     val colTopY = sumY / (b - a + 1)
                     val colH = baseGroundY - colTopY
 
-                    val pctStr = if (groupW >= 52f) {
+                    val pctStr = if (roundGradeLabels) wholePct(g) else if (groupW >= 52f) {
                         if (abs(g - g.roundToInt()) < 0.15f) "%.0f%%".format(g) else "%.1f%%".format(g)
                     } else {
                         "%.0f%%".format(g)
@@ -2028,7 +2046,7 @@ class Altimetria3DView @JvmOverloads constructor(
                     }
                     val avgGrade = if (countG > 0) (sumG / countG).toFloat() else (if (k < nextBlocks.size) nextBlocks[k] else 4.0f)
                     if (isGradeLabelHidden(avgGrade)) continue
-                    val pctStr = if (abs(avgGrade - avgGrade.roundToInt()) < 0.15f) "%.0f%%".format(avgGrade) else "%.1f%%".format(avgGrade)
+                    val pctStr = if (roundGradeLabels) wholePct(avgGrade) else if (abs(avgGrade - avgGrade.roundToInt()) < 0.15f) "%.0f%%".format(avgGrade) else "%.1f%%".format(avgGrade)
 
                     val midX = (xFront[microIdx1] + xFront[microIdx2]) / 2f
                     val midTopY = (yFront[microIdx1] + yFront[microIdx2]) / 2f

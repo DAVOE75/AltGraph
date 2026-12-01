@@ -767,15 +767,18 @@ class MainActivity : Activity() {
             setTextColor(Color.LTGRAY)
             setPadding(0, 4, 0, 4)
         })
+        grp(tabEstiloContainer, R.string.grp_templates_units)
         tabEstiloContainer.addView(presetsCard)
         tabEstiloContainer.addView(unitsCard)
+        grp(tabEstiloContainer, R.string.grp_profile_styles)
         tabEstiloContainer.addView(styleCard)
         tabEstiloContainer.addView(climbStyleCard)
+        grp(tabEstiloContainer, R.string.grp_text_orientation)
         tabEstiloContainer.addView(fontCard)
         tabEstiloContainer.addView(font3dCard)
         tabEstiloContainer.addView(rotate90Card)
         tabEstiloContainer.addView(lightBgCard)
-        tabEstiloContainer.addView(createSectionLabel(getString(R.string.label_climb_viewer_section)))
+        grp(tabEstiloContainer, R.string.grp_climb_viewer)
         tabEstiloContainer.addView(climbRotate90Card)
         tabEstiloContainer.addView(climbNameCard)
         val climbDifficultyCard = createCardContainer()
@@ -1072,7 +1075,7 @@ class MainActivity : Activity() {
             getString(R.string.hdr_resupply),
             getString(R.string.hdr_eta),
             getString(R.string.hdr_pace)
-        )
+        ) + AppPreferences.KAROO_STAT_KEYS.map { getString(karooStatLabelRes(it)) }
         val headerStatAccess = listOf(
             Pair({ prefs.headerStat1 }, { v: String -> prefs.headerStat1 = v }),
             Pair({ prefs.headerStat2 }, { v: String -> prefs.headerStat2 = v }),
@@ -1597,26 +1600,31 @@ class MainActivity : Activity() {
             setPadding(0, 4, 0, 8)
         })
 
+        grp(tab3dContainer, R.string.grp_view_zoom)
         tab3dContainer.addView(lookaheadCard)
         tab3dContainer.addView(hwZoomCard)
-        tab3dContainer.addView(climbAlertCard)
-        tab3dContainer.addView(beaconModeCard)
-        tab3dContainer.addView(routeDistancesCard)
-        tab3dContainer.addView(blockCleanCard)
         tab3dContainer.addView(showZoomCard)
         tab3dContainer.addView(flatProfileCard)
         tab3dContainer.addView(speedZoomCard)
         tab3dContainer.addView(panPositionCard)
-        tab3dContainer.addView(gearCard)
-        tab3dContainer.addView(beaconCard)
-        tab3dContainer.addView(showCompassCard)
+        grp(tab3dContainer, R.string.grp_blocks_gradients)
+        tab3dContainer.addView(blockCleanCard)
         tab3dContainer.addView(showCotasCard)
         tab3dContainer.addView(showRampsCard)
         tab3dContainer.addView(rampMinCard)
         tab3dContainer.addView(rampMaxCard)
+        grp(tab3dContainer, R.string.grp_route_markers)
+        tab3dContainer.addView(climbAlertCard)
+        tab3dContainer.addView(routeDistancesCard)
         tab3dContainer.addView(showHairpinsCard)
         tab3dContainer.addView(poiFilterCard)
         tab3dContainer.addView(topographicCard)
+        tab3dContainer.addView(showCompassCard)
+        grp(tab3dContainer, R.string.grp_beacon_gears)
+        tab3dContainer.addView(beaconModeCard)
+        tab3dContainer.addView(gearCard)
+        tab3dContainer.addView(beaconCard)
+        grp(tab3dContainer, R.string.grp_header_info)
         tab3dContainer.addView(showRouteNameCard)
         tab3dContainer.addView(scaleBarCard)
         tab3dContainer.addView(showHeaderStatsCard)
@@ -1696,6 +1704,20 @@ class MainActivity : Activity() {
             }
         }
         showPctCard.addView(switchShowPct)
+        showPctCard.addView(Switch(this).apply {
+            text = getString(R.string.setting_wahoo_colors)
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            isChecked = prefs.wahooColors
+            setOnCheckedChangeListener { _, isChecked -> prefs.wahooColors = isChecked }
+        })
+        showPctCard.addView(Switch(this).apply {
+            text = getString(R.string.setting_round_grade_labels)
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            isChecked = prefs.roundGradeLabels
+            setOnCheckedChangeListener { _, isChecked -> prefs.roundGradeLabels = isChecked }
+        })
 
         // Opción: Alertas de Ataque
         val alertCard = createCardContainer()
@@ -1736,9 +1758,11 @@ class MainActivity : Activity() {
         attackCard.addView(attackValueText)
         attackCard.addView(attackRow)
 
+        grp(tab2dContainer, R.string.grp_profile_blocks)
         tab2dContainer.addView(blockCard)
         tab2dContainer.addView(visibleBlocksCard)
         tab2dContainer.addView(showPctCard)
+        grp(tab2dContainer, R.string.grp_attack_alerts)
         tab2dContainer.addView(alertCard)
         tab2dContainer.addView(attackCard)
 
@@ -1805,7 +1829,9 @@ class MainActivity : Activity() {
         asphaltCard.addView(asphaltValueText)
         asphaltCard.addView(asphaltRow)
 
+        grp(tabVamContainer, R.string.grp_target_vam, true)
         tabVamContainer.addView(vamCard)
+        grp(tabVamContainer, R.string.grp_road_surface, true)
         tabVamContainer.addView(asphaltCard)
 
         // Botón de Guardar y Salir Fijado al Final
@@ -2106,8 +2132,12 @@ class MainActivity : Activity() {
             recreate()
         })
         refreshHorizonStatus()
+        grp(tabProContainer, R.string.grp_road_horizon)
         tabProContainer.addView(roadHorizonCard)
-        if (hasSpainMap()) tabProContainer.addView(buildTerrainPackCard())
+        if (hasSpainMap()) {
+            grp(tabProContainer, R.string.grp_terrain_downloads)
+            tabProContainer.addView(buildTerrainPackCard())
+        }
 
         // Smart Zoom
         val smartZoomCard = createCardContainer()
@@ -2119,6 +2149,7 @@ class MainActivity : Activity() {
             setOnCheckedChangeListener { _, isChecked -> prefs.smartZoomEnabled = isChecked }
         }
         smartZoomCard.addView(switchSmartZoom)
+        grp(tabProContainer, R.string.grp_pro_riding)
         tabProContainer.addView(smartZoomCard)
 
         // Oasis Tracking
@@ -2180,6 +2211,10 @@ class MainActivity : Activity() {
                 AppPreferences.HEADER_STAT_RIDE_DIST -> R.string.hdr_ride_dist
                 AppPreferences.HEADER_STAT_SPEED -> R.string.hdr_speed
                 AppPreferences.HEADER_STAT_AVG_SPEED -> R.string.hdr_avg_speed
+                AppPreferences.HEADER_STAT_POWER -> R.string.hdr_power
+                AppPreferences.HEADER_STAT_HR -> R.string.hdr_hr
+                AppPreferences.HEADER_STAT_CADENCE -> R.string.hdr_cadence
+                in AppPreferences.KAROO_STAT_KEYS -> karooStatLabelRes(key)
                 else -> R.string.hdr_none
             })
         }
@@ -2201,6 +2236,7 @@ class MainActivity : Activity() {
                 }
             })
         }
+        grp(tabProContainer, R.string.grp_header_noroute)
         tabProContainer.addView(noRouteHeaderCard)
 
         // ==========================================
@@ -2261,6 +2297,7 @@ class MainActivity : Activity() {
             setOnCheckedChangeListener { _, isChecked -> prefs.stravaSegmentsEnabled = isChecked }
         }
         stravaCard.addView(switchStrava)
+        grp(tabEliteContainer, R.string.grp_integrations)
         tabEliteContainer.addView(stravaCard)
         
         // Weather Mock
@@ -2313,6 +2350,7 @@ class MainActivity : Activity() {
             cornerRow.addView(btn)
         }
         radarCard.addView(cornerRow)
+        grp(tabEliteContainer, R.string.grp_radar_map)
         tabEliteContainer.addView(radarCard)
         
         // Opción: Texturizado por Superficie (Gravel/MTB) (Elite)
@@ -2468,6 +2506,7 @@ class MainActivity : Activity() {
 
         // ── Radar ELITE sub-features ─────────────────────────────────────────
         val eliteSubLabel = createSectionLabel(getString(R.string.label_elite_features))
+        grp(tabEliteContainer, R.string.grp_ghost_ride)
         tabEliteContainer.addView(eliteSubLabel)
 
         // Ghost / Virtual Pacer
@@ -2661,6 +2700,7 @@ class MainActivity : Activity() {
             }
         }
         smoothGradientsCard.addView(switchSmoothGradients)
+        grp(tabEliteContainer, R.string.grp_profile_tv)
         tabEliteContainer.addView(smoothGradientsCard)
         tabEliteContainer.addView(powerGuideCard)
 
@@ -2816,10 +2856,12 @@ class MainActivity : Activity() {
             setPadding(0, 4, 0, 0)
         }
         powerBarCard.addView(eliteFtpInfo)
+        grp(tabEliteContainer, R.string.grp_power_pacing)
         tabEliteContainer.addView(powerBarCard)
 
         // ── Voice Copilot Alerts (Elite) ───────────────────────────────────────
         val voiceSectionLabel = createSectionLabel(getString(R.string.elite_voice_director_title))
+        grp(tabEliteContainer, R.string.grp_voice)
         tabEliteContainer.addView(voiceSectionLabel)
 
         val voiceCard = createCardContainer()
@@ -3163,6 +3205,7 @@ class MainActivity : Activity() {
 
         voiceCard.addView(voiceOptionsLayout)
         tabEliteContainer.addView(voiceCard)
+        listOf(tabEstiloContainer, tab3dContainer, tab2dContainer, tabVamContainer, tabProContainer, tabEliteContainer).forEach { applyGroups(it) }
 
         licenseInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
@@ -3460,6 +3503,17 @@ class MainActivity : Activity() {
         return card
     }
 
+    private fun karooStatLabelRes(key: String): Int = when (key) {
+        AppPreferences.HEADER_STAT_K_ASCENT -> R.string.hdr_k_ascent
+        AppPreferences.HEADER_STAT_K_GRADE -> R.string.hdr_k_grade
+        AppPreferences.HEADER_STAT_K_NP -> R.string.hdr_k_np
+        AppPreferences.HEADER_STAT_K_ELEV -> R.string.hdr_k_elev
+        AppPreferences.HEADER_STAT_K_SPEED -> R.string.hdr_k_speed
+        AppPreferences.HEADER_STAT_K_DIST -> R.string.hdr_k_dist
+        AppPreferences.HEADER_STAT_K_P2W -> R.string.hdr_k_p2w
+        else -> R.string.hdr_k_avg_power
+    }
+
     private fun createCardContainer(): LinearLayout {
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -3476,6 +3530,53 @@ class MainActivity : Activity() {
             ).apply {
                 bottomMargin = 12
             }
+        }
+    }
+
+    private class GroupMark(val title: String, val expanded: Boolean)
+
+    // Marca el inicio de un grupo plegable; applyGroups() recoge las tarjetas siguientes hasta el próximo marcador
+    private fun grp(container: LinearLayout, titleRes: Int, expanded: Boolean = false) {
+        container.addView(View(this).apply {
+            tag = GroupMark(getString(titleRes), expanded)
+            layoutParams = LinearLayout.LayoutParams(0, 0)
+        })
+    }
+
+    private fun applyGroups(container: LinearLayout) {
+        val kids = (0 until container.childCount).map { container.getChildAt(it) }
+        container.removeAllViews()
+        var body: LinearLayout? = null
+        for (k in kids) {
+            val mark = k.tag as? GroupMark
+            if (mark == null) {
+                (body ?: container).addView(k)
+                continue
+            }
+            val b = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                visibility = if (mark.expanded) View.VISIBLE else View.GONE
+            }
+            val header = TextView(this).apply {
+                textSize = PanelTheme.SECTION
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(PanelTheme.colors.accent)
+                setPadding(20, 18, 20, 18)
+                isClickable = true
+                fun refresh() { text = (if (b.visibility == View.VISIBLE) "▾  " else "▸  ") + mark.title }
+                refresh()
+                setOnClickListener {
+                    b.visibility = if (b.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                    refresh()
+                }
+            }
+            container.addView(header, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = 8 })
+            container.addView(b, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ))
+            body = b
         }
     }
 
