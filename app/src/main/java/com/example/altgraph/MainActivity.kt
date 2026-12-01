@@ -3533,50 +3533,131 @@ class MainActivity : Activity() {
         }
     }
 
-    private class GroupMark(val title: String, val expanded: Boolean)
+    private class GroupMark(val titleRes: Int, val title: String, val expanded: Boolean)
 
     // Marca el inicio de un grupo plegable; applyGroups() recoge las tarjetas siguientes hasta el próximo marcador
     private fun grp(container: LinearLayout, titleRes: Int, expanded: Boolean = false) {
         container.addView(View(this).apply {
-            tag = GroupMark(getString(titleRes), expanded)
+            tag = GroupMark(titleRes, getString(titleRes), expanded)
             layoutParams = LinearLayout.LayoutParams(0, 0)
         })
     }
 
+    private val groupColors = intArrayOf(
+        Color.rgb(0x7F, 0xC4, 0xF0), Color.rgb(0xB7, 0x9C, 0xF5), Color.rgb(0xF5, 0xB2, 0x6B),
+        Color.rgb(0x7E, 0xD6, 0xB0), Color.rgb(0xF2, 0x8F, 0xAD), Color.rgb(0xE6, 0xD1, 0x6A)
+    )
+
     private fun applyGroups(container: LinearLayout) {
         val kids = (0 until container.childCount).map { container.getChildAt(it) }
         container.removeAllViews()
-        var body: LinearLayout? = null
-        for (k in kids) {
-            val mark = k.tag as? GroupMark
+        var groupIdx = 0
+        var i = 0
+        while (i < kids.size) {
+            val mark = kids[i].tag as? GroupMark
             if (mark == null) {
-                (body ?: container).addView(k)
+                container.addView(kids[i])
+                i++
                 continue
             }
+            val views = mutableListOf<View>()
+            i++
+            while (i < kids.size && kids[i].tag !is GroupMark) views.add(kids[i++])
+            val color = groupColors[groupIdx++ % groupColors.size]
             val b = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 visibility = if (mark.expanded) View.VISIBLE else View.GONE
             }
-            val header = TextView(this).apply {
+            val header = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                isClickable = true
+                background = GradientDrawable().apply {
+                    setColor(Color.argb(0x2E, Color.red(color), Color.green(color), Color.blue(color)))
+                    cornerRadius = dp(18).toFloat()
+                }
+                setPadding(0, dp(12), dp(16), dp(12))
+            }
+            header.addView(View(this).apply {
+                background = GradientDrawable().apply { setColor(color); cornerRadius = dp(3).toFloat() }
+            }, LinearLayout.LayoutParams(dp(3), dp(30)).apply { marginStart = dp(6); marginEnd = dp(8) })
+            header.addView(TextView(this).apply {
+                text = groupIcon(mark.titleRes)
+                textSize = 15f
+                gravity = Gravity.CENTER
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.argb(0x55, 0, 0, 0)) }
+            }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(8) })
+            val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            texts.addView(TextView(this).apply {
+                text = mark.title.uppercase()
                 textSize = PanelTheme.SECTION
                 typeface = Typeface.DEFAULT_BOLD
-                setTextColor(PanelTheme.colors.accent)
-                setPadding(20, 18, 20, 18)
-                isClickable = true
-                fun refresh() { text = (if (b.visibility == View.VISIBLE) "▾  " else "▸  ") + mark.title }
+                setTextColor(color)
+            })
+            val summary = groupSummary(views, mark.title)
+            if (summary.isNotEmpty()) texts.addView(TextView(this).apply {
+                text = summary
+                textSize = 12f
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setTextColor(Color.LTGRAY)
+            })
+            header.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            val arrow = TextView(this).apply { textSize = 16f; setTextColor(color) }
+            header.addView(arrow)
+            fun refresh() { arrow.text = if (b.visibility == View.VISIBLE) "▼" else "▶" }
+            refresh()
+            header.setOnClickListener {
+                b.visibility = if (b.visibility == View.VISIBLE) View.GONE else View.VISIBLE
                 refresh()
-                setOnClickListener {
-                    b.visibility = if (b.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-                    refresh()
-                }
             }
             container.addView(header, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = 8 })
+            ).apply { topMargin = dp(8); bottomMargin = dp(6) })
             container.addView(b, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             ))
-            body = b
+            for (v in views) b.addView(v)
+        }
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    private fun groupIcon(titleRes: Int): String = when (titleRes) {
+        R.string.grp_templates_units -> "🛠"
+        R.string.grp_profile_styles -> "🎨"
+        R.string.grp_text_orientation -> "🔤"
+        R.string.grp_climb_viewer -> "⛰"
+        R.string.grp_view_zoom -> "🔍"
+        R.string.grp_blocks_gradients -> "📊"
+        R.string.grp_route_markers -> "📍"
+        R.string.grp_beacon_gears -> "⚙"
+        R.string.grp_header_info -> "🧾"
+        R.string.grp_profile_blocks -> "🧱"
+        R.string.grp_attack_alerts -> "⚡"
+        R.string.grp_target_vam -> "📈"
+        R.string.grp_road_surface -> "🛣"
+        R.string.grp_road_horizon -> "🌄"
+        R.string.grp_terrain_downloads -> "⬇"
+        R.string.grp_pro_riding -> "🚴"
+        R.string.grp_header_noroute -> "📋"
+        R.string.grp_integrations -> "🔗"
+        R.string.grp_radar_map -> "📡"
+        R.string.grp_ghost_ride -> "👻"
+        R.string.grp_profile_tv -> "📺"
+        R.string.grp_power_pacing -> "🔋"
+        else -> "🎙"
+    }
+
+    // Resumen de una línea: el primer texto de las primeras tarjetas del grupo
+    private fun groupSummary(views: List<View>, title: String): String {
+        fun firstText(v: View): String? {
+            if (v is TextView && v.text.isNotBlank()) return v.text.toString().trim()
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) firstText(v.getChildAt(i))?.let { return it }
+            return null
+        }
+        return views.mapNotNull { firstText(it) }.filter { !it.equals(title, true) }.take(2).joinToString("  ·  ") {
+            if (it.length > 34) it.take(33) + "…" else it
         }
     }
 
