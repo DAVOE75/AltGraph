@@ -767,17 +767,26 @@ class MainActivity : Activity() {
             setTextColor(Color.LTGRAY)
             setPadding(0, 4, 0, 4)
         })
+        val wahooCard = createCardContainer()
+        wahooCard.addView(Switch(this).apply {
+            text = getString(R.string.setting_wahoo_colors)
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            isChecked = prefs.wahooColors
+            setOnCheckedChangeListener { _, isChecked -> prefs.wahooColors = isChecked }
+        })
         grp(tabEstiloContainer, R.string.grp_templates_units)
         tabEstiloContainer.addView(presetsCard)
         tabEstiloContainer.addView(unitsCard)
         grp(tabEstiloContainer, R.string.grp_profile_styles)
         tabEstiloContainer.addView(styleCard)
         tabEstiloContainer.addView(climbStyleCard)
+        tabEstiloContainer.addView(lightBgCard)
+        tabEstiloContainer.addView(wahooCard)
         grp(tabEstiloContainer, R.string.grp_text_orientation)
         tabEstiloContainer.addView(fontCard)
         tabEstiloContainer.addView(font3dCard)
         tabEstiloContainer.addView(rotate90Card)
-        tabEstiloContainer.addView(lightBgCard)
         grp(tabEstiloContainer, R.string.grp_climb_viewer)
         tabEstiloContainer.addView(climbRotate90Card)
         tabEstiloContainer.addView(climbNameCard)
@@ -1607,8 +1616,17 @@ class MainActivity : Activity() {
         tab3dContainer.addView(flatProfileCard)
         tab3dContainer.addView(speedZoomCard)
         tab3dContainer.addView(panPositionCard)
+        val roundGradeCard = createCardContainer()
+        roundGradeCard.addView(Switch(this).apply {
+            text = getString(R.string.setting_round_grade_labels)
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            isChecked = prefs.roundGradeLabels
+            setOnCheckedChangeListener { _, isChecked -> prefs.roundGradeLabels = isChecked }
+        })
         grp(tab3dContainer, R.string.grp_blocks_gradients)
         tab3dContainer.addView(blockCleanCard)
+        tab3dContainer.addView(roundGradeCard)
         tab3dContainer.addView(showCotasCard)
         tab3dContainer.addView(showRampsCard)
         tab3dContainer.addView(rampMinCard)
@@ -1704,20 +1722,6 @@ class MainActivity : Activity() {
             }
         }
         showPctCard.addView(switchShowPct)
-        showPctCard.addView(Switch(this).apply {
-            text = getString(R.string.setting_wahoo_colors)
-            textSize = 15f
-            setTextColor(Color.WHITE)
-            isChecked = prefs.wahooColors
-            setOnCheckedChangeListener { _, isChecked -> prefs.wahooColors = isChecked }
-        })
-        showPctCard.addView(Switch(this).apply {
-            text = getString(R.string.setting_round_grade_labels)
-            textSize = 15f
-            setTextColor(Color.WHITE)
-            isChecked = prefs.roundGradeLabels
-            setOnCheckedChangeListener { _, isChecked -> prefs.roundGradeLabels = isChecked }
-        })
 
         // Opción: Alertas de Ataque
         val alertCard = createCardContainer()
