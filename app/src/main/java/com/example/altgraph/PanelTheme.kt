@@ -96,7 +96,7 @@ object PanelTheme {
     /** Recorre el árbol y unifica tamaños de letra y colores según el tema activo. */
     fun apply(root: View) {
         when (root) {
-            is Spinner -> themeSpinner(root)
+            is Spinner -> if (root.tag != KEEP) themeSpinner(root)
             is TextView -> style(root)
         }
         // Con alineación por línea base, un botón de dos líneas se desplaza y queda recortado

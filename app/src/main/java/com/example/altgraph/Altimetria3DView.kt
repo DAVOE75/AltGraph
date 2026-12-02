@@ -2215,6 +2215,16 @@ class Altimetria3DView @JvmOverloads constructor(
         val majorDistMeters = if (profileElevations.isNotEmpty()) majorBlockSizeMeters else (totalMetersAhead / majorBlocksCount)
         val rulerBaseM = windowStartMeters - gridOffsetMeters
 
+        var subLabelsFit0 = false
+        if (profileMode && microSubDivisions > 1 && microStepX >= 60f) {
+            val origSize = baseDistTextPaint.textSize
+            val sampleW = baseDistTextPaint.measureText(formatRulerDist(Math.round(rulerBaseM + subBlockSizeMeters * (totalMicroSamples - 1)).coerceAtLeast(0L)))
+            val needed = sampleW * 1.2f
+            if (microStepX < needed) baseDistTextPaint.textSize = origSize * microStepX / needed
+            subLabelsFit0 = baseDistTextPaint.textSize >= 9f
+            if (!subLabelsFit0) baseDistTextPaint.textSize = origSize
+        }
+
         // Si las etiquetas no caben (puertos largos), se rotula solo una de cada n para que no se superpongan
         val labelStride = if (majorSamples >= 2) {
             val spacing = Math.abs(majorX[1] - majorX[0]).coerceAtLeast(1f)
@@ -2232,8 +2242,10 @@ class Altimetria3DView @JvmOverloads constructor(
             canvas.drawText(distLabel, px, baseGroundY + (barH * 0.75f), baseDistTextPaint)
         }
 
-        // Con mucho zoom los sub-bloques son anchos: también se rotulan sus distancias en la regla
-        if (profileMode && microSubDivisions > 1 && microStepX >= 60f) {
+        // Con mucho zoom los sub-bloques son anchos: también se rotulan sus distancias en la regla.
+        // Si la etiqueta no cabe entre dos puntos vecinos se reduce el texto (en principales y sub-bloques); si quedaría ilegible, se omiten los sub-bloques
+        val subLabelsFit = subLabelsFit0
+        if (subLabelsFit) {
             subDistTextPaint.textSize = baseDistTextPaint.textSize
             subDistTextPaint.typeface = baseDistTextPaint.typeface
             subDistTextPaint.isFakeBoldText = baseDistTextPaint.isFakeBoldText
@@ -2488,9 +2500,29 @@ class Altimetria3DView @JvmOverloads constructor(
             // Se considera "muro" donde la pendiente supere el 16% o donde para la velocidad actual
             // la cadencia caiga por debajo de 60 rpm con desarrollo mínimo de escalador (34x34 = ratio 1.0).
             val gearWallHatchPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#FFFF3B30")
-                strokeWidth = 2.5f
+                color = Color.parseColor("#99FF3B30")
+                strokeWidth = 1.5f
                 style = Paint.Style.STROKE
+            }
+            // Rayado diagonal a 45° recortado al interior del muro, para que no se salga de su zona
+            fun hatchWall(wallPoly: Path, wStart: Int, wEnd: Int) {
+                var minY = Float.MAX_VALUE
+                var maxY = -Float.MAX_VALUE
+                for (k in wStart..wEnd) {
+                    minY = minOf(minY, yFront[k])
+                    maxY = maxOf(maxY, yBase[k])
+                }
+                val hgt = maxY - minY
+                if (hgt <= 0f) return
+                canvas.save()
+                canvas.clipPath(wallPoly)
+                var hx = xFront[wStart] - hgt
+                val limitX = xFront[wEnd]
+                while (hx <= limitX) {
+                    canvas.drawLine(hx, maxY, hx + hgt, minY, gearWallHatchPaint)
+                    hx += 14f
+                }
+                canvas.restore()
             }
             val gearWallBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.parseColor("#44FF3B30")
@@ -2518,17 +2550,7 @@ class Altimetria3DView @JvmOverloads constructor(
                         for (k in wEnd downTo wStart) wallPoly.lineTo(xFront[k], yBase[k])
                         wallPoly.close()
                         canvas.drawPath(wallPoly, gearWallBgPaint)
-
-                        val stepPx = 10f
-                        var hx = xFront[wStart]
-                        val limitX = xFront[wEnd]
-                        while (hx <= limitX) {
-                            val sIdx = ((hx - startX + panOffsetX + gridShiftPx) / microStepX).toInt().coerceIn(0, totalMicroSamples - 1)
-                            val topY = yFront[sIdx]
-                            val botY = yBase[sIdx]
-                            canvas.drawLine(hx, topY, hx + 12f, botY, gearWallHatchPaint)
-                            hx += stepPx
-                        }
+                        hatchWall(wallPoly, wStart, wEnd)
 
                         val midIdx = (wStart + wEnd) / 2
                         val midX = xFront[midIdx]
@@ -2554,16 +2576,7 @@ class Altimetria3DView @JvmOverloads constructor(
                 for (k in wEnd downTo wStart) wallPoly.lineTo(xFront[k], yBase[k])
                 wallPoly.close()
                 canvas.drawPath(wallPoly, gearWallBgPaint)
-
-                var hx = xFront[wStart]
-                val limitX = xFront[wEnd]
-                while (hx <= limitX) {
-                    val sIdx = ((hx - startX + panOffsetX + gridShiftPx) / microStepX).toInt().coerceIn(0, totalMicroSamples - 1)
-                    val topY = yFront[sIdx]
-                    val botY = yBase[sIdx]
-                    canvas.drawLine(hx, topY, hx + 12f, botY, gearWallHatchPaint)
-                    hx += 10f
-                }
+                hatchWall(wallPoly, wStart, wEnd)
             }
 
             // 2. Telemetría de Marcha Recomendada y Proyección de Desarrollo en el eje inferior

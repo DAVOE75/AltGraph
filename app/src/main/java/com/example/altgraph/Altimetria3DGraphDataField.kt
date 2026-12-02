@@ -294,7 +294,7 @@ class Altimetria3DGraphDataType(extension: String) : DataTypeImpl(extension, "al
                         altimetria3DView.rideAverageSpeedMs = snap.rideAverageSpeed
                         altimetria3DView.karooStats = snap.karooStats
                         altimetria3DView.roundGradeLabels = prefs.roundGradeLabels
-                        GradeColorScale.wahoo = prefs.wahooColors
+                        GradeColorScale.scheme = prefs.colorScheme
                         altimetria3DView.update3DData(
                             blocks = strategy.nextBlocks,
                             elevation = startElev,

@@ -120,6 +120,13 @@ class RouteProfile2DView(context: Context) : View(context) {
         canvas.drawCircle(cx, cy, 4f * scale, p)
     }
 
+    // Reduce el texto hasta que quepa en maxW (sin bajar de minSize)
+    private fun fitPaint(p: Paint, text: String, maxW: Float, minSize: Float) {
+        if (maxW <= 0f) return
+        val w = p.measureText(text)
+        if (w > maxW) p.textSize = maxOf(minSize, p.textSize * maxW / w)
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (profileElevations.isEmpty() || totalDistance <= 0) return
@@ -299,8 +306,10 @@ class RouteProfile2DView(context: Context) : View(context) {
         canvas.drawPath(pathLine, linePaint)
         canvas.restore()
 
-        // Draw peaks for climbs
-        for (climb in distinctClimbs) {
+        // Draw peaks for climbs; los nombres se colocan después de la lista de puertos para esquivarla y esquivarse entre sí
+        val placedLabels = mutableListOf<RectF>()
+        val pendingLabels = mutableListOf<Triple<String, Float, Float>>()
+        for (climb in distinctClimbs.sortedBy { it.endDistance }) {
             val catUp = climb.category.uppercase()
             val mappedCat = when {
                 catUp.contains("1") -> "1ª"
@@ -341,10 +350,7 @@ class RouteProfile2DView(context: Context) : View(context) {
                 if (label.isNotBlank()) {
                     // Dibujar banderín en la cima del puerto
                     drawFlag(canvas, px, py, "#F59E0B", 0.7f)
-                    val textW = peakTextPaint.measureText(label)
-                    val safePx = px.coerceIn(textW / 2f + 10f, drawW - textW / 2f - 10f)
-                    val textY = (py - 24f).coerceAtLeast(topY - 10f)
-                    canvas.drawText(label, safePx, textY, peakTextPaint)
+                    pendingLabels.add(Triple(label, px, py))
                 }
             }
         }
@@ -389,12 +395,7 @@ class RouteProfile2DView(context: Context) : View(context) {
         if (catClimbs.isNotEmpty()) {
             val listStartX = if (isVerticalLayout) (drawW * 0.44f) else (drawW * 0.50f)
 
-            // Title: LISTA DE PUERTOS centered above the climb list (localized)
-            val listTitle = try {
-                context.getString(R.string.profile_tv_climb_list_title).uppercase()
-            } catch (e: Exception) {
-                "LISTA DE PUERTOS"
-            }
+            // Title: LISTA DE PUERTOS ya no se dibuja; solo hace falta el prefijo localizado
             val ptoPrefix = try {
                 context.getString(R.string.profile_tv_climb_item_prefix)
             } catch (e: Exception) {
@@ -411,19 +412,15 @@ class RouteProfile2DView(context: Context) : View(context) {
                 val line2W = climbListPaint.measureText(climbDetailText(climb)) * 0.85f
                 maxOf(line1W, line2W)
             } ?: (drawW - listStartX - 10f)
-            val listWidth = maxItemWidth.coerceAtMost(drawW - 10f - listStartX)
-            val headerCenterX = listStartX + listWidth / 2f
+            val availListW = drawW - 10f - listStartX
+            // La lista entera se reduce a la vez (texto y separación) si el puerto más largo no cabe
+            val listScale = if (maxItemWidth > availListW && availListW > 0f) (availListW / maxItemWidth).coerceIn(0.55f, 1f) else 1f
+            climbListPaint.textSize *= listScale
+            climbListCatPaint.textSize *= listScale
 
-            val climbHeaderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.WHITE
-                textSize = (if (isVerticalLayout) 15f else 17f) * fontSizeScale
-                textAlign = Paint.Align.CENTER
-            }
-            FontHelper.applyFontToPaint(climbHeaderPaint, fontFamilyKey, Typeface.BOLD)
-            val headerTitleY = if (isVerticalLayout) (headerBaseY + 46f) else 62f
-            canvas.drawText(listTitle, headerCenterX, headerTitleY, climbHeaderPaint)
-
-            var climbY = headerTitleY + (if (isVerticalLayout) 24f else 28f)
+            // Sin título de lista: la primera fila queda justo bajo el desnivel total
+            val listTopY = headerBaseY + (if (isVerticalLayout) 20f else 25f) + 6f
+            var climbY = listTopY + climbListPaint.textSize
 
             // Con más de 3 puertos la lista avanza sola: los superados salen por arriba
             val firstPending = catClimbs.indexOfFirst { it.first.endDistance > currentDistance }
@@ -468,14 +465,50 @@ class RouteProfile2DView(context: Context) : View(context) {
                 // Línea 2: longitud, pendiente media y máxima, alineada a la izquierda con el nombre
                 val baseSize = climbListPaint.textSize
                 climbListPaint.textSize = baseSize * 0.85f
-                climbY += (if (isVerticalLayout) 18f else 22f) * fontSizeScale
+                climbY += (if (isVerticalLayout) 18f else 22f) * fontSizeScale * listScale
                 canvas.drawText(climbDetailText(climb), listStartX, climbY, climbListPaint)
                 climbListPaint.textSize = baseSize
 
-                climbY += (if (isVerticalLayout) 22f else 25f) * fontSizeScale
+                climbY += (if (isVerticalLayout) 22f else 25f) * fontSizeScale * listScale
                 val maxListY = if (isVerticalLayout) (topY - 15f) else (drawH - 20f)
                 if (climbY > maxListY) break // Avoid colliding with profile in vertical layout
             }
+            placedLabels.add(RectF(listStartX - 4f, listTopY, drawW, climbY))
+        }
+
+        // Nombres de cima: se prueba su sitio, más arriba y desplazados a la izquierda de la lista; si nada encaja, se omiten
+        val listBox = placedLabels.firstOrNull()
+        for ((label, px, py) in pendingLabels) {
+            val baseLabelSize = peakTextPaint.textSize
+            fitPaint(peakTextPaint, label, drawW * 0.5f, 9f)
+            val textW = peakTextPaint.measureText(label)
+            val th = peakTextPaint.textSize
+            val safePx = px.coerceIn(textW / 2f + 10f, (drawW - textW / 2f - 10f).coerceAtLeast(textW / 2f + 10f))
+            val baseTextY = (py - 24f).coerceAtLeast(topY - 10f)
+            fun rectAt(cx: Float, y: Float) = RectF(cx - textW / 2f - 3f, y - th, cx + textW / 2f + 3f, y + 4f)
+            val candidatesX = listOfNotNull(
+                safePx,
+                listBox?.let { (it.left - 4f - textW / 2f).coerceAtLeast(textW / 2f + 4f) }
+            )
+            var chosenX = 0f
+            var chosenY = 0f
+            var found = false
+            search@ for (cx in candidatesX) {
+                var ty = baseTextY
+                for (t in 0..3) {
+                    val r = rectAt(cx, ty)
+                    if (ty - th >= 0f && placedLabels.none { RectF.intersects(it, r) }) {
+                        chosenX = cx; chosenY = ty; found = true
+                        break@search
+                    }
+                    ty -= th + 4f
+                }
+            }
+            if (found) {
+                canvas.drawText(label, chosenX, chosenY, peakTextPaint)
+                placedLabels.add(rectAt(chosenX, chosenY))
+            }
+            peakTextPaint.textSize = baseLabelSize
         }
 
         // Draw 2D Mini-map
@@ -658,11 +691,14 @@ class RouteProfile2DView(context: Context) : View(context) {
         // Draw Top Texts (Title & Distance/Gain) AFTER minimap so it's always clean and crisp on top
         val titleText = routeName.ifEmpty { "RUTA" }.uppercase()
         val titleY = headerBaseY
+        // Título y totales se reducen para caber en el ancho (y no pisar la lista de puertos)
+        fitPaint(textPaint, titleText, drawW - 28f, 11f)
         canvas.drawText(titleText, 14f, titleY, textPaint)
         
         val imperial = Units.imperial(context)
         val distText = String.format("Total %s - %s", if (imperial) Units.distImperial(totalDistance) else String.format("%.1f km", totalDistance / 1000.0), altitudeGainText)
         val distY = titleY + (if (isVerticalLayout) 20f else 25f)
+        fitPaint(subTextPaint, distText, drawW - 28f, 9f)
         canvas.drawText(distText, 14f, distY, subTextPaint)
 
         // --- DRAW KM & ELEVATION TEXTS AND CYCLIST LINE LAST SO THEY ARE ON TOP OF EVERYTHING ---

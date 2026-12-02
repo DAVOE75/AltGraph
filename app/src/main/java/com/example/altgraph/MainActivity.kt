@@ -768,12 +768,50 @@ class MainActivity : Activity() {
             setPadding(0, 4, 0, 4)
         })
         val wahooCard = createCardContainer()
-        wahooCard.addView(Switch(this).apply {
-            text = getString(R.string.setting_wahoo_colors)
+        wahooCard.addView(TextView(this).apply {
+            text = getString(R.string.setting_color_scheme)
             textSize = 15f
             setTextColor(Color.WHITE)
-            isChecked = prefs.wahooColors
-            setOnCheckedChangeListener { _, isChecked -> prefs.wahooColors = isChecked }
+        })
+        wahooCard.addView(TextView(this).apply {
+            text = getString(R.string.setting_color_scheme_desc)
+            textSize = 12f
+            setTextColor(Color.LTGRAY)
+            setPadding(0, 4, 0, 8)
+        })
+        val schemeNames = listOf(
+            getString(R.string.scheme_altgraph), getString(R.string.scheme_wahoo), getString(R.string.scheme_viridis),
+            getString(R.string.scheme_magma), getString(R.string.scheme_turbo), getString(R.string.scheme_cividis),
+            getString(R.string.scheme_alpenglow), getString(R.string.scheme_ocean_fire), getString(R.string.scheme_terrain),
+            getString(R.string.scheme_neon), getString(R.string.scheme_amber)
+        )
+        // Cada opción muestra su nombre y, debajo, la escala de colores en una línea
+        fun schemeRow(pos: Int, dropDown: Boolean): View = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            if (dropDown) setBackgroundColor(PanelTheme.colors.card)
+            addView(TextView(this@MainActivity).apply {
+                text = schemeNames[pos]
+                textSize = 15f
+                setTextColor(PanelTheme.colors.text)
+                tag = PanelTheme.KEEP
+            })
+            addView(ScaleStrip(this@MainActivity, GradeColorScale.previewColors(pos)),
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(12)).apply { topMargin = dp(4) })
+        }
+        wahooCard.addView(Spinner(this).apply {
+            tag = PanelTheme.KEEP
+            adapter = object : ArrayAdapter<String>(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, schemeNames) {
+                override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View = schemeRow(position, false)
+                override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View = schemeRow(position, true)
+            }
+            setSelection(prefs.colorScheme.coerceIn(0, schemeNames.size - 1))
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    if (position != prefs.colorScheme) prefs.colorScheme = position
+                }
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+            }
         })
         grp(tabEstiloContainer, R.string.grp_templates_units)
         tabEstiloContainer.addView(presetsCard)
@@ -3533,6 +3571,19 @@ class MainActivity : Activity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply {
                 bottomMargin = 12
+            }
+        }
+    }
+
+    // Franja con la escala de colores de un esquema, pintada en una sola línea
+    private class ScaleStrip(context: android.content.Context, private val colors: List<Int>) : View(context) {
+        private val paint = android.graphics.Paint()
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            if (colors.isEmpty()) return
+            val seg = width.toFloat() / colors.size
+            for ((i, c) in colors.withIndex()) {
+                paint.color = c
+                canvas.drawRect(i * seg, 0f, (i + 1) * seg, height.toFloat(), paint)
             }
         }
     }

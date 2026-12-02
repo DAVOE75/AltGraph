@@ -48,10 +48,10 @@ class AppPreferences(context: Context) {
         get() = prefs.getBoolean("round_grade_labels", false)
         set(value) = prefs.edit().putBoolean("round_grade_labels", value).apply()
 
-    // Esquema de color de pendientes: false = AltGraph, true = inspirado en Wahoo
-    var wahooColors: Boolean
-        get() = prefs.getBoolean("wahoo_colors", false)
-        set(value) { prefs.edit().putBoolean("wahoo_colors", value).apply(); GradeColorScale.wahoo = value }
+    // Esquema de color de pendientes (ver GradeColorScale.scheme); respeta el interruptor Wahoo de la 3.0.47-3.0.49
+    var colorScheme: Int
+        get() = prefs.getInt("color_scheme", if (prefs.getBoolean("wahoo_colors", false)) 1 else 0)
+        set(value) { prefs.edit().putInt("color_scheme", value).apply(); GradeColorScale.scheme = value }
 
     var lookaheadMeters3d: Int
         get() = prefs.getInt(KEY_LOOKAHEAD_METERS_3D, 350)
