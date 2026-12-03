@@ -71,7 +71,7 @@ Jeder Streifen reicht von links nach rechts von einer steilen Abfahrt bis zu ein
  <img src="art/terrain_5m_vs_30m.png?v=1" alt="Dieselbe 3 km lange Straße auf einem 30-m- und einem 5-m-Raster" width="900" />
 </p>
 
-**Dieselbe Straße mit zwei Rasterauflösungen.** Ein 3 km langer Schnitt des MDT05-Modells: Das 30-m-Raster (die übliche Standardauflösung) macht aus der Straße große Stufen und glättet kleine An- und Abstiege weg, während das 5-m-Raster dem realen Gelände folgt. Im 600-m-Detail weicht das 30-m-Raster um bis zu 1,7 m ab, über den gesamten Schnitt im Mittel um 0,4 m. Das 30-m-Raster der Abbildung wird aus denselben MDT05-Daten berechnet, es ändert sich also nur die Auflösung.
+**Dieselbe Straße mit zwei Rasterauflösungen.** Ein 3 km langer Schnitt des MDT05-Modells: Das 30-m-Raster (die übliche Standardauflösung) macht aus der Straße große Stufen und glättet kleine An- und Abstiege weg, während das 5-m-Raster dem realen Gelände folgt. Im 600-m-Detail weicht das 30-m-Raster um bis zu 1,7 m vom 5-m-Gelände ab, über den gesamten Schnitt im Mittel um 0,4 m (das 5-m-Raster ist die Referenz; gemessen wird also der Detailverlust bei 30 m, nicht die absolute Genauigkeit). Das 30-m-Raster der Abbildung wird aus denselben MDT05-Daten berechnet, es ändert sich also nur die Auflösung.
 
 * Der Provinzindex ist enthalten und offline sichtbar; er umfasst jetzt auch Granada, Guadalajara, Huelva und Huesca.
 

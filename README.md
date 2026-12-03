@@ -83,7 +83,7 @@ Each strip runs left to right from a steep descent to a wall (over 17%). The sma
  <img src="art/terrain_5m_vs_30m.png?v=1" alt="Same 3 km road sampled on a 30 m grid and on a 5 m grid" width="900" />
 </p>
 
-**Same road, two grid resolutions.** A 3 km cross-section of the MDT05 model: the 30 m grid (the usual default resolution) turns the road into large steps and smooths away the small rises and dips, while the 5 m grid follows the real terrain. In the 600 m detail above the 30 m grid is up to 1.7 m off, and 0.4 m on average over the whole section. The 30 m grid in the figure is built from the same MDT05 data, so only the resolution changes.
+**Same road, two grid resolutions.** A 3 km cross-section of the MDT05 model: the 30 m grid (the usual default resolution) turns the road into large steps and smooths away the small rises and dips, while the 5 m grid follows the real terrain. In the 600 m detail above the 30 m grid is up to 1.7 m away from the 5 m terrain, and 0.4 m on average over the whole section (the 5 m grid is the reference, so this measures the detail lost at 30 m, not absolute accuracy). The 30 m grid in the figure is built from the same MDT05 data, so only the resolution changes.
 
 * The province index is bundled and visible offline, and now includes Granada, Guadalajara, Huelva and Huesca.
 

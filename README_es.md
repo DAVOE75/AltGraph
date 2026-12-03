@@ -79,7 +79,7 @@ De izquierda a derecha, cada franja va del descenso fuerte al muro (más del 17 
  <img src="art/terrain_5m_vs_30m.png?v=1" alt="Misma carretera de 3 km muestreada en malla de 30 m y de 5 m" width="900" />
 </p>
 
-**La misma carretera con dos resoluciones de malla.** Un corte de 3 km del modelo MDT05: la malla de 30 m (la resolución habitual por defecto) convierte la carretera en grandes escalones y suaviza las pequeñas subidas y bajadas, mientras que la de 5 m sigue el terreno real. En el detalle de 600 m la malla de 30 m se desvía hasta 1,7 m y, de media en todo el corte, 0,4 m. La malla de 30 m de la figura se calcula con los mismos datos del MDT05, de modo que solo cambia la resolución.
+**La misma carretera con dos resoluciones de malla.** Un corte de 3 km del modelo MDT05: la malla de 30 m (la resolución habitual por defecto) convierte la carretera en grandes escalones y suaviza las pequeñas subidas y bajadas, mientras que la de 5 m sigue el terreno real. En el detalle de 600 m la malla de 30 m se aleja hasta 1,7 m del terreno de 5 m y, de media en todo el corte, 0,4 m (la de 5 m es la referencia, así que esto mide el detalle que se pierde a 30 m, no la precisión absoluta). La malla de 30 m de la figura se calcula con los mismos datos del MDT05, de modo que solo cambia la resolución.
 
 * El índice de provincias va incluido y se ve sin conexión; ya contempla Granada, Guadalajara, Huelva y Huesca.
 

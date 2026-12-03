@@ -71,7 +71,7 @@ Cada faixa vai da esquerda para a direita, de uma descida íngreme a um muro (ma
  <img src="art/terrain_5m_vs_30m.png?v=1" alt="A mesma estrada de 3 km amostrada numa malha de 30 m e de 5 m" width="900" />
 </p>
 
-**A mesma estrada com duas resoluções de malha.** Um corte de 3 km do modelo MDT05: a malha de 30 m (a resolução habitual por predefinição) transforma a estrada em grandes degraus e suaviza as pequenas subidas e descidas, enquanto a de 5 m segue o terreno real. No detalhe de 600 m a malha de 30 m desvia-se até 1,7 m e, em média em todo o corte, 0,4 m. A malha de 30 m da figura é calculada com os mesmos dados do MDT05, pelo que só muda a resolução.
+**A mesma estrada com duas resoluções de malha.** Um corte de 3 km do modelo MDT05: a malha de 30 m (a resolução habitual por predefinição) transforma a estrada em grandes degraus e suaviza as pequenas subidas e descidas, enquanto a de 5 m segue o terreno real. No detalhe de 600 m a malha de 30 m afasta-se até 1,7 m do terreno de 5 m e, em média em todo o corte, 0,4 m (a de 5 m é a referência, pelo que isto mede o detalhe perdido aos 30 m, não a precisão absoluta). A malha de 30 m da figura é calculada com os mesmos dados do MDT05, pelo que só muda a resolução.
 
 * O índice de províncias está incluído e visível offline; já inclui Granada, Guadalajara, Huelva e Huesca.
 

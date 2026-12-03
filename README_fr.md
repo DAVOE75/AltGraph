@@ -71,7 +71,7 @@ Chaque bande va de gauche à droite d'une descente raide à un mur (plus de 17 %
  <img src="art/terrain_5m_vs_30m.png?v=1" alt="La même route de 3 km échantillonnée sur une grille de 30 m et de 5 m" width="900" />
 </p>
 
-**La même route avec deux résolutions de grille.** Une coupe de 3 km du modèle MDT05 : la grille de 30 m (la résolution habituelle par défaut) transforme la route en grandes marches et gomme les petites montées et descentes, alors que la grille de 5 m suit le terrain réel. Dans le détail de 600 m, la grille de 30 m s'écarte jusqu'à 1,7 m, et de 0,4 m en moyenne sur toute la coupe. La grille de 30 m de la figure est calculée à partir des mêmes données MDT05 : seule la résolution change.
+**La même route avec deux résolutions de grille.** Une coupe de 3 km du modèle MDT05 : la grille de 30 m (la résolution habituelle par défaut) transforme la route en grandes marches et gomme les petites montées et descentes, alors que la grille de 5 m suit le terrain réel. Dans le détail de 600 m, la grille de 30 m s'écarte jusqu'à 1,7 m du terrain de 5 m, et de 0,4 m en moyenne sur toute la coupe (la grille de 5 m sert de référence : cela mesure le détail perdu à 30 m, pas la précision absolue). La grille de 30 m de la figure est calculée à partir des mêmes données MDT05 : seule la résolution change.
 
 * L'index des provinces est inclus et visible hors ligne ; il contient désormais Grenade, Guadalajara, Huelva et Huesca.
 
