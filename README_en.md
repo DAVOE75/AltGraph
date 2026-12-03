@@ -25,12 +25,12 @@ It revolutionizes traditional cycling elevation profiles by featuring a **Suite 
 
 New selector under **Style > Profile Styles & Colours > Gradient colour scheme**, with 11 palettes. Each option shows its colour strip in the drop-down. It applies to the 3D profile, the route bar, the map, the header and the climb viewer. The classic AltGraph scale stays the default.
 
-Each strip runs left to right from a steep descent to a wall (over 17%):
+Each strip runs left to right from a steep descent to a wall (over 17%). The small numbers above show the gradient (%) each colour stands for:
 
 | Scheme | Colours | Style |
 |---|---|---|
-| **AltGraph** (default) | <img src="art/schemes/altgraph.svg" width="270" alt="AltGraph" /> | The classic scale |
-| **Wahoo** | <img src="art/schemes/wahoo.svg" width="270" alt="Wahoo" /> | Wahoo-inspired: greys, greens, yellow, orange and maroon |
+| **AltGraph** (default) | <img src="art/schemes/altgraph.svg" width="330" alt="AltGraph" /> | The classic scale |
+| **Wahoo** | <img src="art/schemes/wahoo.svg" width="240" alt="Wahoo" /> | Wahoo-inspired: greys, greens, yellow, orange and maroon |
 | **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Colour-blind friendly |
 | **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Lava style |
 | **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Vivid rainbow |

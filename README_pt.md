@@ -17,12 +17,12 @@ Revoluciona o conceito tradicional de altimetria de ciclismo incorporando um **C
 
 Novo seletor em **Estilo > Estilos de perfil e cores > Esquema de cores de inclinação**, com 11 paletas. Cada opção mostra a sua faixa de cores na lista pendente. Aplica-se ao perfil 3D, à barra de rota, ao mapa, ao cabeçalho e ao visualizador de subidas. A escala clássica do AltGraph continua por predefinição.
 
-Cada faixa vai da esquerda para a direita, de uma descida íngreme a um muro (mais de 17 %):
+Cada faixa vai da esquerda para a direita, de uma descida íngreme a um muro (mais de 17 %). Os pequenos números por cima indicam a inclinação (%) de cada cor:
 
 | Esquema | Cores | Estilo |
 |---|---|---|
-| **AltGraph** (predefinido) | <img src="art/schemes/altgraph.svg" width="270" alt="AltGraph" /> | A escala clássica |
-| **Wahoo** | <img src="art/schemes/wahoo.svg" width="270" alt="Wahoo" /> | Inspirada na Wahoo: cinzentos, verdes, amarelo, laranja e bordeaux |
+| **AltGraph** (predefinido) | <img src="art/schemes/altgraph.svg" width="330" alt="AltGraph" /> | A escala clássica |
+| **Wahoo** | <img src="art/schemes/wahoo.svg" width="240" alt="Wahoo" /> | Inspirada na Wahoo: cinzentos, verdes, amarelo, laranja e bordeaux |
 | **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Adequada a daltónicos |
 | **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Efeito lava |
 | **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Arco-íris vivo |

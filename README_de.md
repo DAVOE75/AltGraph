@@ -17,12 +17,12 @@ Es revolutioniert die Radsport-Höhenmessung durch eine **Suite von 7 3D-Höhenv
 
 Neue Auswahl unter **Stil > Profilstile & Farben > Steigungs-Farbschema** mit 11 Paletten. Jede Option zeigt ihren Farbstreifen in der Auswahlliste. Sie gilt für das 3D-Profil, die Routenleiste, die Karte, die Kopfzeile und die Anstiegsansicht. Standard bleibt die klassische AltGraph-Skala.
 
-Jeder Streifen reicht von links nach rechts von einer steilen Abfahrt bis zu einer Wand (über 17 %):
+Jeder Streifen reicht von links nach rechts von einer steilen Abfahrt bis zu einer Wand (über 17 %). Die kleinen Zahlen darüber zeigen die Steigung (%) jeder Farbe:
 
 | Schema | Farben | Stil |
 |---|---|---|
-| **AltGraph** (Standard) | <img src="art/schemes/altgraph.svg" width="270" alt="AltGraph" /> | Die klassische Skala |
-| **Wahoo** | <img src="art/schemes/wahoo.svg" width="270" alt="Wahoo" /> | Wahoo-inspiriert: Grau, Grün, Gelb, Orange und Weinrot |
+| **AltGraph** (Standard) | <img src="art/schemes/altgraph.svg" width="330" alt="AltGraph" /> | Die klassische Skala |
+| **Wahoo** | <img src="art/schemes/wahoo.svg" width="240" alt="Wahoo" /> | Wahoo-inspiriert: Grau, Grün, Gelb, Orange und Weinrot |
 | **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Farbenblindheitsfreundlich |
 | **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Lava-Stil |
 | **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Lebendiger Regenbogen |

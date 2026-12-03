@@ -17,12 +17,12 @@ Rivoluziona il concetto tradizionale di altimetria ciclistica integrando una **S
 
 Nuovo selettore in **Stile > Stili del profilo e colori > Schema colori pendenza**, con 11 palette. Ogni opzione mostra la sua fascia di colori nel menu a tendina. Si applica al profilo 3D, alla barra del percorso, alla mappa, all'intestazione e al visualizzatore salite. La scala classica di AltGraph resta quella predefinita.
 
-Ogni fascia va da sinistra a destra da una discesa ripida a un muro (oltre il 17 %):
+Ogni fascia va da sinistra a destra da una discesa ripida a un muro (oltre il 17 %). I piccoli numeri sopra indicano la pendenza (%) di ogni colore:
 
 | Schema | Colori | Stile |
 |---|---|---|
-| **AltGraph** (predefinito) | <img src="art/schemes/altgraph.svg" width="270" alt="AltGraph" /> | La scala classica |
-| **Wahoo** | <img src="art/schemes/wahoo.svg" width="270" alt="Wahoo" /> | Ispirata a Wahoo: grigi, verdi, giallo, arancione e bordeaux |
+| **AltGraph** (predefinito) | <img src="art/schemes/altgraph.svg" width="330" alt="AltGraph" /> | La scala classica |
+| **Wahoo** | <img src="art/schemes/wahoo.svg" width="240" alt="Wahoo" /> | Ispirata a Wahoo: grigi, verdi, giallo, arancione e bordeaux |
 | **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Adatta ai daltonici |
 | **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Stile lava |
 | **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Arcobaleno vivace |

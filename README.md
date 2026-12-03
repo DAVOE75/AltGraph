@@ -25,12 +25,12 @@ Revoluciona el concepto tradicional de altimetría ciclista incorporando una **S
 
 Nuevo selector en **Estilo > Estilos de perfil y colores > Esquema de colores de pendiente**, con 11 paletas. Cada opción muestra su franja de colores en el desplegable. Se aplica al perfil 3D, a la barra de ruta, al mapa, a la cabecera y al visor de puertos. Por defecto se mantiene la escala clásica de AltGraph.
 
-De izquierda a derecha, cada franja va del descenso fuerte al muro (más del 17 %):
+De izquierda a derecha, cada franja va del descenso fuerte al muro (más del 17 %). Los números pequeños de encima indican la pendiente (%) de cada color:
 
 | Esquema | Colores | Estilo |
 |---|---|---|
-| **AltGraph** (por defecto) | <img src="art/schemes/altgraph.svg" width="270" alt="AltGraph" /> | La escala clásica |
-| **Wahoo** | <img src="art/schemes/wahoo.svg" width="270" alt="Wahoo" /> | Inspirada en Wahoo: grises, verdes, amarillo, naranja y granate |
+| **AltGraph** (por defecto) | <img src="art/schemes/altgraph.svg" width="330" alt="AltGraph" /> | La escala clásica |
+| **Wahoo** | <img src="art/schemes/wahoo.svg" width="240" alt="Wahoo" /> | Inspirada en Wahoo: grises, verdes, amarillo, naranja y granate |
 | **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Apta para daltónicos |
 | **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Estilo lava |
 | **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Arco iris vivo |

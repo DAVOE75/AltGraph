@@ -17,12 +17,12 @@ Elle révolutionne le concept traditionnel de l'altimétrie cycliste en intégra
 
 Nouveau sélecteur dans **Style > Styles de profil et couleurs > Palette de couleurs de pente**, avec 11 palettes. Chaque option affiche sa bande de couleurs dans la liste déroulante. Il s'applique au profil 3D, à la barre d'itinéraire, à la carte, à l'en-tête et à la visionneuse de cols. L'échelle classique d'AltGraph reste la valeur par défaut.
 
-Chaque bande va de gauche à droite d'une descente raide à un mur (plus de 17 %) :
+Chaque bande va de gauche à droite d'une descente raide à un mur (plus de 17 %). Les petits chiffres au-dessus indiquent la pente (%) de chaque couleur :
 
 | Palette | Couleurs | Style |
 |---|---|---|
-| **AltGraph** (par défaut) | <img src="art/schemes/altgraph.svg" width="270" alt="AltGraph" /> | L'échelle classique |
-| **Wahoo** | <img src="art/schemes/wahoo.svg" width="270" alt="Wahoo" /> | Inspirée de Wahoo : gris, verts, jaune, orange et bordeaux |
+| **AltGraph** (par défaut) | <img src="art/schemes/altgraph.svg" width="330" alt="AltGraph" /> | L'échelle classique |
+| **Wahoo** | <img src="art/schemes/wahoo.svg" width="240" alt="Wahoo" /> | Inspirée de Wahoo : gris, verts, jaune, orange et bordeaux |
 | **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Adaptée au daltonisme |
 | **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Effet lave |
 | **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Arc-en-ciel vif |
