@@ -1990,6 +1990,8 @@ class Altimetria3DView @JvmOverloads constructor(
                         if (s < e) s until e else null
                     }
                 } else if (useRuns) mergedRuns else (0 until totalMicroSamples - 1).map { it..it }
+                // Centros de las etiquetas ya dibujadas: sirven para detectar bloques que se quedaron sin pendiente media
+                val drawnCenters = ArrayList<Float>()
                 for (grp in groups) {
                     val a = grp.first
                     val b = (grp.last + 1).coerceAtMost(totalMicroSamples - 1)
@@ -2042,6 +2044,50 @@ class Altimetria3DView @JvmOverloads constructor(
                     val padY = (labelSize * 0.18f).coerceIn(3f, 10f)
                     labelGrade = g
                     drawGradeLabel(canvas, pctStr, colMidX, centerY, labelSize, padX, padY, badgeBg, badgeBorder, riddenIdx >= 0 && b <= riddenIdx)
+                    drawnCenters.add(colMidX)
+                }
+
+                // Respaldo: con bloques estrechos los tramos fusionados no caben y el perfil se quedaba sin porcentajes.
+                // Cada bloque (500 m; 1 km si el bloque es muy estrecho) sin etiqueta recibe su pendiente media
+                if (useRuns && !avgPerBlock && microSubDivisions > 1) {
+                    val majorW = abs(xFront[minOf(microSubDivisions, totalMicroSamples - 1)] - xFront[0])
+                    val step = if (majorW >= 40f) 1 else 2
+                    var k = 0
+                    while (k <= majorBlocksCount) {
+                        val s = k * microSubDivisions
+                        val e = minOf((k + step) * microSubDivisions, totalMicroSamples - 1)
+                        k += step
+                        if (s >= e) break
+                        val lx = maxOf(xFront[s], startX)
+                        val rx = minOf(xFront[e], baseEndX)
+                        val wBlk = rx - lx
+                        if (wBlk < 36f || drawnCenters.any { it in lx..rx }) continue
+                        var sumG = 0.0
+                        var cnt = 0
+                        for (si in s until e) if (si < microGrades.size) { sumG += microGrades[si]; cnt++ }
+                        if (cnt == 0) continue
+                        val g = (sumG / cnt).toFloat()
+                        if (isGradeLabelHidden(g)) continue
+                        val pctStr = if (roundGradeLabels) wholePct(g) else if (abs(g - g.roundToInt()) < 0.15f) "%.0f%%".format(g) else "%.1f%%".format(g)
+                        val midX = (lx + rx) / 2f
+                        var sumY = 0f
+                        for (q in s..e) sumY += yFront[q]
+                        val topY = sumY / (e - s + 1)
+                        val colH = baseGroundY - topY
+                        val fontSz = (wBlk * 0.30f * fontScale).coerceIn(14f, ((h * 0.07f) * fontScale).coerceIn(20f, 34f))
+                        percentTextPaint.textSize = fontSz
+                        var labelSize = fontSz
+                        var centerY = if (colH >= fontSz * 2.2f) topY + colH * 0.5f else topY - fontSz * 0.85f
+                        fitLabelInside(xFront, yFront, s, e, midX, baseGroundY, pctStr, fontSz, wBlk - 4f, centerY)?.let {
+                            labelSize = it.fontSize
+                            centerY = it.centerY
+                        }
+                        val padX = (labelSize * 0.26f).coerceIn(4f, 14f)
+                        val padY = (labelSize * 0.18f).coerceIn(3f, 10f)
+                        labelGrade = g
+                        drawGradeLabel(canvas, pctStr, midX, centerY, labelSize, padX, padY, badgeBg, badgeBorder, riddenIdx >= 0 && e <= riddenIdx)
+                        drawnCenters.add(midX)
+                    }
                 }
             } else {
                 // Si la escala es muy amplia (>5km con muchas micro-columnas), dibujar porcentaje en cada bloque mayor
@@ -2574,6 +2620,7 @@ class Altimetria3DView @JvmOverloads constructor(
 
             var inWall = false
             var wallStartIdx = 0
+            var lastWallLabelRight = -1f
 
             for (i in 0 until microGrades.size) {
                 val grade = microGrades[i]
@@ -2585,7 +2632,8 @@ class Altimetria3DView @JvmOverloads constructor(
                 } else if (!isWall && inWall) {
                     inWall = false
                     val wStart = wallStartIdx
-                    val wEnd = i - 1
+                    // El sub-bloque i-1 es el último con pendiente de muro: su borde derecho es el punto i
+                    val wEnd = minOf(i, totalMicroSamples - 1)
                     if (wEnd > wStart) {
                         val wallPoly = Path()
                         wallPoly.moveTo(xFront[wStart], yFront[wStart])
@@ -2606,7 +2654,13 @@ class Altimetria3DView @JvmOverloads constructor(
                             setShadowLayer(5f, 0f, 1f, Color.parseColor("#99000000"))
                         }
                         val wallBadge = try { context.getString(R.string.gear_wall_badge) } catch (_: Exception) { "GEAR WALL" }
-                        canvas.drawText("⚠️ $wallBadge", midX, (midY - 12f).coerceAtLeast(18f), wallTextPaint)
+                        // Con varios muros seguidos la etiqueta solo se dibuja si no pisa la anterior
+                        val wallLabel = "⚠️ $wallBadge"
+                        val wallLabelW = wallTextPaint.measureText(wallLabel)
+                        if (midX - wallLabelW / 2f > lastWallLabelRight) {
+                            canvas.drawText(wallLabel, midX, (midY - 12f).coerceAtLeast(18f), wallTextPaint)
+                            lastWallLabelRight = midX + wallLabelW / 2f
+                        }
                     }
                 }
             }
