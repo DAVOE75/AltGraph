@@ -73,7 +73,7 @@ Each strip runs left to right from a steep descent to a wall (over 17%). The sma
 * Ride distance taken from Karoo and progress reset on circular routes.
 * No continuous scrolling with the fixed beacon, and better recognition of roundabout exits and main-road continuation.
 
-### 5 m terrain
+### 5 m × 5 m terrain resolution for SPAIN
 
 <p align="center">
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/firma_mdt05_blanca_pequena.png" alt="ALTGRAPH Logo" width="600" />
