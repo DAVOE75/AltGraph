@@ -1313,6 +1313,13 @@ class MainActivity : Activity() {
             isChecked = prefs.showGearBadge
             setOnCheckedChangeListener { _, isChecked -> prefs.showGearBadge = isChecked }
         })
+        gearCard.addView(Switch(this).apply {
+            text = getString(R.string.setting_gear_show_climb)
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            isChecked = prefs.showClimbGearBadge
+            setOnCheckedChangeListener { _, isChecked -> prefs.showClimbGearBadge = isChecked }
+        })
         fun gearInput(label: String, current: String, onChange: (String) -> Unit) {
             gearCard.addView(createValueText(label))
             gearCard.addView(EditText(this).apply {
@@ -2548,7 +2555,7 @@ class MainActivity : Activity() {
 
         // ── Radar ELITE sub-features ─────────────────────────────────────────
         val eliteSubLabel = createSectionLabel(getString(R.string.label_elite_features))
-        grp(tabEliteContainer, R.string.grp_ghost_ride)
+        val ghostGroupMarker = grp(tabEliteContainer, R.string.grp_ghost_ride)
         tabEliteContainer.addView(eliteSubLabel)
 
         // Ghost / Virtual Pacer
@@ -2702,7 +2709,8 @@ class MainActivity : Activity() {
         }
         radar3dCard.addView(themeRow)
 
-        tabEliteContainer.addView(radar3dCard)
+        // El tema del radar pertenece al grupo "Radar y mapa", que va antes del grupo de fantasma y datos de salida
+        tabEliteContainer.addView(radar3dCard, tabEliteContainer.indexOfChild(ghostGroupMarker))
 
         // Radar Alerts (Avisos Dinámicos)
         val radarAlertsCard = createCardContainer()
@@ -3591,11 +3599,13 @@ class MainActivity : Activity() {
     private class GroupMark(val titleRes: Int, val title: String, val expanded: Boolean)
 
     // Marca el inicio de un grupo plegable; applyGroups() recoge las tarjetas siguientes hasta el próximo marcador
-    private fun grp(container: LinearLayout, titleRes: Int, expanded: Boolean = false) {
-        container.addView(View(this).apply {
+    private fun grp(container: LinearLayout, titleRes: Int, expanded: Boolean = false): View {
+        val marker = View(this).apply {
             tag = GroupMark(titleRes, getString(titleRes), expanded)
             layoutParams = LinearLayout.LayoutParams(0, 0)
-        })
+        }
+        container.addView(marker)
+        return marker
     }
 
     private val groupColors = intArrayOf(

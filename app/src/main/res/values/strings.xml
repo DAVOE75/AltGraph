@@ -500,7 +500,8 @@ Terrain files: %3$d (%4$d MB)
     <string name="beacon_color_green">Green</string>
     <string name="beacon_color_orange">Orange</string>
     <string name="beacon_color_white">White</string>
-    <string name="setting_gear_show">Show recommended gear in 3D graph</string>
+    <string name="setting_gear_show">Show recommended gear in 3D route graph</string>
+    <string name="setting_gear_show_climb">Show recommended gear in climb profile</string>
     <string name="setting_beacon_mode_title">Beacon behaviour (3D view)</string>
     <string name="setting_beacon_mode_desc">Choose whether the beacon stays fixed while the graph scrolls, or the beacon moves along the graph and the page jumps when it reaches the end</string>
     <string name="beacon_mode_anchor">Fixed beacon (graph scrolls)</string>

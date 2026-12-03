@@ -298,7 +298,8 @@ class ClimbViewerDataType(extension: String) : DataTypeImpl(extension, "climb_3d
                 altimetria3DView.gearHeartRate = snap.strategy.currentHeartRate
                 altimetria3DView.currentSpeedMs = snap.currentSpeed
                 altimetria3DView.gearWallEnabled = prefs.gearWallEnabled
-                altimetria3DView.showGearBadge = prefs.showGearBadge && climb != null
+                altimetria3DView.climbOriginMeters = climb?.startDistance ?: 0.0
+                altimetria3DView.showGearBadge = prefs.showClimbGearBadge && climb != null
                 altimetria3DView.climbGearGrade = climb?.avgGrade
                 altimetria3DView.pctLabelStyle = prefs.pctLabelStyle3d
                 altimetria3DView.mergeBlocksMode = prefs.mergeBlocksMode3d

@@ -473,7 +473,8 @@ Ficheiros de terreno: %3$d (%4$d MB)
     <string name="beacon_color_green">Verde</string>
     <string name="beacon_color_orange">Laranja</string>
     <string name="beacon_color_white">Branco</string>
-    <string name="setting_gear_show">Mostrar marcha recomendada no gráfico 3D</string>
+    <string name="setting_gear_show">Mostrar marcha recomendada na rota 3D</string>
+    <string name="setting_gear_show_climb">Mostrar marcha recomendada no perfil altimétrico</string>
     <string name="setting_beacon_mode_title">Comportamento da baliza (vista 3D)</string>
     <string name="setting_beacon_mode_desc">Escolha se a baliza fica fixa e o gráfico se desloca, ou se a baliza se move pelo gráfico e a página salta ao chegar ao fim</string>
     <string name="beacon_mode_anchor">Baliza fixa (o gráfico se desloca)</string>

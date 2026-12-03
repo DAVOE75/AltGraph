@@ -56,7 +56,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:layout_gravity="top|start"
-        android:layout_marginTop="102dp"
+        android:layout_marginTop="128dp"
         android:layout_marginStart="16dp"
         android:gravity="center">
 
@@ -72,7 +72,7 @@
             android:textSize="26sp"
             android:textStyle="bold"
             android:background="@drawable/zoom_btn_bg"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="2dp" />
 
         <Button
             android:id="@+id/btn_zoom_out_top"
@@ -95,7 +95,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:layout_gravity="top|start"
-        android:layout_marginTop="102dp"
+        android:layout_marginTop="128dp"
         android:layout_marginStart="16dp"
         android:gravity="center">
 
@@ -111,7 +111,7 @@
             android:textSize="26sp"
             android:textStyle="bold"
             android:background="@drawable/zoom_btn_bg"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="2dp" />
 
         <Button
             android:id="@+id/btn_zoom_out"

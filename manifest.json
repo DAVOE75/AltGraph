@@ -1,13 +1,14 @@
 {
   "label": "AltGraph",
   "packageName": "com.example.altgraph",
-  "latestApkUrl": "https://github.com/DAVOE75/ALTGRAPH/releases/download/v3.0.50/app-release.apk",
-  "latestVersion": "3.0.50",
-  "latestVersionCode": 468,
+  "latestApkUrl": "https://github.com/DAVOE75/ALTGRAPH/releases/download/v3.0.51/app-release.apk",
+  "latestVersion": "3.0.51",
+  "latestVersionCode": 469,
   "iconUrl": "https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/icon-256.png",
   "developer": "hesiOX",
   "description": "3D relief altimetry, voice copilot, attack alerts, VAM pacing and Fatigue Grade Index (GF) extension for Hammerhead Karoo"
 }
+
 
 
 

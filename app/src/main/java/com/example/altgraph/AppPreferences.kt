@@ -61,6 +61,11 @@ class AppPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_SHOW_GEAR_BADGE, true)
         set(value) = prefs.edit().putBoolean(KEY_SHOW_GEAR_BADGE, value).apply()
 
+    // Transmisión en el perfil del visor de puertos, independiente de la ruta 3D; por defecto hereda el ajuste anterior
+    var showClimbGearBadge: Boolean
+        get() = prefs.getBoolean("show_climb_gear_badge", prefs.getBoolean(KEY_SHOW_GEAR_BADGE, true))
+        set(value) = prefs.edit().putBoolean("show_climb_gear_badge", value).apply()
+
     var show3dCotas: Boolean
         get() = prefs.getBoolean(KEY_SHOW_3D_COTAS, true)
         set(value) = prefs.edit().putBoolean(KEY_SHOW_3D_COTAS, value).apply()

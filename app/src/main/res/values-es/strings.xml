@@ -500,7 +500,8 @@ Archivos de terreno: %3$d (%4$d MB)
     <string name="beacon_color_green">Verde</string>
     <string name="beacon_color_orange">Naranja</string>
     <string name="beacon_color_white">Blanco</string>
-    <string name="setting_gear_show">Mostrar marcha recomendada en el gráfico 3D</string>
+    <string name="setting_gear_show">Mostrar marcha recomendada en la ruta 3D</string>
+    <string name="setting_gear_show_climb">Mostrar marcha recomendada en el perfil altimétrico</string>
     <string name="setting_beacon_mode_title">Comportamiento de la baliza (vista 3D)</string>
     <string name="setting_beacon_mode_desc">Elige si la baliza se queda fija y la gráfica se desplaza, o si la baliza se mueve por la gráfica y la página salta al llegar al final</string>
     <string name="beacon_mode_anchor">Baliza fija (la gráfica se desplaza)</string>

@@ -790,6 +790,8 @@ class Altimetria3DView @JvmOverloads constructor(
         strokeWidth = 3f
     }
     var isClimbMode: Boolean = false
+    // Distancia de ruta (m) donde empieza el puerto mostrado: origen de los km "desde 0" de la regla del visor de puertos
+    var climbOriginMeters: Double = 0.0
 
     private val ribbonQuadPath = Path()
     private val wallPath = Path()
@@ -1357,6 +1359,12 @@ class Altimetria3DView @JvmOverloads constructor(
         else -> String.format("%.0fkm", meters / 1000.0)
     }
 
+    // En el visor de puertos la regla inferior lleva dos filas (km desde 0 arriba y km reales de la ruta debajo): la barra es más alta
+    private fun baseBarHeight(h: Float): Float {
+        val b = (h * 0.09f).coerceIn(20f, 32f)
+        return if (isClimbMode) b * 1.85f else b
+    }
+
     private fun drawZoomOverlay(canvas: Canvas, w: Float, h: Float) {
         val pillW = (w * 0.24f).coerceIn(86f, 135f)
         val pillH = (h * 0.15f).coerceIn(26f, 40f)
@@ -1579,25 +1587,31 @@ class Altimetria3DView @JvmOverloads constructor(
             val gearSizeEst = ((h * 0.075f) * fontScale).coerceIn(18f, 28f).let { if (rotate90) it * 0.62f + 1f else it }
             val gearReserve = if (gearBadgeShown && !gearOnTop) gearSizeEst * 0.75f + 20f + 8f else 4f
             val buttonsReserve = if (panButtonsPosition == "bottom") 2f * panR - 3f * dpPx + 1f else 0f
-            val barH0 = (h * 0.09f).coerceIn(20f, 32f)
+            val barH0 = baseBarHeight(h)
             val gap = if (rotate90) 0f else 4f
-            (h - maxOf(gearReserve, buttonsReserve) - gap - barH0 - defaultGroundY).coerceAtLeast(0f)
+            (h - maxOf(gearReserve, buttonsReserve) - gap - barH0 - defaultGroundY).coerceAtLeast(if (isClimbMode) -h * 0.12f else 0f)
         } else if (gearOnTop || (!gearBadgeShown && !rotate90)) {
             val legendSize = ((h * 0.075f) * fontScale).coerceIn(16f, 23f)
             val legendTop = h - 23f - legendSize * 0.8f
-            val barH0 = (h * 0.09f).coerceIn(20f, 32f)
+            val barH0 = baseBarHeight(h)
             // En apaisado hay poca altura: el hueco entre la barra y la leyenda se reduce al mínimo
             val gap = if (rotate90) 0f else 4f
-            (legendTop - gap - barH0 - defaultGroundY).coerceAtLeast(0f)
-        } else 0f
+            (legendTop - gap - barH0 - defaultGroundY).coerceAtLeast(if (isClimbMode) -h * 0.12f else 0f)
+        } else if (isClimbMode) -(baseBarHeight(h) - (h * 0.09f).coerceIn(20f, 32f)) else 0f
         // El perfil sube 1 mm respecto al borde inferior (3 mm menos los 2 mm que se bajaron) para no tapar los botones de paso si van abajo
         val liftPx = if (freedBottom > 0f && legendShown) android.util.TypedValue.applyDimension(
             android.util.TypedValue.COMPLEX_UNIT_MM, 1f, resources.displayMetrics
         ) else 0f
-        val baseGroundY = defaultGroundY + freedBottom - liftPx
+        val baseGroundY0 = defaultGroundY + freedBottom - liftPx
+        // Visor de puertos: la regla de dos filas no debe quedar bajo las flechas de avance (se dibujan en las esquinas inferiores)
+        val arrowShiftUp = if (isClimbMode && !rotate90 && panButtonsPosition == "bottom") {
+            val panTopY = h - (resources.getDimension(R.dimen.pan_btn_size) - 3f * resources.displayMetrics.density + 1f)
+            (baseGroundY0 + baseBarHeight(h) - (panTopY - 2f)).coerceAtLeast(0f)
+        } else 0f
+        val baseGroundY = baseGroundY0 - arrowShiftUp
         val maxPeakHeight = if (gearOnTop) {
             (baseGroundY - (zoomBottomY + gearTopBadgeH + (if (rotate90) 6f else 12f))).coerceAtLeast(h * 0.3f)
-        } else defaultPeakHeight + freedBottom
+        } else defaultPeakHeight + freedBottom - arrowShiftUp
         profileTopLineY = baseGroundY - maxPeakHeight
         profileGridStepY = maxPeakHeight / 4f
 
@@ -2195,7 +2209,10 @@ class Altimetria3DView @JvmOverloads constructor(
         if (clipLeftBlocks) canvas.restore()
 
         // 9. Barra inferior de distancia
-        val barH = (h * 0.09f).coerceIn(20f, 32f)
+        val barH = baseBarHeight(h)
+        // Visor de puertos: dos filas (km desde 0 del puerto arriba, km reales de la ruta debajo)
+        val rowH = if (isClimbMode) barH / 1.85f else barH
+        val realBaseY = baseGroundY + (if (isClimbMode) rowH else 0f) + rowH * 0.75f
         baseBarRect.set(startX, baseGroundY, baseEndX, baseGroundY + barH)
         canvas.drawRect(baseBarRect, baseBarPaint)
         canvas.drawRect(baseBarRect, baseBarBorderPaint)
@@ -2211,7 +2228,7 @@ class Altimetria3DView @JvmOverloads constructor(
         canvas.drawPath(leftBaseEndcapPath, baseBarBorderPaint)
 
         // Rótulos de distancia en la barra inferior (Ventana rodante de 50 metros)
-        baseDistTextPaint.textSize = (barH * 0.68f).coerceIn(12f, 18f) * (1f + (fontScale - 1f) * 0.6f)
+        baseDistTextPaint.textSize = (rowH * 0.68f).coerceIn(12f, 18f) * (1f + (fontScale - 1f) * 0.6f)
         val majorDistMeters = if (profileElevations.isNotEmpty()) majorBlockSizeMeters else (totalMetersAhead / majorBlocksCount)
         val rulerBaseM = windowStartMeters - gridOffsetMeters
 
@@ -2232,6 +2249,8 @@ class Altimetria3DView @JvmOverloads constructor(
             Math.ceil((sampleW * 1.25f / spacing).toDouble()).toInt().coerceAtLeast(1)
         } else 1
 
+        // En el visor de puertos los km reales van atenuados en la fila de abajo, para distinguirlos de los km desde 0
+        val realLabelPaint = if (isClimbMode) Paint(baseDistTextPaint).apply { alpha = 170 } else baseDistTextPaint
         for (k in 0 until majorSamples) {
             if (k % labelStride != 0) continue
             val m = Math.round(rulerBaseM + (k * majorDistMeters))
@@ -2239,7 +2258,31 @@ class Altimetria3DView @JvmOverloads constructor(
             val distLabel = formatRulerDist(m)
             val px = majorX[k]
             if (px < startX - depth3dX) continue
-            canvas.drawText(distLabel, px, baseGroundY + (barH * 0.75f), baseDistTextPaint)
+            canvas.drawText(distLabel, px, realBaseY, realLabelPaint)
+        }
+
+        if (isClimbMode) {
+            // Barra como la de la escala Y (tramos alternos marrones y blancos) con los km medidos desde el inicio del puerto
+            val dp = resources.displayMetrics.density
+            val thick = 2.5f * dp
+            val brown = Paint().apply { color = if (lightBgActive) lightComp(Color.parseColor("#4A2C17")) else Color.parseColor("#7A4A2A"); style = Paint.Style.FILL }
+            val whiteFill = Paint().apply { color = if (lightBgActive) Color.BLACK else Color.WHITE; style = Paint.Style.FILL }
+            for (k in 0 until majorSamples - 1) {
+                val x0 = maxOf(majorX[k], startX)
+                val x1 = minOf(majorX[k + 1], baseEndX)
+                if (x1 <= x0) continue
+                val relIdx = Math.floor((rulerBaseM + k * majorDistMeters - climbOriginMeters) / majorDistMeters + 0.5).toLong()
+                canvas.drawRect(x0, baseGroundY, x1, baseGroundY + thick, if (Math.floorMod(relIdx, 2L) == 0L) brown else whiteFill)
+            }
+            val relBaseY = baseGroundY + rowH * 0.8f
+            for (k in 0 until majorSamples) {
+                if (k % labelStride != 0) continue
+                val rel = Math.round(rulerBaseM + k * majorDistMeters - climbOriginMeters)
+                if (rel < 0L) continue
+                val px = majorX[k]
+                if (px < startX - depth3dX) continue
+                canvas.drawText(if (rel == 0L) "0km" else formatRulerDist(rel), px, relBaseY, baseDistTextPaint)
+            }
         }
 
         // Con mucho zoom los sub-bloques son anchos: también se rotulan sus distancias en la regla.
@@ -2259,7 +2302,7 @@ class Altimetria3DView @JvmOverloads constructor(
                 val m = Math.round(rulerBaseM + i * subBlockSizeMeters)
                 if (m < 0L) continue
                 val subLabel = formatRulerDist(m)
-                canvas.drawText(subLabel, px, baseGroundY + (barH * 0.75f), subDistTextPaint)
+                canvas.drawText(subLabel, px, realBaseY, subDistTextPaint)
             }
         }
 

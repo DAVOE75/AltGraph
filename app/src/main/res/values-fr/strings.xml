@@ -473,7 +473,8 @@ Fichiers de terrain : %3$d (%4$d Mo)
     <string name="beacon_color_green">Vert</string>
     <string name="beacon_color_orange">Orange</string>
     <string name="beacon_color_white">Blanc</string>
-    <string name="setting_gear_show">Afficher le rapport conseillé sur le graphique 3D</string>
+    <string name="setting_gear_show">Afficher le rapport conseillé sur l\'itinéraire 3D</string>
+    <string name="setting_gear_show_climb">Afficher le rapport conseillé sur le profil altimétrique</string>
     <string name="setting_beacon_mode_title">Comportement de la balise (vue 3D)</string>
     <string name="setting_beacon_mode_desc">Choisissez si la balise reste fixe pendant que le graphique défile, ou si la balise se déplace sur le graphique et la page saute à la fin</string>
     <string name="beacon_mode_anchor">Balise fixe (le graphique défile)</string>

@@ -473,7 +473,8 @@ Gel?ndedateien: %3$d (%4$d MB)
     <string name="beacon_color_green">Grün</string>
     <string name="beacon_color_orange">Orange</string>
     <string name="beacon_color_white">Weiß</string>
-    <string name="setting_gear_show">Empfohlenen Gang im 3D-Diagramm anzeigen</string>
+    <string name="setting_gear_show">Empfohlenen Gang in der 3D-Route anzeigen</string>
+    <string name="setting_gear_show_climb">Empfohlenen Gang im Höhenprofil anzeigen</string>
     <string name="setting_beacon_mode_title">Verhalten des Fahrer-Markers (3D-Ansicht)</string>
     <string name="setting_beacon_mode_desc">Wähle, ob der Marker fest bleibt und das Diagramm scrollt, oder ob sich der Marker durch das Diagramm bewegt und die Seite am Ende springt</string>
     <string name="beacon_mode_anchor">Fester Marker (Diagramm scrollt)</string>

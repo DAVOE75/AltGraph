@@ -473,7 +473,8 @@ File del terreno: %3$d (%4$d MB)
     <string name="beacon_color_green">Verde</string>
     <string name="beacon_color_orange">Arancione</string>
     <string name="beacon_color_white">Bianco</string>
-    <string name="setting_gear_show">Mostra il rapporto consigliato nel grafico 3D</string>
+    <string name="setting_gear_show">Mostra il rapporto consigliato nel percorso 3D</string>
+    <string name="setting_gear_show_climb">Mostra il rapporto consigliato nel profilo altimetrico</string>
     <string name="setting_beacon_mode_title">Comportamento del segnalino (vista 3D)</string>
     <string name="setting_beacon_mode_desc">Scegli se il segnalino resta fisso e il grafico scorre, oppure se il segnalino si muove sul grafico e la pagina salta alla fine</string>
     <string name="beacon_mode_anchor">Segnalino fisso (il grafico scorre)</string>
