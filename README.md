@@ -75,6 +75,10 @@ Each strip runs left to right from a steep descent to a wall (over 17%). The sma
 
 ### 5 m terrain
 
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/firma_mdt05_blanca_pequena.png" alt="ALTGRAPH Logo" width="600" />
+</p>
+
 * The province index is bundled and visible offline, and now includes Granada, Guadalajara, Huelva and Huesca.
 
 ---
