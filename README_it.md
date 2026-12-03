@@ -67,6 +67,12 @@ Ogni fascia va da sinistra a destra da una discesa ripida a un muro (oltre il 17
 
 ### Terreno a 5 m
 
+<p align="center">
+ <img src="art/terrain_5m_vs_30m.png?v=1" alt="La stessa strada di 3 km campionata su una griglia da 30 m e da 5 m" width="900" />
+</p>
+
+**La stessa strada con due risoluzioni di griglia.** Una sezione di 3 km del modello MDT05: la griglia da 30 m (la risoluzione abituale predefinita) trasforma la strada in grandi gradini e smussa le piccole salite e discese, mentre quella da 5 m segue il terreno reale. Nel dettaglio di 600 m la griglia da 30 m si discosta fino a 1,7 m e, in media su tutta la sezione, di 0,4 m. La griglia da 30 m della figura è calcolata dagli stessi dati MDT05: cambia solo la risoluzione.
+
 * L'indice delle province è incluso e visibile offline; ora comprende anche Granada, Guadalajara, Huelva e Huesca.
 
 ---
