@@ -21,17 +21,17 @@ Cada faixa vai da esquerda para a direita, de uma descida íngreme a um muro (ma
 
 | Esquema | Cores | Estilo |
 |---|---|---|
-| **AltGraph** (predefinido) | <img src="art/schemes/altgraph.svg" width="330" alt="AltGraph" /> | A escala clássica |
-| **Wahoo** | <img src="art/schemes/wahoo.svg" width="240" alt="Wahoo" /> | Inspirada na Wahoo: cinzentos, verdes, amarelo, laranja e bordeaux |
-| **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Adequada a daltónicos |
-| **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Efeito lava |
-| **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Arco-íris vivo |
-| **Cividis** | <img src="art/schemes/cividis.svg" width="270" alt="Cividis" /> | Adequada a daltónicos |
-| **Alpenglow** | <img src="art/schemes/alpenglow.svg" width="270" alt="Alpenglow" /> | Pôr do sol alpino |
-| **Oceano ao fogo** | <img src="art/schemes/ocean-fire.svg" width="270" alt="Oceano ao fogo" /> | Descidas frias, subidas quentes |
-| **Terreno** | <img src="art/schemes/terrain.svg" width="270" alt="Terreno" /> | Aspeto de mapa físico |
-| **Néon** | <img src="art/schemes/neon.svg" width="270" alt="Néon" /> | Visual de ciclocomputador moderno |
-| **Âmbar monocromático** | <img src="art/schemes/amber.svg" width="270" alt="Âmbar monocromático" /> | Sóbrio e elegante |
+| **AltGraph** (predefinido) | <img src="art/schemes/altgraph.svg?v=2" width="330" alt="AltGraph" /> | A escala clássica |
+| **Wahoo** | <img src="art/schemes/wahoo.svg?v=2" width="240" alt="Wahoo" /> | Inspirada na Wahoo: cinzentos, verdes, amarelo, laranja e bordeaux |
+| **Viridis** | <img src="art/schemes/viridis.svg?v=2" width="270" alt="Viridis" /> | Adequada a daltónicos |
+| **Magma** | <img src="art/schemes/magma.svg?v=2" width="270" alt="Magma" /> | Efeito lava |
+| **Turbo** | <img src="art/schemes/turbo.svg?v=2" width="270" alt="Turbo" /> | Arco-íris vivo |
+| **Cividis** | <img src="art/schemes/cividis.svg?v=2" width="270" alt="Cividis" /> | Adequada a daltónicos |
+| **Alpenglow** | <img src="art/schemes/alpenglow.svg?v=2" width="270" alt="Alpenglow" /> | Pôr do sol alpino |
+| **Oceano ao fogo** | <img src="art/schemes/ocean-fire.svg?v=2" width="270" alt="Oceano ao fogo" /> | Descidas frias, subidas quentes |
+| **Terreno** | <img src="art/schemes/terrain.svg?v=2" width="270" alt="Terreno" /> | Aspeto de mapa físico |
+| **Néon** | <img src="art/schemes/neon.svg?v=2" width="270" alt="Néon" /> | Visual de ciclocomputador moderno |
+| **Âmbar monocromático** | <img src="art/schemes/amber.svg?v=2" width="270" alt="Âmbar monocromático" /> | Sóbrio e elegante |
 
 ### Definições mais claras
 

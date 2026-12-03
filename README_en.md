@@ -29,17 +29,17 @@ Each strip runs left to right from a steep descent to a wall (over 17%). The sma
 
 | Scheme | Colours | Style |
 |---|---|---|
-| **AltGraph** (default) | <img src="art/schemes/altgraph.svg" width="330" alt="AltGraph" /> | The classic scale |
-| **Wahoo** | <img src="art/schemes/wahoo.svg" width="240" alt="Wahoo" /> | Wahoo-inspired: greys, greens, yellow, orange and maroon |
-| **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Colour-blind friendly |
-| **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Lava style |
-| **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Vivid rainbow |
-| **Cividis** | <img src="art/schemes/cividis.svg" width="270" alt="Cividis" /> | Colour-blind friendly |
-| **Alpenglow** | <img src="art/schemes/alpenglow.svg" width="270" alt="Alpenglow" /> | Alpine sunset |
-| **Ocean to fire** | <img src="art/schemes/ocean-fire.svg" width="270" alt="Ocean to fire" /> | Cold descents, warm climbs |
-| **Terrain** | <img src="art/schemes/terrain.svg" width="270" alt="Terrain" /> | Physical-map look |
-| **Neon** | <img src="art/schemes/neon.svg" width="270" alt="Neon" /> | Modern bike-computer look |
-| **Amber mono** | <img src="art/schemes/amber.svg" width="270" alt="Amber mono" /> | Sober and elegant |
+| **AltGraph** (default) | <img src="art/schemes/altgraph.svg?v=2" width="330" alt="AltGraph" /> | The classic scale |
+| **Wahoo** | <img src="art/schemes/wahoo.svg?v=2" width="240" alt="Wahoo" /> | Wahoo-inspired: greys, greens, yellow, orange and maroon |
+| **Viridis** | <img src="art/schemes/viridis.svg?v=2" width="270" alt="Viridis" /> | Colour-blind friendly |
+| **Magma** | <img src="art/schemes/magma.svg?v=2" width="270" alt="Magma" /> | Lava style |
+| **Turbo** | <img src="art/schemes/turbo.svg?v=2" width="270" alt="Turbo" /> | Vivid rainbow |
+| **Cividis** | <img src="art/schemes/cividis.svg?v=2" width="270" alt="Cividis" /> | Colour-blind friendly |
+| **Alpenglow** | <img src="art/schemes/alpenglow.svg?v=2" width="270" alt="Alpenglow" /> | Alpine sunset |
+| **Ocean to fire** | <img src="art/schemes/ocean-fire.svg?v=2" width="270" alt="Ocean to fire" /> | Cold descents, warm climbs |
+| **Terrain** | <img src="art/schemes/terrain.svg?v=2" width="270" alt="Terrain" /> | Physical-map look |
+| **Neon** | <img src="art/schemes/neon.svg?v=2" width="270" alt="Neon" /> | Modern bike-computer look |
+| **Amber mono** | <img src="art/schemes/amber.svg?v=2" width="270" alt="Amber mono" /> | Sober and elegant |
 
 ### Clearer settings
 

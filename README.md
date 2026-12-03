@@ -29,17 +29,17 @@ De izquierda a derecha, cada franja va del descenso fuerte al muro (más del 17 
 
 | Esquema | Colores | Estilo |
 |---|---|---|
-| **AltGraph** (por defecto) | <img src="art/schemes/altgraph.svg" width="330" alt="AltGraph" /> | La escala clásica |
-| **Wahoo** | <img src="art/schemes/wahoo.svg" width="240" alt="Wahoo" /> | Inspirada en Wahoo: grises, verdes, amarillo, naranja y granate |
-| **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Apta para daltónicos |
-| **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Estilo lava |
-| **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Arco iris vivo |
-| **Cividis** | <img src="art/schemes/cividis.svg" width="270" alt="Cividis" /> | Apta para daltónicos |
-| **Alpenglow** | <img src="art/schemes/alpenglow.svg" width="270" alt="Alpenglow" /> | Atardecer alpino |
-| **Océano a fuego** | <img src="art/schemes/ocean-fire.svg" width="270" alt="Océano a fuego" /> | Descensos fríos, subidas cálidas |
-| **Terreno** | <img src="art/schemes/terrain.svg" width="270" alt="Terreno" /> | Aspecto de mapa físico |
-| **Neón** | <img src="art/schemes/neon.svg" width="270" alt="Neón" /> | Estilo ciclocomputador moderno |
-| **Ámbar monocromo** | <img src="art/schemes/amber.svg" width="270" alt="Ámbar monocromo" /> | Sobrio y elegante |
+| **AltGraph** (por defecto) | <img src="art/schemes/altgraph.svg?v=2" width="330" alt="AltGraph" /> | La escala clásica |
+| **Wahoo** | <img src="art/schemes/wahoo.svg?v=2" width="240" alt="Wahoo" /> | Inspirada en Wahoo: grises, verdes, amarillo, naranja y granate |
+| **Viridis** | <img src="art/schemes/viridis.svg?v=2" width="270" alt="Viridis" /> | Apta para daltónicos |
+| **Magma** | <img src="art/schemes/magma.svg?v=2" width="270" alt="Magma" /> | Estilo lava |
+| **Turbo** | <img src="art/schemes/turbo.svg?v=2" width="270" alt="Turbo" /> | Arco iris vivo |
+| **Cividis** | <img src="art/schemes/cividis.svg?v=2" width="270" alt="Cividis" /> | Apta para daltónicos |
+| **Alpenglow** | <img src="art/schemes/alpenglow.svg?v=2" width="270" alt="Alpenglow" /> | Atardecer alpino |
+| **Océano a fuego** | <img src="art/schemes/ocean-fire.svg?v=2" width="270" alt="Océano a fuego" /> | Descensos fríos, subidas cálidas |
+| **Terreno** | <img src="art/schemes/terrain.svg?v=2" width="270" alt="Terreno" /> | Aspecto de mapa físico |
+| **Neón** | <img src="art/schemes/neon.svg?v=2" width="270" alt="Neón" /> | Estilo ciclocomputador moderno |
+| **Ámbar monocromo** | <img src="art/schemes/amber.svg?v=2" width="270" alt="Ámbar monocromo" /> | Sobrio y elegante |
 
 ### Ajustes más claros
 

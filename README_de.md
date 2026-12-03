@@ -21,17 +21,17 @@ Jeder Streifen reicht von links nach rechts von einer steilen Abfahrt bis zu ein
 
 | Schema | Farben | Stil |
 |---|---|---|
-| **AltGraph** (Standard) | <img src="art/schemes/altgraph.svg" width="330" alt="AltGraph" /> | Die klassische Skala |
-| **Wahoo** | <img src="art/schemes/wahoo.svg" width="240" alt="Wahoo" /> | Wahoo-inspiriert: Grau, Grün, Gelb, Orange und Weinrot |
-| **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Farbenblindheitsfreundlich |
-| **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Lava-Stil |
-| **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Lebendiger Regenbogen |
-| **Cividis** | <img src="art/schemes/cividis.svg" width="270" alt="Cividis" /> | Farbenblindheitsfreundlich |
-| **Alpenglow** | <img src="art/schemes/alpenglow.svg" width="270" alt="Alpenglow" /> | Alpensonnenuntergang |
-| **Ozean zu Feuer** | <img src="art/schemes/ocean-fire.svg" width="270" alt="Ozean zu Feuer" /> | Kalte Abfahrten, warme Anstiege |
-| **Gelände** | <img src="art/schemes/terrain.svg" width="270" alt="Gelände" /> | Wie eine physische Karte |
-| **Neon** | <img src="art/schemes/neon.svg" width="270" alt="Neon" /> | Moderner Radcomputer-Look |
-| **Bernstein-Mono** | <img src="art/schemes/amber.svg" width="270" alt="Bernstein-Mono" /> | Schlicht und elegant |
+| **AltGraph** (Standard) | <img src="art/schemes/altgraph.svg?v=2" width="330" alt="AltGraph" /> | Die klassische Skala |
+| **Wahoo** | <img src="art/schemes/wahoo.svg?v=2" width="240" alt="Wahoo" /> | Wahoo-inspiriert: Grau, Grün, Gelb, Orange und Weinrot |
+| **Viridis** | <img src="art/schemes/viridis.svg?v=2" width="270" alt="Viridis" /> | Farbenblindheitsfreundlich |
+| **Magma** | <img src="art/schemes/magma.svg?v=2" width="270" alt="Magma" /> | Lava-Stil |
+| **Turbo** | <img src="art/schemes/turbo.svg?v=2" width="270" alt="Turbo" /> | Lebendiger Regenbogen |
+| **Cividis** | <img src="art/schemes/cividis.svg?v=2" width="270" alt="Cividis" /> | Farbenblindheitsfreundlich |
+| **Alpenglow** | <img src="art/schemes/alpenglow.svg?v=2" width="270" alt="Alpenglow" /> | Alpensonnenuntergang |
+| **Ozean zu Feuer** | <img src="art/schemes/ocean-fire.svg?v=2" width="270" alt="Ozean zu Feuer" /> | Kalte Abfahrten, warme Anstiege |
+| **Gelände** | <img src="art/schemes/terrain.svg?v=2" width="270" alt="Gelände" /> | Wie eine physische Karte |
+| **Neon** | <img src="art/schemes/neon.svg?v=2" width="270" alt="Neon" /> | Moderner Radcomputer-Look |
+| **Bernstein-Mono** | <img src="art/schemes/amber.svg?v=2" width="270" alt="Bernstein-Mono" /> | Schlicht und elegant |
 
 ### Übersichtlichere Einstellungen
 

@@ -21,17 +21,17 @@ Chaque bande va de gauche à droite d'une descente raide à un mur (plus de 17 %
 
 | Palette | Couleurs | Style |
 |---|---|---|
-| **AltGraph** (par défaut) | <img src="art/schemes/altgraph.svg" width="330" alt="AltGraph" /> | L'échelle classique |
-| **Wahoo** | <img src="art/schemes/wahoo.svg" width="240" alt="Wahoo" /> | Inspirée de Wahoo : gris, verts, jaune, orange et bordeaux |
-| **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Adaptée au daltonisme |
-| **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Effet lave |
-| **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Arc-en-ciel vif |
-| **Cividis** | <img src="art/schemes/cividis.svg" width="270" alt="Cividis" /> | Adaptée au daltonisme |
-| **Alpenglow** | <img src="art/schemes/alpenglow.svg" width="270" alt="Alpenglow" /> | Coucher de soleil alpin |
-| **Océan à feu** | <img src="art/schemes/ocean-fire.svg" width="270" alt="Océan à feu" /> | Descentes froides, montées chaudes |
-| **Terrain** | <img src="art/schemes/terrain.svg" width="270" alt="Terrain" /> | Aspect de carte physique |
-| **Néon** | <img src="art/schemes/neon.svg" width="270" alt="Néon" /> | Look de compteur moderne |
-| **Ambre monochrome** | <img src="art/schemes/amber.svg" width="270" alt="Ambre monochrome" /> | Sobre et élégant |
+| **AltGraph** (par défaut) | <img src="art/schemes/altgraph.svg?v=2" width="330" alt="AltGraph" /> | L'échelle classique |
+| **Wahoo** | <img src="art/schemes/wahoo.svg?v=2" width="240" alt="Wahoo" /> | Inspirée de Wahoo : gris, verts, jaune, orange et bordeaux |
+| **Viridis** | <img src="art/schemes/viridis.svg?v=2" width="270" alt="Viridis" /> | Adaptée au daltonisme |
+| **Magma** | <img src="art/schemes/magma.svg?v=2" width="270" alt="Magma" /> | Effet lave |
+| **Turbo** | <img src="art/schemes/turbo.svg?v=2" width="270" alt="Turbo" /> | Arc-en-ciel vif |
+| **Cividis** | <img src="art/schemes/cividis.svg?v=2" width="270" alt="Cividis" /> | Adaptée au daltonisme |
+| **Alpenglow** | <img src="art/schemes/alpenglow.svg?v=2" width="270" alt="Alpenglow" /> | Coucher de soleil alpin |
+| **Océan à feu** | <img src="art/schemes/ocean-fire.svg?v=2" width="270" alt="Océan à feu" /> | Descentes froides, montées chaudes |
+| **Terrain** | <img src="art/schemes/terrain.svg?v=2" width="270" alt="Terrain" /> | Aspect de carte physique |
+| **Néon** | <img src="art/schemes/neon.svg?v=2" width="270" alt="Néon" /> | Look de compteur moderne |
+| **Ambre monochrome** | <img src="art/schemes/amber.svg?v=2" width="270" alt="Ambre monochrome" /> | Sobre et élégant |
 
 ### Réglages plus clairs
 
