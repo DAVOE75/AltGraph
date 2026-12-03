@@ -11,6 +11,76 @@ Es revolutioniert die Radsport-Höhenmessung durch eine **Suite von 7 3D-Höhenv
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo-1.png" alt="ALTGRAPH Logo" width="350" />
 </p>
 
+## VERSION 3.0.50: STEIGUNGSFARBEN, GRUPPIERTE EINSTELLUNGEN UND HORIZONT-VERBESSERUNGEN (3.0.30 – 3.0.50)
+
+### Steigungs-Farbschemata
+
+Neue Auswahl unter **Stil > Profilstile & Farben > Steigungs-Farbschema** mit 11 Paletten. Jede Option zeigt ihren Farbstreifen in der Auswahlliste. Sie gilt für das 3D-Profil, die Routenleiste, die Karte, die Kopfzeile und die Anstiegsansicht. Standard bleibt die klassische AltGraph-Skala.
+
+Jeder Streifen reicht von links nach rechts von einer steilen Abfahrt bis zu einer Wand (über 17 %):
+
+| Schema | Farben | Stil |
+|---|---|---|
+| **AltGraph** (Standard) | <img src="art/schemes/altgraph.svg" width="270" alt="AltGraph" /> | Die klassische Skala |
+| **Wahoo** | <img src="art/schemes/wahoo.svg" width="270" alt="Wahoo" /> | Wahoo-inspiriert: Grau, Grün, Gelb, Orange und Weinrot |
+| **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Farbenblindheitsfreundlich |
+| **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Lava-Stil |
+| **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Lebendiger Regenbogen |
+| **Cividis** | <img src="art/schemes/cividis.svg" width="270" alt="Cividis" /> | Farbenblindheitsfreundlich |
+| **Alpenglow** | <img src="art/schemes/alpenglow.svg" width="270" alt="Alpenglow" /> | Alpensonnenuntergang |
+| **Ozean zu Feuer** | <img src="art/schemes/ocean-fire.svg" width="270" alt="Ozean zu Feuer" /> | Kalte Abfahrten, warme Anstiege |
+| **Gelände** | <img src="art/schemes/terrain.svg" width="270" alt="Gelände" /> | Wie eine physische Karte |
+| **Neon** | <img src="art/schemes/neon.svg" width="270" alt="Neon" /> | Moderner Radcomputer-Look |
+| **Bernstein-Mono** | <img src="art/schemes/amber.svg" width="270" alt="Bernstein-Mono" /> | Schlicht und elegant |
+
+### Übersichtlichere Einstellungen
+
+* Jeder Tab (Stil, 3D, 2D, VAM, Pro und Elite) ist in **einklappbare Gruppen** gegliedert: farbige Karten mit Symbol, Zusammenfassung ihrer Optionen und Pfeil. In allen sechs Sprachen verfügbar.
+* Der helle Diagrammhintergrund befindet sich jetzt unter *Profilstile & Farben*.
+
+### 3D-Kopfzeile und Karoo-Daten
+
+* Acht weitere Karoo-Werte für die 3D-Kopfzeile: Anstieg, Steigung, normalisierte Leistung, Höhe, Geschwindigkeit, Distanz, W/kg und Durchschnittsleistung. Ohne Route stehen auch Leistung, Herzfrequenz und Trittfrequenz zur Wahl. Ohne Messwert wird „--“ angezeigt.
+* Behoben: Die Durchschnittsgeschwindigkeit blieb bei 0. Sie nutzt jetzt einen eigenen Durchschnitt in Bewegung, wenn Karoo keinen liefert.
+* Option, die Steigungen im 3D-Diagramm auf ganze Zahlen zu runden (standardmäßig aus, eine Dezimalstelle).
+* Kopfzeile: Die Einheit überlappt den Titel nicht mehr, feine Trennlinien zwischen den Spalten, keine negativen Distanzbeschriftungen, große Zahlen überlappen mit XL/XXL-Schriften nicht mehr und neue XXL-Schriftgröße.
+
+### Diagramme
+
+* Automatische vertikale Achse mit Voreinstellungen, 5 % unterer Rand, schnellere Animation und Auswahl der vertikalen Überhöhung (x5 bis x40).
+* Optionale Blocktrennlinien, Option zum Ausblenden der Höhenmarkierungslinien (der Text bleibt), optionales flaches 2D-Profil und pro Diagramm einstellbare Zoom-Tasten.
+* Anstiegsansicht: Die Distanzbeschriftungen der X-Achse überlappen nicht mehr und die Schraffur der Gangwand ist sauberer.
+* 2D-TV-Profil: Texte passen sich dem Platz an, ohne überzulaufen oder sich zu überlappen, der Titel „Anstiegsliste“ entfällt und Gipfelnamen werden platziert, sobald Platz ist.
+
+### Taktischer Horizont (ohne Route)
+
+* Korrekturen: nach 180°-Wenden auf derselben Straße, Kreisverkehre als Einbahnstraße behandelt, vorhergesagte Straße bei sehr kurzen Segmenten abgeschnitten (die 0 % voraus auf Geraden) und Ansicht bei 500 m hängengeblieben.
+* Die prädiktive Distanz ist vom Zoom getrennt, mit Option, den Zoom an das Radar anzugleichen. Sie ist die Standardansicht, und ein Tipp auf das Diagramm wechselt zu kürzeren Distanzen und beginnt dann von vorn. Optionen von 1 bis 10 km sowie 15 und 20 km.
+* Warnungen ohne Route, Verschiebe-Tasten, Bake bei 20 %, Straßennamen-Ersatz und die vorhergesagte Kartenlinie mit der gesamten prädiktiven Distanz.
+* Nach Ende einer geladenen Route oder beim Verlassen auf einem Umweg fällt die Ansicht auf den Taktischen Horizont zurück, bis Sie die Route wieder aufnehmen.
+
+### Routen
+
+* **In Gegenrichtung gefahrene Route** (Karoo-Option): Distanzen, Anstieg und Anstiege werden nun korrekt zurückgesetzt.
+* Fahrtdistanz von Karoo übernommen und Fortschritt bei Rundrouten zurückgesetzt.
+* Kein ständiges Scrollen mit fester Bake und bessere Erkennung von Kreisverkehrsausfahrten und der Fortsetzung auf der Hauptstraße.
+
+### 5-m-Gelände
+
+* Der Provinzindex ist enthalten und offline sichtbar; er umfasst jetzt auch Granada, Guadalajara, Huelva und Huesca.
+
+---
+
+## VERSION 3.0.29: TAKTISCHER HORIZONT, KARTE OHNE ROUTE UND 5-m-GELÄNDE IN GANZ SPANIEN
+
+* **3D-Kopfzeile ohne Route**: Sie können jetzt aktuelle und durchschnittliche Geschwindigkeit wählen, zusätzlich zu Anstieg, Distanz, Höhe und Steigung. Die Optionen finden Sie unter **PRO > 3D-Kopfzeile ohne Route**.
+* **Verbesserter Road Horizon**: zuverlässigere Erkennung der Straße unter dem Fahrer an Kreuzungen, bei verbundenen Straßen und in Bereichen mit wenigen Daten, mit Beibehaltung der aktuellen Straße und besserer Wiederherstellung außerhalb der Karte.
+* **Vorhergesagte Kartenlinie**: Ohne geladene Route zeigt sie die vorhergesagte Straße nach Steigung eingefärbt. Sie lässt sich unter **PRO** ein- und ausschalten und mit weichem Farbverlauf nutzen.
+* **Geladene Routen**: Sie funktionieren weiterhin als Navigation, mit Streckenverlauf, Anstiegen und Kartenüberlagerung.
+* **5-m-Gelände**: verfügbar für 22 Provinzen: A Coruña, Albacete, Alicante, Almería, Asturien, Badajoz, Barcelona, Bizkaia, Burgos, Kantabrien, Castellón, Ceuta, Ciudad Real, Cuenca, Cáceres, Cádiz, Córdoba, Madrid, Murcia, Valencia, Álava und Ávila.
+
+---
+
 ## VERSION 3.0.27: TAKTISCHER HORIZONT (ROAD HORIZON) UND 5-m-GELÄNDE FÜR SPANIEN
 Die neuesten Versionen bringen die Vorschau der Strecke vor dir, wenn keine Route geladen ist, ein genaueres Gelände und die Werkzeuge, es zu verwalten.
 

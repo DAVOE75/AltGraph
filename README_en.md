@@ -19,6 +19,76 @@ It revolutionizes traditional cycling elevation profiles by featuring a **Suite 
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo.png" alt="ALTGRAPH Logo" width="350" />
 </p>
 
+## VERSION 3.0.50: GRADIENT COLOUR SCHEMES, GROUPED SETTINGS AND HORIZON IMPROVEMENTS (3.0.30 – 3.0.50)
+
+### Gradient colour schemes
+
+New selector under **Style > Profile Styles & Colours > Gradient colour scheme**, with 11 palettes. Each option shows its colour strip in the drop-down. It applies to the 3D profile, the route bar, the map, the header and the climb viewer. The classic AltGraph scale stays the default.
+
+Each strip runs left to right from a steep descent to a wall (over 17%):
+
+| Scheme | Colours | Style |
+|---|---|---|
+| **AltGraph** (default) | <img src="art/schemes/altgraph.svg" width="270" alt="AltGraph" /> | The classic scale |
+| **Wahoo** | <img src="art/schemes/wahoo.svg" width="270" alt="Wahoo" /> | Wahoo-inspired: greys, greens, yellow, orange and maroon |
+| **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Colour-blind friendly |
+| **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Lava style |
+| **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Vivid rainbow |
+| **Cividis** | <img src="art/schemes/cividis.svg" width="270" alt="Cividis" /> | Colour-blind friendly |
+| **Alpenglow** | <img src="art/schemes/alpenglow.svg" width="270" alt="Alpenglow" /> | Alpine sunset |
+| **Ocean to fire** | <img src="art/schemes/ocean-fire.svg" width="270" alt="Ocean to fire" /> | Cold descents, warm climbs |
+| **Terrain** | <img src="art/schemes/terrain.svg" width="270" alt="Terrain" /> | Physical-map look |
+| **Neon** | <img src="art/schemes/neon.svg" width="270" alt="Neon" /> | Modern bike-computer look |
+| **Amber mono** | <img src="art/schemes/amber.svg" width="270" alt="Amber mono" /> | Sober and elegant |
+
+### Clearer settings
+
+* Every tab (Style, 3D, 2D, VAM, Pro and Elite) is organised into **collapsible groups**: coloured cards with an icon, a summary of their options and an arrow. Available in all six languages.
+* The light chart background now lives under *Profile Styles & Colours*.
+
+### 3D header and Karoo data
+
+* Eight more Karoo stats for the 3D header: ascent, grade, normalized power, elevation, speed, distance, W/kg and average power. Without a route you can also show power, heart rate and cadence. A missing reading shows "--".
+* Fixed: average speed stayed at 0. It now uses its own moving average when Karoo does not provide one.
+* Option to round the 3D chart gradients to whole numbers (off by default, one decimal).
+* Header: the unit no longer overlaps the title, thin column separators, no negative distance labels, large numbers no longer overlap with XL/XXL fonts, and a new XXL font size.
+
+### Charts
+
+* Automatic vertical axis with presets, a 5% bottom margin, faster animation and a vertical exaggeration selector (x5 to x40).
+* Optional block separator lines, an option to hide elevation marker lines (the text stays), an optional flat 2D profile and zoom buttons configurable per chart.
+* Climb viewer: X-axis distance labels no longer overlap and the gear wall hatching is cleaner.
+* 2D TV profile: texts fit the available space without overflowing or overlapping, the "Climb list" title is gone and summit names are always placed when there is room.
+
+### Tactical Horizon (no route)
+
+* Fixes: after 180° U-turns on the same road, roundabouts treated as one-way, predicted road cut short at very short segments (the 0% ahead on straight roads) and the view stuck at 500 m.
+* The predictive distance is separated from zoom, with an option to match the zoom to the radar. It is the default view, and tapping the chart steps down through shorter distances and loops back. Options from 1 to 10 km, plus 15 and 20 km.
+* Alerts without a route, pan buttons, beacon at 20%, street name fallback and a map line showing the full predictive distance.
+* After finishing a loaded route, or leaving it on a detour, the view falls back to the Tactical Horizon until you rejoin the route.
+
+### Routes
+
+* **Route ridden in the opposite direction** (Karoo option): distances, ascent and climbs now reset correctly.
+* Ride distance taken from Karoo and progress reset on circular routes.
+* No continuous scrolling with the fixed beacon, and better recognition of roundabout exits and main-road continuation.
+
+### 5 m terrain
+
+* The province index is bundled and visible offline, and now includes Granada, Guadalajara, Huelva and Huesca.
+
+---
+
+## VERSION 3.0.29: TACTICAL HORIZON, NO-ROUTE MAP AND 5 m TERRAIN ACROSS SPAIN
+
+* **3D header without a route**: you can now choose current speed and average speed, alongside ascent, distance, elevation and grade fields. Configure them under **PRO > 3D header without a route**.
+* **Improved Road Horizon**: more reliable road recognition beneath the rider at junctions, connected streets and areas with sparse road data, with sticky road selection and better off-map recovery.
+* **Predicted map line**: when no route is loaded, displays the predicted road ahead coloured by gradient. It can be enabled or disabled and supports smooth colour transitions under **PRO**.
+* **Loaded routes**: routes continue to work as destination navigation, preserving the route polyline, climbs and map overlay.
+* **5 m terrain**: available for 22 provinces: A Coruña, Albacete, Alicante, Almería, Asturias, Badajoz, Barcelona, Bizkaia, Burgos, Cantabria, Castellón, Ceuta, Ciudad Real, Cuenca, Cáceres, Cádiz, Córdoba, Madrid, Murcia, Valencia, Álava and Ávila.
+
+---
+
 ## VERSION 3.0.27: ROAD HORIZON AND 5 m TERRAIN FOR SPAIN
 The latest releases add a forecast of the road ahead when no route is loaded, more accurate terrain, and the tools to manage it.
 
@@ -387,11 +457,4 @@ If you enjoy ALTGRAPH and would like to support ongoing development:
  <img src="https://img.shields.io/badge/_Buy_Me_A_Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me A Coffee" />
  </a>
 </div>
-## VERSIÓN 3.0.29: TACTICAL HORIZON, NO-ROUTE MAP AND 5 m TERRAIN ACROSS SPAIN
-
-* **3D header without a route**: you can now choose current speed and average speed, alongside ascent, distance, elevation and grade fields. Configure them under **PRO > 3D header without a route**.
-* **Improved Road Horizon**: more reliable road recognition beneath the rider at junctions, connected streets and areas with sparse road data, with sticky road selection and better off-map recovery.
-* **Predicted map line**: when no route is loaded, displays the predicted road ahead coloured by gradient. It can be enabled or disabled and supports smooth colour transitions under **PRO**.
-* **Loaded routes**: routes continue to work as destination navigation, preserving the route polyline, climbs and map overlay.
-* **5 m terrain**: available for 22 provinces: A Coruña, Albacete, Alicante, Almería, Asturias, Badajoz, Barcelona, Bizkaia, Burgos, Cantabria, Castellón, Ceuta, Ciudad Real, Cuenca, Cáceres, Cádiz, Córdoba, Madrid, Murcia, Valencia, Álava and Ávila.
 

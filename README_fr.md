@@ -11,6 +11,76 @@ Elle révolutionne le concept traditionnel de l'altimétrie cycliste en intégra
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo-1.png" alt="Logo ALTGRAPH" width="350" />
 </p>
 
+## VERSION 3.0.50 : COULEURS DE PENTE, RÉGLAGES GROUPÉS ET AMÉLIORATIONS DE L'HORIZON (3.0.30 – 3.0.50)
+
+### Palettes de couleurs de pente
+
+Nouveau sélecteur dans **Style > Styles de profil et couleurs > Palette de couleurs de pente**, avec 11 palettes. Chaque option affiche sa bande de couleurs dans la liste déroulante. Il s'applique au profil 3D, à la barre d'itinéraire, à la carte, à l'en-tête et à la visionneuse de cols. L'échelle classique d'AltGraph reste la valeur par défaut.
+
+Chaque bande va de gauche à droite d'une descente raide à un mur (plus de 17 %) :
+
+| Palette | Couleurs | Style |
+|---|---|---|
+| **AltGraph** (par défaut) | <img src="art/schemes/altgraph.svg" width="270" alt="AltGraph" /> | L'échelle classique |
+| **Wahoo** | <img src="art/schemes/wahoo.svg" width="270" alt="Wahoo" /> | Inspirée de Wahoo : gris, verts, jaune, orange et bordeaux |
+| **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Adaptée au daltonisme |
+| **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Effet lave |
+| **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Arc-en-ciel vif |
+| **Cividis** | <img src="art/schemes/cividis.svg" width="270" alt="Cividis" /> | Adaptée au daltonisme |
+| **Alpenglow** | <img src="art/schemes/alpenglow.svg" width="270" alt="Alpenglow" /> | Coucher de soleil alpin |
+| **Océan à feu** | <img src="art/schemes/ocean-fire.svg" width="270" alt="Océan à feu" /> | Descentes froides, montées chaudes |
+| **Terrain** | <img src="art/schemes/terrain.svg" width="270" alt="Terrain" /> | Aspect de carte physique |
+| **Néon** | <img src="art/schemes/neon.svg" width="270" alt="Néon" /> | Look de compteur moderne |
+| **Ambre monochrome** | <img src="art/schemes/amber.svg" width="270" alt="Ambre monochrome" /> | Sobre et élégant |
+
+### Réglages plus clairs
+
+* Chaque onglet (Style, 3D, 2D, VAM, Pro et Elite) est organisé en **groupes repliables** : cartes de couleur avec icône, résumé de leurs options et flèche. Disponible dans les six langues.
+* Le fond blanc des graphiques se trouve désormais dans *Styles de profil et couleurs*.
+
+### En-tête 3D et données Karoo
+
+* Huit données Karoo de plus pour l'en-tête 3D : dénivelé, pente, puissance normalisée, altitude, vitesse, distance, W/kg et puissance moyenne. Sans itinéraire, puissance, fréquence cardiaque et cadence sont aussi disponibles. Sans valeur, « -- » s'affiche.
+* Corrigé : la vitesse moyenne restait à 0. Elle utilise désormais sa propre moyenne en mouvement lorsque Karoo ne la fournit pas.
+* Option pour arrondir les pentes du graphique 3D à des nombres entiers (désactivée par défaut, une décimale).
+* En-tête : l'unité ne chevauche plus le titre, fins séparateurs entre colonnes, plus d'étiquettes de distance négatives, grands chiffres sans chevauchement avec les polices XL/XXL et nouvelle taille XXL.
+
+### Graphiques
+
+* Axe vertical automatique avec préréglages, marge inférieure de 5 %, animation plus rapide et sélecteur d'exagération verticale (de x5 à x40).
+* Lignes de séparation de blocs optionnelles, option pour masquer les lignes de cote (le texte reste), profil 2D plat optionnel et boutons de zoom configurables par graphique.
+* Visionneuse de cols : les étiquettes de distance de l'axe X ne se chevauchent plus et les hachures du mur de braquet sont plus propres.
+* Profil TV 2D : les textes s'adaptent à l'espace sans déborder ni se chevaucher, le titre « Liste des cols » disparaît et les noms de sommets sont placés dès qu'il y a de la place.
+
+### Horizon tactique (sans itinéraire)
+
+* Corrections : après des demi-tours à 180° sur la même route, ronds-points traités comme à sens unique, route prévue coupée sur de très courts segments (le 0 % devant sur les lignes droites) et vue bloquée à 500 m.
+* La distance prédictive est séparée du zoom, avec une option pour aligner le zoom sur le radar. C'est la vue par défaut, et un appui sur le graphique passe aux distances plus courtes puis recommence. Options de 1 à 10 km, plus 15 et 20 km.
+* Alertes sans itinéraire, boutons de déplacement, balise à 20 %, nom de rue de secours et ligne prévue sur la carte avec toute la distance prédictive.
+* Après la fin d'un itinéraire chargé, ou si vous le quittez par un détour, la vue revient à l'Horizon tactique jusqu'à ce que vous le rejoigniez.
+
+### Itinéraires
+
+* **Itinéraire parcouru en sens inverse** (option de Karoo) : distances, dénivelé et cols sont maintenant réinitialisés correctement.
+* Distance de la sortie prise depuis Karoo et progression réinitialisée sur les itinéraires circulaires.
+* Plus de défilement continu avec la balise fixe, et meilleure reconnaissance des sorties de rond-point et de la continuation sur la route principale.
+
+### Terrain à 5 m
+
+* L'index des provinces est inclus et visible hors ligne ; il contient désormais Grenade, Guadalajara, Huelva et Huesca.
+
+---
+
+## VERSION 3.0.29 : HORIZON TACTIQUE, CARTE SANS ITINÉRAIRE ET TERRAIN À 5 m DANS TOUTE L'ESPAGNE
+
+* **En-tête 3D sans itinéraire** : vous pouvez maintenant choisir la vitesse actuelle et la vitesse moyenne, en plus du dénivelé, de la distance, de l'altitude et des pentes. Les options se trouvent dans **PRO > En-tête 3D sans itinéraire**.
+* **Road Horizon amélioré** : reconnaissance plus fiable de la rue sous le cycliste aux carrefours, dans les rues connectées et là où les données sont rares, avec maintien de la rue actuelle et meilleure récupération hors carte.
+* **Ligne prévue sur la carte** : sans itinéraire chargé, elle affiche la route prévue colorée selon la pente. Elle peut être activée ou désactivée, avec un dégradé doux, depuis **PRO**.
+* **Itinéraires chargés** : ils continuent de fonctionner comme navigation, avec leur tracé, leurs cols et la superposition sur la carte.
+* **Terrain à 5 m** : disponible pour 22 provinces : A Coruña, Albacete, Alicante, Almería, Asturies, Badajoz, Barcelone, Biscaye, Burgos, Cantabrie, Castellón, Ceuta, Ciudad Real, Cuenca, Cáceres, Cadix, Cordoue, Madrid, Murcie, Valence, Alava et Ávila.
+
+---
+
 ## VERSION 3.0.27 : HORIZON TACTIQUE (ROAD HORIZON) ET TERRAIN À 5 m POUR L'ESPAGNE
 Les dernières versions ajoutent la prévision de la route devant vous quand aucun itinéraire n'est chargé, un terrain plus précis et les outils pour le gérer.
 

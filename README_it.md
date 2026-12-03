@@ -11,6 +11,76 @@ Rivoluziona il concetto tradizionale di altimetria ciclistica integrando una **S
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo-1.png" alt="Logo ALTGRAPH" width="350" />
 </p>
 
+## VERSIONE 3.0.50: COLORI DI PENDENZA, IMPOSTAZIONI RAGGRUPPATE E MIGLIORIE DELL'ORIZZONTE (3.0.30 – 3.0.50)
+
+### Schemi di colore della pendenza
+
+Nuovo selettore in **Stile > Stili del profilo e colori > Schema colori pendenza**, con 11 palette. Ogni opzione mostra la sua fascia di colori nel menu a tendina. Si applica al profilo 3D, alla barra del percorso, alla mappa, all'intestazione e al visualizzatore salite. La scala classica di AltGraph resta quella predefinita.
+
+Ogni fascia va da sinistra a destra da una discesa ripida a un muro (oltre il 17 %):
+
+| Schema | Colori | Stile |
+|---|---|---|
+| **AltGraph** (predefinito) | <img src="art/schemes/altgraph.svg" width="270" alt="AltGraph" /> | La scala classica |
+| **Wahoo** | <img src="art/schemes/wahoo.svg" width="270" alt="Wahoo" /> | Ispirata a Wahoo: grigi, verdi, giallo, arancione e bordeaux |
+| **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Adatta ai daltonici |
+| **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Stile lava |
+| **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Arcobaleno vivace |
+| **Cividis** | <img src="art/schemes/cividis.svg" width="270" alt="Cividis" /> | Adatta ai daltonici |
+| **Alpenglow** | <img src="art/schemes/alpenglow.svg" width="270" alt="Alpenglow" /> | Tramonto alpino |
+| **Oceano e fuoco** | <img src="art/schemes/ocean-fire.svg" width="270" alt="Oceano e fuoco" /> | Discese fredde, salite calde |
+| **Terreno** | <img src="art/schemes/terrain.svg" width="270" alt="Terreno" /> | Aspetto da mappa fisica |
+| **Neon** | <img src="art/schemes/neon.svg" width="270" alt="Neon" /> | Stile ciclocomputer moderno |
+| **Ambra monocromatica** | <img src="art/schemes/amber.svg" width="270" alt="Ambra monocromatica" /> | Sobria ed elegante |
+
+### Impostazioni più chiare
+
+* Ogni scheda (Stile, 3D, 2D, VAM, Pro ed Elite) è organizzata in **gruppi comprimibili**: schede colorate con icona, riepilogo delle opzioni e freccia. Disponibile in sei lingue.
+* Lo sfondo bianco dei grafici si trova ora in *Stili del profilo e colori*.
+
+### Intestazione 3D e dati Karoo
+
+* Otto dati Karoo in più per l'intestazione 3D: dislivello, pendenza, potenza normalizzata, altitudine, velocità, distanza, W/kg e potenza media. Senza percorso sono disponibili anche potenza, frequenza cardiaca e cadenza. Senza dato compare «--».
+* Corretto: la velocità media rimaneva a 0. Ora usa una media propria in movimento quando Karoo non la fornisce.
+* Opzione per arrotondare le pendenze del grafico 3D a numeri interi (disattivata di default, un decimale).
+* Intestazione: l'unità non si sovrappone più al titolo, separatori sottili tra le colonne, niente etichette di distanza negative, numeri grandi senza sovrapposizioni con i caratteri XL/XXL e nuova dimensione XXL.
+
+### Grafici
+
+* Asse verticale automatico con preimpostazioni, margine inferiore del 5 %, animazione più rapida e selettore dell'esagerazione verticale (da x5 a x40).
+* Linee di separazione dei blocchi opzionali, opzione per nascondere le linee di quota (il testo resta), profilo 2D piatto opzionale e pulsanti di zoom configurabili per grafico.
+* Visualizzatore salite: le etichette di distanza dell'asse X non si sovrappongono più e il tratteggio del muro di rapporto è più pulito.
+* Profilo TV 2D: i testi si adattano allo spazio senza uscire né sovrapporsi, scompare il titolo «Elenco salite» e i nomi delle vette vengono posizionati quando c'è spazio.
+
+### Orizzonte tattico (senza percorso)
+
+* Correzioni: dopo inversioni a 180° sulla stessa strada, rotatorie trattate come a senso unico, strada prevista troncata nei segmenti molto corti (lo 0 % davanti sui rettilinei) e vista bloccata a 500 m.
+* La distanza predittiva è separata dallo zoom, con opzione per allinearlo al radar. È la vista predefinita e un tocco sul grafico passa a distanze più brevi e poi ricomincia. Opzioni da 1 a 10 km, più 15 e 20 km.
+* Avvisi senza percorso, pulsanti di spostamento, baliza al 20 %, nome della via di riserva e linea prevista sulla mappa con tutta la distanza predittiva.
+* Al termine di un percorso caricato, o uscendone con una deviazione, la vista torna all'Orizzonte tattico finché non lo riprendi.
+
+### Percorsi
+
+* **Percorso percorso in senso inverso** (opzione di Karoo): distanze, dislivello e salite vengono ora azzerati correttamente.
+* Distanza dell'uscita presa da Karoo e avanzamento azzerato nei percorsi circolari.
+* Niente scorrimento continuo con la baliza fissa e migliore riconoscimento delle uscite dalle rotatorie e della continuazione sulla strada principale.
+
+### Terreno a 5 m
+
+* L'indice delle province è incluso e visibile offline; ora comprende anche Granada, Guadalajara, Huelva e Huesca.
+
+---
+
+## VERSIONE 3.0.29: ORIZZONTE TATTICO, MAPPA SENZA PERCORSO E TERRENO A 5 m IN TUTTA LA SPAGNA
+
+* **Intestazione 3D senza percorso**: ora puoi scegliere velocità attuale e velocità media, oltre a dislivello, distanza, altitudine e pendenze. Le opzioni sono in **PRO > Intestazione 3D senza percorso**.
+* **Road Horizon migliorato**: riconoscimento più affidabile della strada sotto il ciclista in incroci, strade collegate e zone con pochi dati, con mantenimento della strada attuale e migliore recupero fuori mappa.
+* **Linea prevista sulla mappa**: senza percorso caricato mostra la strada prevista colorata per pendenza. Si può attivare o disattivare e usare con sfumatura morbida da **PRO**.
+* **Percorsi caricati**: continuano a funzionare come navigazione, con tracciato, salite e sovrapposizione sulla mappa.
+* **Terreno a 5 m**: disponibile per 22 province: A Coruña, Albacete, Alicante, Almería, Asturie, Badajoz, Barcellona, Biscaglia, Burgos, Cantabria, Castellón, Ceuta, Ciudad Real, Cuenca, Cáceres, Cadice, Cordova, Madrid, Murcia, Valencia, Álava e Ávila.
+
+---
+
 ## VERSIONE 3.0.27: ORIZZONTE TATTICO (ROAD HORIZON) E TERRENO A 5 m PER LA SPAGNA
 Le ultime versioni aggiungono la previsione della strada davanti a te quando non c'è un percorso caricato, un terreno più preciso e gli strumenti per gestirlo.
 

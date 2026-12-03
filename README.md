@@ -19,6 +19,66 @@ Revoluciona el concepto tradicional de altimetría ciclista incorporando una **S
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo.png" alt="ALTGRAPH Logo" width="350" />
 </p>
 
+## VERSIÓN 3.0.50: COLORES DE PENDIENTE, AJUSTES AGRUPADOS Y MEJORAS DEL HORIZONTE (3.0.30 – 3.0.50)
+
+### Esquemas de color de pendiente
+
+Nuevo selector en **Estilo > Estilos de perfil y colores > Esquema de colores de pendiente**, con 11 paletas. Cada opción muestra su franja de colores en el desplegable. Se aplica al perfil 3D, a la barra de ruta, al mapa, a la cabecera y al visor de puertos. Por defecto se mantiene la escala clásica de AltGraph.
+
+De izquierda a derecha, cada franja va del descenso fuerte al muro (más del 17 %):
+
+| Esquema | Colores | Estilo |
+|---|---|---|
+| **AltGraph** (por defecto) | <img src="art/schemes/altgraph.svg" width="270" alt="AltGraph" /> | La escala clásica |
+| **Wahoo** | <img src="art/schemes/wahoo.svg" width="270" alt="Wahoo" /> | Inspirada en Wahoo: grises, verdes, amarillo, naranja y granate |
+| **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Apta para daltónicos |
+| **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Estilo lava |
+| **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Arco iris vivo |
+| **Cividis** | <img src="art/schemes/cividis.svg" width="270" alt="Cividis" /> | Apta para daltónicos |
+| **Alpenglow** | <img src="art/schemes/alpenglow.svg" width="270" alt="Alpenglow" /> | Atardecer alpino |
+| **Océano a fuego** | <img src="art/schemes/ocean-fire.svg" width="270" alt="Océano a fuego" /> | Descensos fríos, subidas cálidas |
+| **Terreno** | <img src="art/schemes/terrain.svg" width="270" alt="Terreno" /> | Aspecto de mapa físico |
+| **Neón** | <img src="art/schemes/neon.svg" width="270" alt="Neón" /> | Estilo ciclocomputador moderno |
+| **Ámbar monocromo** | <img src="art/schemes/amber.svg" width="270" alt="Ámbar monocromo" /> | Sobrio y elegante |
+
+### Ajustes más claros
+
+* Cada pestaña (Estilo, 3D, 2D, VAM, Pro y Elite) se organiza en **grupos plegables**: tarjetas de color con icono, resumen de sus opciones y flecha. Disponible en los seis idiomas.
+* El fondo blanco de las gráficas está ahora en *Estilos de perfil y colores*.
+
+### Cabecera 3D y datos de Karoo
+
+* Ocho datos más de Karoo para la cabecera 3D: desnivel, pendiente, potencia normalizada, altitud, velocidad, distancia, W/kg y potencia media. Sin ruta también están potencia, pulso y cadencia. Sin dato se muestra «--».
+* Corregido: la velocidad media se quedaba en 0. Ahora usa una media propia en movimiento cuando Karoo no la proporciona.
+* Opción para redondear las pendientes del gráfico 3D a números enteros (desactivada por defecto, con un decimal).
+* Cabecera: la unidad ya no pisa el título, separadores finos entre columnas, sin etiquetas de distancia negativas, número grande sin solaparse con fuentes XL/XXL y nueva fuente XXL.
+
+### Gráficos
+
+* Eje vertical automático con presets, margen inferior del 5 %, animación más rápida y selector de exageración vertical (de x5 a x40).
+* Líneas separadoras de bloques opcionales, opción para ocultar las líneas de cota (el texto se mantiene), perfil 2D plano opcional y botones de zoom configurables por gráfica.
+* Visor de puertos: las etiquetas de distancia del eje X ya no se superponen y el rayado del muro de desarrollo es más limpio.
+* Perfil TV 2D: los textos se ajustan al espacio sin salirse ni solaparse, se elimina el título «Lista de puertos» y los nombres de cima se colocan siempre que hay hueco.
+
+### Horizonte Táctico (sin ruta)
+
+* Correcciones: tras giros de 180° sobre la misma carretera, rotondas tratadas como de sentido único, carreteras previstas cortadas en tramos cortos (el 0 % por delante en rectas) y vista atascada en 500 m.
+* La distancia predictiva se separa del zoom, con opción de igualar el zoom al radar. Es la vista por defecto, y un toque en el gráfico baja por distancias más cortas y vuelve a empezar. Opciones de 1 a 10 km, más 15 y 20 km.
+* Alertas sin ruta, botones de desplazamiento, baliza al 20 %, nombre de calle de respaldo y la línea predicha del mapa con toda la distancia predictiva.
+* Al terminar una ruta cargada, o al salirte de ella en un desvío, vuelve al Horizonte Táctico hasta que la retomes.
+
+### Rutas
+
+* **Ruta recorrida en sentido contrario** (opción de Karoo): se reinician correctamente las distancias, el desnivel y los puertos.
+* Distancia de la salida tomada de Karoo y reinicio del progreso en rutas circulares.
+* Sin desplazamiento continuo con la baliza fija y mejor reconocimiento de salidas de rotonda y de continuación por la vía principal.
+
+### Terreno de 5 m
+
+* El índice de provincias va incluido y se ve sin conexión; ya contempla Granada, Guadalajara, Huelva y Huesca.
+
+---
+
 ## VERSIÓN 3.0.29: HORIZONTE TÁCTICO, MAPA SIN RUTA Y TERRENO DE 5 m EN TODA ESPAÑA
 
 * **Encabezado 3D sin ruta**: ahora puedes elegir velocidad actual y velocidad media, además de desnivel, distancia, altura y pendientes. Las opciones están en **PRO > Encabezado 3D sin ruta**.

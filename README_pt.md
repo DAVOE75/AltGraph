@@ -11,6 +11,76 @@ Revoluciona o conceito tradicional de altimetria de ciclismo incorporando um **C
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo-1.png" alt="Logotipo ALTGRAPH" width="350" />
 </p>
 
+## VERSÃO 3.0.50: CORES DE INCLINAÇÃO, DEFINIÇÕES AGRUPADAS E MELHORIAS DO HORIZONTE (3.0.30 – 3.0.50)
+
+### Esquemas de cores de inclinação
+
+Novo seletor em **Estilo > Estilos de perfil e cores > Esquema de cores de inclinação**, com 11 paletas. Cada opção mostra a sua faixa de cores na lista pendente. Aplica-se ao perfil 3D, à barra de rota, ao mapa, ao cabeçalho e ao visualizador de subidas. A escala clássica do AltGraph continua por predefinição.
+
+Cada faixa vai da esquerda para a direita, de uma descida íngreme a um muro (mais de 17 %):
+
+| Esquema | Cores | Estilo |
+|---|---|---|
+| **AltGraph** (predefinido) | <img src="art/schemes/altgraph.svg" width="270" alt="AltGraph" /> | A escala clássica |
+| **Wahoo** | <img src="art/schemes/wahoo.svg" width="270" alt="Wahoo" /> | Inspirada na Wahoo: cinzentos, verdes, amarelo, laranja e bordeaux |
+| **Viridis** | <img src="art/schemes/viridis.svg" width="270" alt="Viridis" /> | Adequada a daltónicos |
+| **Magma** | <img src="art/schemes/magma.svg" width="270" alt="Magma" /> | Efeito lava |
+| **Turbo** | <img src="art/schemes/turbo.svg" width="270" alt="Turbo" /> | Arco-íris vivo |
+| **Cividis** | <img src="art/schemes/cividis.svg" width="270" alt="Cividis" /> | Adequada a daltónicos |
+| **Alpenglow** | <img src="art/schemes/alpenglow.svg" width="270" alt="Alpenglow" /> | Pôr do sol alpino |
+| **Oceano ao fogo** | <img src="art/schemes/ocean-fire.svg" width="270" alt="Oceano ao fogo" /> | Descidas frias, subidas quentes |
+| **Terreno** | <img src="art/schemes/terrain.svg" width="270" alt="Terreno" /> | Aspeto de mapa físico |
+| **Néon** | <img src="art/schemes/neon.svg" width="270" alt="Néon" /> | Visual de ciclocomputador moderno |
+| **Âmbar monocromático** | <img src="art/schemes/amber.svg" width="270" alt="Âmbar monocromático" /> | Sóbrio e elegante |
+
+### Definições mais claras
+
+* Cada separador (Estilo, 3D, 2D, VAM, Pro e Elite) está organizado em **grupos recolhíveis**: cartões coloridos com ícone, resumo das opções e seta. Disponível nos seis idiomas.
+* O fundo branco dos gráficos está agora em *Estilos de perfil e cores*.
+
+### Cabeçalho 3D e dados Karoo
+
+* Mais oito dados Karoo para o cabeçalho 3D: desnível, inclinação, potência normalizada, altitude, velocidade, distância, W/kg e potência média. Sem rota estão também disponíveis potência, frequência cardíaca e cadência. Sem dado mostra-se «--».
+* Corrigido: a velocidade média ficava a 0. Agora usa uma média própria em movimento quando o Karoo não a fornece.
+* Opção para arredondar as inclinações do gráfico 3D para números inteiros (desativada por predefinição, uma casa decimal).
+* Cabeçalho: a unidade já não sobrepõe o título, separadores finos entre colunas, sem etiquetas de distância negativas, números grandes sem sobreposição com os tipos de letra XL/XXL e novo tamanho XXL.
+
+### Gráficos
+
+* Eixo vertical automático com predefinições, margem inferior de 5 %, animação mais rápida e seletor de exagero vertical (de x5 a x40).
+* Linhas separadoras de blocos opcionais, opção para ocultar as linhas de cota (o texto mantém-se), perfil 2D plano opcional e botões de zoom configuráveis por gráfico.
+* Visualizador de subidas: as etiquetas de distância do eixo X já não se sobrepõem e o tracejado do muro de desenvolvimento está mais limpo.
+* Perfil TV 2D: os textos ajustam-se ao espaço sem sair nem sobrepor-se, desaparece o título «Lista de subidas» e os nomes dos cumes são colocados sempre que há espaço.
+
+### Horizonte Tático (sem rota)
+
+* Correções: depois de inversões de 180° na mesma estrada, rotundas tratadas como de sentido único, estrada prevista cortada em segmentos muito curtos (o 0 % à frente em retas) e vista presa nos 500 m.
+* A distância preditiva fica separada do zoom, com opção de igualar o zoom ao radar. É a vista predefinida e um toque no gráfico passa a distâncias mais curtas e recomeça. Opções de 1 a 10 km, mais 15 e 20 km.
+* Alertas sem rota, botões de deslocação, baliza a 20 %, nome da rua de reserva e linha prevista no mapa com toda a distância preditiva.
+* Ao terminar uma rota carregada, ou ao sair dela num desvio, a vista volta ao Horizonte Tático até retomar a rota.
+
+### Rotas
+
+* **Rota percorrida em sentido contrário** (opção do Karoo): distâncias, desnível e subidas são agora reiniciados corretamente.
+* Distância da saída obtida do Karoo e progresso reiniciado em rotas circulares.
+* Sem deslocação contínua com a baliza fixa e melhor reconhecimento das saídas de rotunda e da continuação pela via principal.
+
+### Terreno de 5 m
+
+* O índice de províncias está incluído e visível offline; já inclui Granada, Guadalajara, Huelva e Huesca.
+
+---
+
+## VERSÃO 3.0.29: HORIZONTE TÁTICO, MAPA SEM ROTA E TERRENO DE 5 m EM TODA A ESPANHA
+
+* **Cabeçalho 3D sem rota**: pode agora escolher velocidade atual e velocidade média, além de desnível, distância, altitude e inclinações. As opções estão em **PRO > Cabeçalho 3D sem rota**.
+* **Road Horizon melhorado**: reconhecimento mais fiável da rua sob o ciclista em cruzamentos, ruas ligadas e zonas com poucos dados, com manutenção da rua atual e melhor recuperação fora do mapa.
+* **Linha prevista no mapa**: sem rota carregada, mostra a estrada prevista colorida pela inclinação. Pode ser ativada ou desativada e usar degradê suave em **PRO**.
+* **Rotas carregadas**: continuam a funcionar como navegação, com o traçado, as subidas e a sobreposição no mapa.
+* **Terreno de 5 m**: disponível para 22 províncias: A Coruña, Albacete, Alicante, Almería, Astúrias, Badajoz, Barcelona, Biscaia, Burgos, Cantábria, Castellón, Ceuta, Ciudad Real, Cuenca, Cáceres, Cádis, Córdova, Madrid, Múrcia, Valência, Álava e Ávila.
+
+---
+
 ## VERSÃO 3.0.27: HORIZONTE TÁTICO (ROAD HORIZON) E TERRENO DE 5 m PARA ESPANHA
 As últimas versões acrescentam a previsão da estrada à frente quando não há rota carregada, um terreno mais preciso e as ferramentas para o gerir.
 
