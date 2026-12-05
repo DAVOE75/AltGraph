@@ -14,8 +14,9 @@ Revoluciona o conceito tradicional de altimetria de ciclismo incorporando um **C
 ## VERSÃO 3.0.53: CLINÓMETRO, ESTRATEGISTA RENOVADO E TERRENO DE 5 m MAIS INTELIGENTE
 
 <p align="center">
- <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Estrategista de altimetria e Clinómetro" width="300" />
- <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_b.png" alt="Estrategista de altimetria com o Clinómetro de arco duplo" width="300" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Estrategista de altimetria e Clinómetro" width="270" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_b.png" alt="Estrategista de altimetria com o Clinómetro de arco duplo" width="270" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_c.png" alt="Estrategista de altimetria com o Clinómetro termómetro" width="270" />
 </p>
 
 ### Clinómetro (novo campo ELITE)

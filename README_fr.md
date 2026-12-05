@@ -14,8 +14,9 @@ Elle révolutionne le concept traditionnel de l'altimétrie cycliste en intégra
 ## VERSION 3.0.53 : CLINOMÈTRE, STRATÈGE RENOUVELÉ ET TERRAIN 5 m PLUS INTELLIGENT
 
 <p align="center">
- <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Stratège d'altimétrie et Clinomètre" width="300" />
- <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_b.png" alt="Stratège d'altimétrie avec le Clinomètre à double arc" width="300" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Stratège d'altimétrie et Clinomètre" width="270" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_b.png" alt="Stratège d'altimétrie avec le Clinomètre à double arc" width="270" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_c.png" alt="Stratège d'altimétrie avec le Clinomètre thermomètre" width="270" />
 </p>
 
 ### Clinomètre (nouveau champ ELITE)

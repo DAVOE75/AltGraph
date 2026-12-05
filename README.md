@@ -22,8 +22,9 @@ It revolutionizes traditional cycling elevation profiles by featuring a **Suite 
 ## VERSION 3.0.53: CLINOMETER, REDESIGNED STRATEGIST AND SMARTER 5 m TERRAIN
 
 <p align="center">
- <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Altimetry Strategist and Clinometer" width="300" />
- <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_b.png" alt="Altimetry Strategist with the double arc Clinometer" width="300" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Altimetry Strategist and Clinometer" width="270" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_b.png" alt="Altimetry Strategist with the double arc Clinometer" width="270" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_c.png" alt="Altimetry Strategist with the thermometer Clinometer" width="270" />
 </p>
 
 ### Clinometer (new ELITE field)

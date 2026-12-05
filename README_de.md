@@ -14,8 +14,9 @@ Es revolutioniert die Radsport-Höhenmessung durch eine **Suite von 7 3D-Höhenv
 ## VERSION 3.0.53: NEIGUNGSMESSER, NEUER STRATEGE UND SCHLAUERES 5-m-GELÄNDE
 
 <p align="center">
- <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Höhenstratege und Neigungsmesser" width="300" />
- <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_b.png" alt="Höhenstratege mit dem Doppelbogen-Neigungsmesser" width="300" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Höhenstratege und Neigungsmesser" width="270" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_b.png" alt="Höhenstratege mit dem Doppelbogen-Neigungsmesser" width="270" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_c.png" alt="Höhenstratege mit dem Thermometer-Neigungsmesser" width="270" />
 </p>
 
 ### Neigungsmesser (neues ELITE-Feld)
