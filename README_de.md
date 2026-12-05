@@ -11,6 +11,47 @@ Es revolutioniert die Radsport-Höhenmessung durch eine **Suite von 7 3D-Höhenv
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo-1.png" alt="ALTGRAPH Logo" width="350" />
 </p>
 
+## VERSION 3.0.53: NEIGUNGSMESSER, NEUER STRATEGE UND SCHLAUERES 5-m-GELÄNDE
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Höhenstratege und Neigungsmesser" width="320" />
+</p>
+
+### Neigungsmesser (neues ELITE-Feld)
+
+Eine Anzeige für die aktuelle Steigung, wie ein Tacho im Auto, nur für die Neigung. Füge das Feld **Neigungsmesser** einem Fahrprofil hinzu und richte es unter **ELITE > Neigungsmesser** ein:
+
+- **15 Designs**, jedes mit Vorschaubild in der Auswahl: Bogen, Halbkreis, offener Ring, Blöcke, dünner Bogen, ohne Nadel, fast geschlossener Kreis, Doppelbogen (Durchschnitt + aktuell), Kompassring, vertikales Thermometer, Live-Profil, Belastungszonen, Bogen mit Trendpfeil, horizontale Leiste und Wasserwaage.
+- **Skala**: komplett (-20 % bis +20 %), nur Anstiege (0 % bis 30 %), gemischt (-10 % bis +25 %) oder eigene Werte mit Von/Bis. Die Farben verteilen sich im Verhältnis zum Bereich, mit intensivem Rot von 17 % bis 25 % und Schwarz darüber.
+- **Skalenstriche** alle 1 %, 5 % und 10 %. Die Zahlen können alle oder nur Minimum, 0 und Maximum sein.
+- **Drei konfigurierbare Felder** darunter: aktuelle, durchschnittliche und maximale Steigung, Höhe, Anstieg, Abstieg, Strecke, Geschwindigkeit, Durchschnittsgeschwindigkeit, Leistung, Puls und Kadenz, jeweils mit eigenem Symbol.
+- Die Farben folgen deinem Farbschema, die Schrift dem Tab Stil, und das „%“ ist klein und hochgestellt, wie im 3D-Diagramm.
+- Design **Belastungszonen**: unter der Zahl die niedrigste und höchste Steigung der Fahrt bisher (abschaltbar).
+- Liefert der Karoo keine Steigung (z. B. ein Simulator mit fester Höhe), nutzt die Anzeige die Steigung der geladenen Route.
+
+### Höhenstratege, neu gestaltet
+
+- Neues, klares Layout: Restdistanz und Zeit bis zum Gipfel in großen Zahlen, dazu die nächsten Blöcke.
+- Er folgt jetzt dem **2D-Panel**: Blockgröße, Blockanzahl oder die neue Option **Gesamtstrecke („Nächste X m / km“)**. Es funktioniert mit Route, mit dem Taktischen Horizont und im freien Fahren.
+- **Wo du bist**: Dein Block hat einen feinen weißen Rand und wird beim Fahren schattiert. Beim beweglichen Marker dunkeln fertige Blöcke ab, und beim letzten Block wird die nächste Gruppe geladen.
+- Das **Radar-Thema** (Oase, Tiegel, Nebel, Kraftfeld) wird auf die Blöcke angewendet. Die Zahlen sind weiß mit feiner Kontur und Schatten, immer mit einer Dezimalstelle und einem kleinen, hochgestellten „%“.
+- Der Angriffsalarm ist jetzt ein kompaktes Band, das die Daten nicht mehr verdeckt.
+
+### Schlaueres 5-m-Gelände bei geladener Route
+
+Wo ein 5-m-Provinzpaket die Route abdeckt, wird das Routenprofil damit verfeinert; auf Brücken und in Tunneln bleibt die Höhe der Route erhalten. Auf der Testroute stieg der Anstieg von 802 m auf 819 m.
+
+### Taktischer Horizont
+
+- Neue Option **Hauptstraßen bevorzugen**: An einer Kreuzung wird die Ausfahrt nach Straßenklasse gewählt (Haupt-, Neben-, örtliche Straße, Wege).
+- Die Sub-Blockgröße bietet jetzt **Auto** (Standard) und **20 m**.
+- Die Kreuzungsmarkierung zeigt Kreisverkehr (○), Kreuzung (+) oder Zweifel (?).
+
+### Weitere Verbesserungen
+
+- Größere Steigungsbeschriftungen im Anstiegsfenster, die den Platz zwischen Nachbarn nutzen.
+- Natürliche Markerfarben; der Radarfahrer übernimmt die Farbe des Markers.
+
 ## VERSION 3.0.50: STEIGUNGSFARBEN, GRUPPIERTE EINSTELLUNGEN UND HORIZONT-VERBESSERUNGEN (3.0.30 – 3.0.50)
 
 ### Steigungs-Farbschemata

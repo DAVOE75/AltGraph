@@ -11,6 +11,47 @@ Rivoluziona il concetto tradizionale di altimetria ciclistica integrando una **S
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo-1.png" alt="Logo ALTGRAPH" width="350" />
 </p>
 
+## VERSIONE 3.0.53: CLINOMETRO, STRATEGA RINNOVATO E TERRENO DA 5 m PIÙ INTELLIGENTE
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Stratega altimetrico e Clinometro" width="320" />
+</p>
+
+### Clinometro (nuovo campo ELITE)
+
+Un quadrante per la pendenza attuale, come il tachimetro di un'auto ma per l'inclinazione. Aggiungi il campo **Clinometro** a un profilo di giro e configuralo in **ELITE > Clinometro**:
+
+- **15 design**, ciascuno con la sua miniatura nel selettore: arco, semicerchio, anello aperto, blocchi, arco sottile, senza lancetta, cerchio quasi chiuso, doppio arco (media + attuale), anello bussola, termometro verticale, profilo dal vivo, zone di sforzo, arco con freccia di tendenza, barra orizzontale e livella a bolla.
+- **Scala**: completa (-20 % a +20 %), solo salite (0 % a 30 %), mista (-10 % a +25 %) o la tua con Da/A. I colori si distribuiscono in proporzione all'intervallo, con rosso intenso dal 17 % al 25 % e nero oltre.
+- **Tacche** ogni 1 %, 5 % e 10 %. I numeri possono essere tutti o solo minimo, 0 e massimo.
+- **Tre campi configurabili** sotto: pendenza attuale, media e massima, altitudine, dislivello positivo e negativo, distanza, velocità, velocità media, potenza, battito e cadenza, ciascuno con la sua icona.
+- I colori seguono il tuo schema colori, il carattere segue la scheda Stile e il "%" è piccolo e in apice, come nel grafico 3D.
+- Design **Zone di sforzo**: sotto la cifra, la pendenza più bassa e più alta dell'uscita finora (si può disattivare).
+- Se il Karoo non fornisce la pendenza (ad esempio un simulatore con altitudine fissa), il quadrante usa la pendenza del percorso caricato.
+
+### Stratega altimetrico, rinnovato
+
+- Nuovo layout pulito: distanza residua e tempo alla cima in cifre grandi, più i prossimi blocchi.
+- Ora segue il **pannello 2D**: dimensione del blocco, numero di blocchi o la nuova opzione di **distanza totale ("Prossimi X m / km")**. Funziona con percorso, con l'Orizzonte Tattico e in marcia libera.
+- **Dove sei**: il tuo blocco ha un bordo bianco sottile e si ombreggia mentre avanzi. Con il segnalino mobile, i blocchi completati si scuriscono e arrivando all'ultimo si carica il gruppo successivo.
+- Il **tema del radar** (Oasi, Crogiolo, Foschia, Campo di forza) si applica ai blocchi. Le cifre sono bianche con contorno sottile e ombra, sempre con un decimale e un "%" piccolo e in apice.
+- L'avviso di attacco è ora una fascia compatta che non copre più i dati.
+
+### Terreno da 5 m più intelligente con percorso caricato
+
+Dove un pacchetto provinciale da 5 m copre il percorso, il profilo viene affinato con esso, mantenendo l'altitudine del percorso su ponti e gallerie. Nel percorso di prova il dislivello è passato da 802 m a 819 m.
+
+### Orizzonte Tattico
+
+- Nuova opzione **Preferire le strade principali**: a un incrocio l'uscita si sceglie per categoria di strada (principale, secondaria, locale, sentieri).
+- La dimensione del sotto-blocco offre ora **Auto** (predefinito) e **20 m**.
+- Il segnaposto di incrocio mostra rotatoria (○), incrocio (+) o dubbio (?).
+
+### Altre migliorie
+
+- Etichette di pendenza più grandi nel visore di salita, sfruttando lo spazio tra le vicine.
+- Colori del segnalino naturali, e il ciclista del radar prende il colore del segnalino.
+
 ## VERSIONE 3.0.50: COLORI DI PENDENZA, IMPOSTAZIONI RAGGRUPPATE E MIGLIORIE DELL'ORIZZONTE (3.0.30 – 3.0.50)
 
 ### Schemi di colore della pendenza

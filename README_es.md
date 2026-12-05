@@ -19,6 +19,47 @@ Revoluciona el concepto tradicional de altimetría ciclista incorporando una **S
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo.png" alt="ALTGRAPH Logo" width="350" />
 </p>
 
+## VERSIÓN 3.0.53: CLINÓMETRO, ESTRATEGA RENOVADO Y TERRENO DE 5 m MÁS INTELIGENTE
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Estratega de altimetría y Clinómetro" width="320" />
+</p>
+
+### Clinómetro (nuevo campo ELITE)
+
+Un reloj para la pendiente actual, como un velocímetro de coche pero de inclinación. Añade el campo **Clinómetro** a un perfil de ruta y configúralo en **ELITE > Clinómetro**:
+
+- **15 diseños**, cada uno con su miniatura en el selector: arco, semicírculo, anillo abierto, bloques, arco fino, sin aguja, círculo casi cerrado, doble arco (media + actual), anillo brújula, termómetro vertical, perfil en vivo, zonas de esfuerzo, arco con flecha de tendencia, barra horizontal y nivel de burbuja.
+- **Escala**: completa (-20 % a +20 %), solo subidas (0 % a 30 %), mixta (-10 % a +25 %) o la tuya con Desde/Hasta. Los colores se reparten en proporción al rango, con rojo intenso del 17 % al 25 % y negro a partir de ahí.
+- **Marcas** de 1 en 1, de 5 en 5 y de 10 en 10. Los números pueden verse todos o solo mínimo, 0 y máximo.
+- **Tres campos configurables** debajo: pendiente actual, media y máxima, altitud, desnivel positivo y negativo, distancia, velocidad, velocidad media, potencia, pulso y cadencia, cada uno con su icono.
+- Los colores siguen tu esquema de color, la tipografía sigue la pestaña Estilo y el "%" va pequeño y elevado, como en la gráfica 3D.
+- Diseño **Zonas de esfuerzo**: bajo la cifra, la pendiente más baja y más alta de la salida hasta ahora (se puede desactivar).
+- Si el Karoo no da pendiente (por ejemplo un simulador con altitud fija), el reloj usa la pendiente de la ruta cargada.
+
+### Estratega de altimetría, renovado
+
+- Diseño nuevo y limpio: distancia restante y tiempo a la cima en cifras grandes, y los próximos bloques.
+- Ahora sigue el **panel 2D**: tamaño de bloque, número de bloques o la nueva opción de **distancia total ("Próximos X m / km")**. Funciona con ruta, con el Horizonte Táctico y en marcha libre.
+- **Dónde estás**: tu bloque lleva un borde blanco fino y se sombrea al avanzar. Con baliza móvil, los bloques terminados se oscurecen y al llegar al último se carga el siguiente grupo.
+- El **tema del radar** (Oasis, Crisol, Bruma, Campo de fuerza) se aplica a los bloques. Las cifras son blancas con un contorno fino y sombra, siempre con un decimal y un "%" pequeño y elevado.
+- El aviso de ataque es ahora una banda compacta que ya no tapa los datos.
+
+### Terreno de 5 m más inteligente con ruta cargada
+
+Donde un paquete provincial de 5 m cubre la ruta, el perfil de la ruta se refina con él, conservando la altitud propia de la ruta en puentes y túneles. En la ruta de prueba el desnivel pasó de 802 m a 819 m.
+
+### Horizonte Táctico
+
+- Nueva opción **Preferir vías principales**: en un cruce la salida se elige por categoría de vía (principal, secundaria, local, caminos).
+- El tamaño de sub-bloque ofrece ahora **Auto** (por defecto) y **20 m**.
+- El marcador de cruce muestra rotonda (○), cruce (+) o duda (?).
+
+### Otras mejoras
+
+- Etiquetas de pendiente más grandes en el visor de puerto, aprovechando el hueco entre vecinas.
+- Colores de baliza naturales, y el ciclista del radar toma el color de la baliza.
+
 ## VERSIÓN 3.0.50: COLORES DE PENDIENTE, AJUSTES AGRUPADOS Y MEJORAS DEL HORIZONTE (3.0.30 – 3.0.50)
 
 ### Esquemas de color de pendiente

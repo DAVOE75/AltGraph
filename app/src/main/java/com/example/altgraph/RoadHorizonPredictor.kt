@@ -50,6 +50,15 @@ class RoadHorizonPredictor(private val context: Context) {
     private var pendingCount = 0
     private val SWITCH_READINGS = 2
     private val SWITCH_NOW_MARGIN = 12.0
+    // Jerarquía de la vía al elegir salida en un cruce: principal, secundaria, local y por último caminos
+    private fun roadRank(kind: String): Int = when (kind) {
+        "motorway", "trunk", "primary", "motorway_link", "trunk_link", "primary_link" -> 0
+        "secondary", "secondary_link" -> 1
+        "tertiary", "tertiary_link", "unclassified" -> 2
+        "residential", "living_street", "service" -> 3
+        else -> 4
+    }
+
     private val FOOT_KINDS = setOf("footway", "path", "steps", "pedestrian", "track", "bridleway")
 
     // ---------- Rapidez: cálculo en segundo plano y precarga ----------
@@ -269,7 +278,8 @@ class RoadHorizonPredictor(private val context: Context) {
         val coordinates: List<Pair<Double, Double>>,
         val roadName: String?,
         val totalDistanceMeters: Double,
-        val guessFromMeters: Double = -1.0 // distancia desde la que el trazado es una suposición en un cruce (-1 = ninguna)
+        val guessFromMeters: Double = -1.0, // distancia desde la que el trazado es una suposición en un cruce (-1 = ninguna)
+        val guessKind: Int = 0 // tipo de cruce donde empieza la suposición (ver GUESS_*)
     )
 
     fun invalidate() { cachedMap.clear() }
@@ -446,6 +456,7 @@ class RoadHorizonPredictor(private val context: Context) {
         var accumulatedDist = 0.0
         val visitedRoads = mutableSetOf<String>()
         var guessFrom = if (deadReckon) 0.0 else -1.0
+        var guessKind = GUESS_UNKNOWN
         var mainRoadName = bestRoad.name ?: bestRoad.ref
         if (mainRoadName == null) {
             // Tramo sin nombre en el mapa (carril, enlace, acera): se toma la calle con nombre más cercana a la posición
@@ -533,7 +544,7 @@ class RoadHorizonPredictor(private val context: Context) {
                             }
                         }
                         continuation -> (if (sameName) 0.0 else 500.0) + turnAngle
-                        else -> 100_000.0 + baseScore
+                        else -> 100_000.0 + baseScore + (if (appPrefs.horizonRoadHierarchy) roadRank(cand.kind) * 5_000.0 else 0.0)
                     }
                     val isContinuation = continuation || (onRing && score < 10_000.0)
                     val revisits = olderPoints.any { it.distanceTo(nextPt) < 8.0 }
@@ -552,7 +563,15 @@ class RoadHorizonPredictor(private val context: Context) {
             if (bestNextRoad != null) break
             }
 
-            if (bestNextRoad != null && !bestIsContinuation && eligibleCount >= 1 && guessFrom < 0.0) guessFrom = accumulatedDist
+            if (bestNextRoad != null && !bestIsContinuation && eligibleCount >= 1 && guessFrom < 0.0) {
+                guessFrom = accumulatedDist
+                // Rotonda (se entra o se sale de ella) o cruce con varias salidas; con una sola salida posible se queda en «?»
+                guessKind = when {
+                    currentRoad.isRoundabout || bestNextRoad.isRoundabout -> GUESS_ROUNDABOUT
+                    eligibleCount >= 2 -> GUESS_CROSSING
+                    else -> GUESS_UNKNOWN
+                }
+            }
             if (bestNextRoad != null) {
                 if (!currentRoad.isRoundabout && bestNextRoad.isRoundabout) {
                     ringEntryBearing = currentBearing
@@ -622,7 +641,8 @@ class RoadHorizonPredictor(private val context: Context) {
             coordinates = allPoints.map { Pair(it.lat, it.lng) },
             roadName = mainRoadName,
             totalDistanceMeters = (elevations.size - 1) * sampleStepMeters,
-            guessFromMeters = if (guessFrom >= 0.0) guessFrom + behindCount * sampleStepMeters else -1.0
+            guessFromMeters = if (guessFrom >= 0.0) guessFrom + behindCount * sampleStepMeters else -1.0,
+            guessKind = if (guessFrom >= 0.0) guessKind else GUESS_UNKNOWN
         ).also {
             lastDiagnostic = "road=$mainRoadName dist=${accumulatedDist.toInt()}m step=${sampleStepMeters.toInt()}m " +
                 "elev=${"%.0f".format(elevations.minOrNull() ?: 0f)}..${"%.0f".format(elevations.maxOrNull() ?: 0f)} " +
@@ -806,6 +826,11 @@ class RoadHorizonPredictor(private val context: Context) {
     }
 
     companion object {
+        // Tipo de cruce donde empieza la suposición del trazado
+        const val GUESS_UNKNOWN = 0    // duda sin más datos: se muestra «?»
+        const val GUESS_ROUNDABOUT = 1 // rotonda: se muestra un círculo
+        const val GUESS_CROSSING = 2   // cruce con varias salidas: se muestra «+»
+
         @Volatile
         private var INSTANCE: RoadHorizonPredictor? = null
 

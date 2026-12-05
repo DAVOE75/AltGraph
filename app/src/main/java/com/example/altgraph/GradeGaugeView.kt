@@ -1,0 +1,681 @@
+package com.example.altgraph
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.view.View
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+
+/** Clinómetro: velocímetro de pendiente (-20 % a +20 %) con la aguja en tiempo real y hasta tres campos debajo. */
+class GradeGaugeView(context: Context) : View(context) {
+
+    class Slot(val key: String, val label: String, val value: String, val unit: String)
+
+    private var grade = 0.0
+    private var slots: List<Slot> = emptyList()
+    private var textScale = 1f
+    private var style = STYLE_ARC
+    private var showDial = true
+    private var showValue = true
+    private var scaleMode = SCALE_FULL
+    private var allNumbers = true
+    private var avgGrade = Double.NaN
+    private var maxGrade = Double.NaN
+    private var minGrade = Double.NaN
+    private var showMinMax = true
+    private var history: List<Float> = emptyList()
+    private var customMin = -20.0
+    private var customMax = 20.0
+    private val scaleMin get() = when (scaleMode) { SCALE_POSITIVE -> 0.0; SCALE_MIXED -> -10.0; SCALE_CUSTOM -> customMin; else -> -20.0 }
+    private val scaleMax get() = when (scaleMode) { SCALE_POSITIVE -> 30.0; SCALE_MIXED -> 25.0; SCALE_CUSTOM -> customMax; else -> 20.0 }
+
+    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.BUTT }
+    private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.WHITE; strokeCap = Paint.Cap.ROUND }
+    private val needlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = Color.WHITE }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#55FFFFFF"); strokeWidth = 2f }
+    private val oval = RectF()
+    private val needle = Path()
+
+    fun update(newGrade: Double, newSlots: List<Slot>, scale: Float, newStyle: Int, dial: Boolean, centerValue: Boolean, newScaleMode: Int, from: Int = -20, to: Int = 20, numbers: Boolean = true, avg: Double = Double.NaN, recent: List<Float> = emptyList(), maxG: Double = Double.NaN, minG: Double = Double.NaN, minMax: Boolean = true) {
+        showMinMax = minMax
+        minGrade = minG
+        history = recent
+        maxGrade = maxG
+        avgGrade = avg
+        allNumbers = numbers
+        scaleMode = newScaleMode.coerceIn(0, 3)
+        customMin = from.toDouble()
+        customMax = maxOf(to, from + 5).toDouble()
+        grade = newGrade
+        slots = newSlots
+        textScale = scale
+        style = newStyle.coerceIn(0, STYLE_COUNT - 1)
+        showDial = dial
+        showValue = centerValue
+        FontHelper.applyFontToPaint(textPaint, AppPreferences.getInstance(context).fontFamilyKey, Typeface.BOLD)
+        invalidate()
+    }
+
+    private val startAngle get() = when (style) { STYLE_HALF, STYLE_DUAL -> 180.0; STYLE_RING -> 135.0; STYLE_CIRCLE -> 120.0; else -> 200.0 }
+    private val sweep get() = when (style) { STYLE_HALF, STYLE_DUAL -> 180.0; STYLE_RING -> 270.0; STYLE_CIRCLE -> 300.0; else -> 140.0 }
+
+    // Ángulo en pantalla (grados, sentido horario desde +x) de una pendiente: -20 % a un lado, +20 % al otro
+    private fun angleOf(g: Double): Double = startAngle + (g.coerceIn(scaleMin, scaleMax) - scaleMin) / (scaleMax - scaleMin) * sweep
+
+    // Escalas con tramo largo de subida: del 17 al 25 % rojo cada vez más intenso y del 25 en adelante negro
+    private fun ringColor(g: Double): Int {
+        if (scaleMode != SCALE_FULL && g > 25.0) return Color.parseColor("#0B0B0B")
+        if (scaleMode != SCALE_FULL && g > 17.0) {
+            val f = ((g - 17.0) / 8.0).toFloat().coerceIn(0f, 1f)
+            return Color.rgb((211 + (110 - 211) * f).toInt(), (47 + (0 - 47) * f).toInt(), (47 + (10 - 47) * f).toInt())
+        }
+        return Color.parseColor(GradeColorScale.getColorHex(g))
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f) return
+        val hasSlots = slots.isNotEmpty()
+        val gaugeH = when {
+            !showDial -> 0f
+            hasSlots -> h * 0.64f
+            else -> h
+        }
+        if (showDial) drawDial(canvas, w, gaugeH, h)
+        if (hasSlots) {
+            val top = if (showDial) gaugeH + h * 0.04f else 0f
+            if (showDial) canvas.drawLine(w * 0.04f, top, w * 0.96f, top, linePaint)
+            drawSlots(canvas, w, top, h - top)
+        }
+    }
+
+    private fun drawDial(canvas: Canvas, w: Float, gaugeH: Float, h: Float) {
+        if (style == STYLE_COMPASS || style == STYLE_THERMO || style == STYLE_PROFILE || style == STYLE_BAR || style == STYLE_LEVEL) {
+            drawSpecial(canvas, w, gaugeH)
+            return
+        }
+        val pad = h * 0.02f
+        val rad = Math.toRadians(startAngle)
+        val lowerEnd = sin(rad).toFloat().coerceAtLeast(0f)
+        val insideValue = style == STYLE_SWEEP || style == STYLE_CIRCLE || style == STYLE_DUAL || style == STYLE_ZONES || !showValue
+        val below = if (insideValue) lowerEnd + 0.05f else maxOf(0.42f, lowerEnd + 0.05f)
+        // Semiancho del arco respecto al radio: un abanico de 140° no llega a los lados, 180° y 270° sí
+        val halfWidth = if (sweep >= 180.0) 1f else Math.abs(cos(rad)).toFloat()
+        val rByWidth = (w * 0.5f - w * 0.025f) / halfWidth
+        val r = min((gaugeH - pad) / (1f + below), rByWidth)
+        val cx = w / 2f
+        val cy = pad + r
+        val thick = r * when (style) { STYLE_THIN -> 0.07f; STYLE_RING -> 0.13f; STYLE_CIRCLE -> 0.15f; STYLE_DUAL -> 0.12f; else -> 0.17f }
+        val mid = r - thick / 2f
+
+        ringPaint.strokeWidth = thick
+        val current = grade.coerceIn(scaleMin, scaleMax)
+        val blocks = style == STYLE_BLOCKS
+        val steps = if (blocks) 40 else 56
+        val stepSweep = (sweep / steps).toFloat()
+        val gap = if (blocks) stepSweep * 0.18f else 0f
+        val span = scaleMax - scaleMin
+        // Dibuja un anillo con su tramo encendido entre 0 y la pendiente g (o desde g hacia delante en el diseño sin aguja)
+        fun ring(midR: Float, th: Float, g: Double) {
+            oval.set(cx - midR, cy - midR, cx + midR, cy + midR)
+            ringPaint.strokeWidth = th
+            for (i in 0 until steps) {
+                val gm = scaleMin + (i + 0.5) * span / steps
+                val active = when (style) {
+                    STYLE_SWEEP -> gm >= g
+                    STYLE_ZONES -> zoneOf(gm) == zoneOf(g)
+                    else -> if (g >= 0) gm in 0.0..g else gm in g..0.0
+                }
+                ringPaint.color = ringColor(gm)
+                ringPaint.alpha = if (active) 255 else 70
+                canvas.drawArc(oval, (startAngle + i * stepSweep).toFloat() + gap / 2f, stepSweep - gap + (if (blocks) 0f else 0.6f), false, ringPaint)
+            }
+        }
+        if (style == STYLE_DUAL) {
+            // Anillo exterior: pendiente media de la salida; interior: pendiente actual
+            ring(mid, thick, (if (avgGrade.isNaN()) 0.0 else avgGrade).coerceIn(scaleMin, scaleMax))
+            ring(r * 0.50f, thick * 0.9f, current)
+        } else {
+            ring(mid, thick, current)
+        }
+        ringPaint.strokeWidth = thick
+        oval.set(cx - mid, cy - mid, cx + mid, cy + mid)
+        // Tramo negro (25 % en adelante): se perfila para que no se pierda sobre el fondo negro
+        if (scaleMax > 25.0 && scaleMode != SCALE_FULL) {
+            ringPaint.color = Color.parseColor("#8A8A8A"); ringPaint.alpha = 255
+            ringPaint.strokeWidth = r * 0.012f
+            val oR = r - ringPaint.strokeWidth / 2f
+            oval.set(cx - oR, cy - oR, cx + oR, cy + oR)
+            val a0 = angleOf(25.0).toFloat()
+            canvas.drawArc(oval, a0, (startAngle + sweep).toFloat() - a0, false, ringPaint)
+            ringPaint.strokeWidth = thick
+        }
+
+        textPaint.textAlign = Paint.Align.CENTER
+        textPaint.color = Color.WHITE
+        // Marcas de 1 en 1 (finas, sin número), de 5 en 5 (número pequeño) y de 10 en 10 (más largas, número mayor)
+        val outer = r - thick * 1.05f
+        for (t in Math.ceil(scaleMin).toInt()..Math.floor(scaleMax).toInt()) {
+            val major = t % 10 == 0
+            val mid5 = !major && t % 5 == 0
+            val a = Math.toRadians(angleOf(t.toDouble()))
+            val len = when { major -> thick * 0.60f; mid5 -> thick * 0.45f; else -> thick * 0.25f }
+            tickPaint.strokeWidth = when { major -> r * 0.024f; mid5 -> r * 0.018f; else -> r * 0.01f }
+            canvas.drawLine(
+                cx + outer * cos(a).toFloat(), cy + outer * sin(a).toFloat(),
+                cx + (outer - len) * cos(a).toFloat(), cy + (outer - len) * sin(a).toFloat(), tickPaint
+            )
+            if (major || mid5 || t == 0 || t.toDouble() == scaleMin || t.toDouble() == scaleMax) {
+                val edge = t == 0 || t.toDouble() == scaleMin || t.toDouble() == scaleMax
+                if (allNumbers || edge) {
+                    textPaint.textSize = if (major || edge) r * 0.15f else r * 0.11f
+                    val lr = outer - thick * 1.1f
+                    canvas.drawText(abs(t).toString(), cx + lr * cos(a).toFloat(), cy + lr * sin(a).toFloat() + textPaint.textSize * 0.35f, textPaint)
+                }
+            }
+        }
+
+        val na = Math.toRadians(angleOf(grade))
+        val ux = cos(na).toFloat(); val uy = sin(na).toFloat()
+        val px = -uy; val py = ux
+        val base = 0f
+        val tip = r - thick * 0.15f
+        val half = r * 0.035f
+        needle.reset()
+        needle.moveTo(cx + ux * tip, cy + uy * tip)
+        needle.lineTo(cx + ux * base + px * half, cy + uy * base + py * half)
+        needle.lineTo(cx + ux * base - px * half, cy + uy * base - py * half)
+        needle.close()
+        val hasNeedle = style != STYLE_SWEEP && style != STYLE_CIRCLE && style != STYLE_DUAL && style != STYLE_ZONES
+        if (hasNeedle) {
+            canvas.drawPath(needle, needlePaint)
+            canvas.drawCircle(cx, cy, r * 0.05f, needlePaint)
+        } else if (style == STYLE_CIRCLE) {
+            // Marcador corto sobre el anillo en la pendiente actual
+            tickPaint.strokeWidth = r * 0.035f
+            val ri = mid - thick * 0.75f
+            val ro = mid + thick * 0.75f
+            canvas.drawLine(cx + ri * ux, cy + ri * uy, cx + ro * ux, cy + ro * uy, tickPaint)
+        }
+
+        if (showValue) {
+            val inside = !hasNeedle
+            val gradeTxt = "%.1f".format(grade)
+            textPaint.color = GradeColorScale.getTelemetryColor(grade)
+            if (style == STYLE_CIRCLE) {
+                // Cifra grande en el centro del círculo con el % pequeño y elevado
+                drawNumberPct(canvas, gradeTxt, cx, cy + r * 0.20f, r * 0.60f * textScale, Paint.Align.CENTER)
+            } else {
+                val numSize = r * (if (style == STYLE_DUAL) 0.30f else if (inside) 0.42f else 0.46f) * textScale
+                val gradeBase = when {
+                    style == STYLE_DUAL -> cy - r * 0.06f
+                    inside -> cy - r * 0.22f
+                    else -> cy + r * 0.40f
+                }
+                drawNumberPct(canvas, gradeTxt, cx, gradeBase, numSize, Paint.Align.CENTER)
+                textPaint.textSize = numSize
+                val numW = textPaint.measureText(gradeTxt) + numSize * 0.5f
+                if (style == STYLE_ZONES && showMinMax) {
+                    // Pendiente más baja y más alta de la salida, a cada lado bajo la cifra, con el color de cada una
+                    val lo = if (minGrade.isNaN()) 0.0 else minGrade
+                    val hi = if (maxGrade.isNaN()) 0.0 else maxGrade
+                    textPaint.textSize = r * 0.17f
+                    textPaint.textAlign = Paint.Align.CENTER
+                    val ly = gradeBase + r * 0.2f
+                    textPaint.color = GradeColorScale.getTelemetryColor(lo)
+                    canvas.drawText("%.1f%%".format(lo), cx - r * 0.36f, ly, textPaint)
+                    textPaint.color = GradeColorScale.getTelemetryColor(hi)
+                    canvas.drawText("%.1f%%".format(hi), cx + r * 0.36f, ly, textPaint)
+                    // Etiquetas pequeñas bajo cada dato
+                    textPaint.color = MUTED_TEXT
+                    textPaint.textSize = r * 0.11f
+                    canvas.drawText(context.getString(R.string.gauge_min), cx - r * 0.36f, ly + r * 0.14f, textPaint)
+                    canvas.drawText(context.getString(R.string.gauge_max), cx + r * 0.36f, ly + r * 0.14f, textPaint)
+                }
+                if (style == STYLE_TREND) drawTrend(canvas, cx + numW / 2f + r * 0.2f, gradeBase - r * 0.17f, r * 0.14f)
+            }
+        }
+    }
+
+    // Flecha de tendencia (sube, baja o estable) según lo que ha cambiado la pendiente en los últimos segundos
+    private fun drawTrend(canvas: Canvas, x: Float, y: Float, s: Float) {
+        val n = history.size
+        val delta = if (n >= 9) history[n - 1] - history[n - 9] else 0f
+        needle.reset()
+        when {
+            delta > 0.5f -> { needlePaint.color = Color.parseColor("#F97316"); needle.moveTo(x, y - s); needle.lineTo(x + s, y + s * 0.7f); needle.lineTo(x - s, y + s * 0.7f) }
+            delta < -0.5f -> { needlePaint.color = Color.parseColor("#38BDF8"); needle.moveTo(x, y + s); needle.lineTo(x + s, y - s * 0.7f); needle.lineTo(x - s, y - s * 0.7f) }
+            else -> { needlePaint.color = Color.parseColor("#9CA3AF"); needle.moveTo(x - s, y - s * 0.3f); needle.lineTo(x + s, y - s * 0.3f); needle.lineTo(x + s, y + s * 0.3f); needle.lineTo(x - s, y + s * 0.3f) }
+        }
+        needle.close()
+        canvas.drawPath(needle, needlePaint)
+        needlePaint.color = Color.WHITE
+    }
+
+    private fun cx(w: Float) = w / 2f
+
+    // Cifra con el "%" pequeño y elevado a la altura de la parte superior de los dígitos, como en la gráfica 3D
+    private fun drawNumberPct(canvas: Canvas, text: String, x: Float, baseY: Float, size: Float, align: Paint.Align) {
+        textPaint.textSize = size
+        val nw = textPaint.measureText(text)
+        val ps = size * 0.42f
+        textPaint.textSize = ps
+        val pw = textPaint.measureText("%")
+        val gap = size * 0.05f
+        val total = nw + gap + pw
+        val startX = when (align) { Paint.Align.CENTER -> x - total / 2f; Paint.Align.LEFT -> x; else -> x - total }
+        textPaint.textAlign = Paint.Align.LEFT
+        textPaint.textSize = size
+        canvas.drawText(text, startX, baseY, textPaint)
+        textPaint.textSize = ps
+        canvas.drawText("%", startX + nw + gap, baseY - size * 0.72f + ps * 0.74f, textPaint)
+        textPaint.textAlign = Paint.Align.CENTER
+    }
+
+    private fun valueText(canvas: Canvas, x: Float, baseY: Float, size: Float, align: Paint.Align = Paint.Align.CENTER) {
+        textPaint.color = GradeColorScale.getTelemetryColor(grade)
+        drawNumberPct(canvas, "%.1f".format(grade), x, baseY, size * textScale, align)
+    }
+
+    // Diseños con trazado propio: brújula, termómetro, perfil en vivo, barra horizontal y nivel de burbuja
+    private fun drawSpecial(canvas: Canvas, w: Float, gaugeH: Float) {
+        val pad = gaugeH * 0.05f
+        val span = scaleMax - scaleMin
+        val cur = grade.coerceIn(scaleMin, scaleMax)
+        when (style) {
+            STYLE_COMPASS -> {
+                val r = min(w * 0.5f - w * 0.025f, (gaugeH - 2 * pad) / 2f)
+                val cy = gaugeH / 2f
+                val thick = r * 0.14f
+                val mid = r - thick / 2f
+                oval.set(cx(w) - mid, cy - mid, cx(w) + mid, cy + mid)
+                ringPaint.strokeWidth = thick
+                // Escala lineal sobre los 360°, con el cero arriba: las bajadas ocupan a su izquierda tanto como les toca por el rango
+                val ringStart = 270.0 + scaleMin / span * 360.0
+                fun angle(g: Double): Double = ringStart + (g - scaleMin) / span * 360.0
+                val steps = 72
+                for (i in 0 until steps) {
+                    val g = scaleMin + (i + 0.5) * span / steps
+                    ringPaint.color = ringColor(g)
+                    ringPaint.alpha = 120
+                    canvas.drawArc(oval, (ringStart + i * 360.0 / steps).toFloat(), 360f / steps + 0.5f, false, ringPaint)
+                }
+                val a = Math.toRadians(angle(cur))
+                val dotR = thick * 0.95f
+                val px = cx(w) + mid * cos(a).toFloat()
+                val py = cy + mid * sin(a).toFloat()
+                needlePaint.color = Color.WHITE
+                canvas.drawCircle(px, py, dotR + r * 0.015f, needlePaint)
+                needlePaint.color = Color.parseColor(GradeColorScale.getColorHex(cur))
+                canvas.drawCircle(px, py, dotR * 0.8f, needlePaint)
+                needlePaint.color = Color.WHITE
+                if (showValue) valueText(canvas, cx(w) - r * 0.05f, cy + r * 0.2f, r * 0.55f)
+            }
+            STYLE_THERMO -> {
+                val barW = min(w * 0.16f, gaugeH * 0.2f)
+                val x0 = w * 0.22f
+                val top = pad
+                val bottom = gaugeH - pad
+                val steps = 60
+                val stepH = (bottom - top) / steps
+                for (i in 0 until steps) {
+                    val gm = scaleMax - (i + 0.5) * span / steps
+                    val active = if (cur >= 0) gm in 0.0..cur else gm in cur..0.0
+                    ringPaint.style = Paint.Style.FILL
+                    ringPaint.color = ringColor(gm)
+                    ringPaint.alpha = if (active) 255 else 70
+                    canvas.drawRect(x0, top + i * stepH, x0 + barW, top + (i + 1) * stepH + 0.6f, ringPaint)
+                    ringPaint.style = Paint.Style.STROKE
+                }
+                fun yOf(g: Double): Float = (top + (scaleMax - g.coerceIn(scaleMin, scaleMax)) / span * (bottom - top)).toFloat()
+                for (t in Math.ceil(scaleMin).toInt()..Math.floor(scaleMax).toInt()) {
+                    val major = t % 10 == 0
+                    val mid5 = !major && t % 5 == 0
+                    val len = when { major -> barW * 0.6f; mid5 -> barW * 0.4f; else -> barW * 0.22f }
+                    tickPaint.strokeWidth = if (major) 3f else if (mid5) 2f else 1.2f
+                    tickPaint.color = Color.WHITE
+                    canvas.drawLine(x0 + barW, yOf(t.toDouble()), x0 + barW + len, yOf(t.toDouble()), tickPaint)
+                    val edge = t == 0 || t.toDouble() == scaleMin || t.toDouble() == scaleMax
+                    if ((major || mid5 || edge) && (allNumbers || edge)) {
+                        textPaint.color = Color.WHITE
+                        textPaint.textSize = gaugeH * (if (major || edge) 0.075f else 0.058f)
+                        textPaint.textAlign = Paint.Align.LEFT
+                        canvas.drawText(abs(t).toString(), x0 + barW + barW * 0.7f, yOf(t.toDouble()) + textPaint.textSize * 0.35f, textPaint)
+                    }
+                }
+                // Marcador de la pendiente actual
+                needlePaint.color = Color.WHITE
+                val my = yOf(cur)
+                needle.reset(); needle.moveTo(x0 - barW * 0.1f, my); needle.lineTo(x0 - barW * 0.55f, my - barW * 0.32f); needle.lineTo(x0 - barW * 0.55f, my + barW * 0.32f); needle.close()
+                canvas.drawPath(needle, needlePaint)
+                if (showValue) valueText(canvas, w * 0.66f, gaugeH * 0.56f, gaugeH * 0.34f)
+            }
+            STYLE_PROFILE -> {
+                val left = w * 0.04f
+                val right = w * 0.96f
+                val top = gaugeH * 0.30f
+                val bottom = gaugeH - pad
+                fun yOf(g: Double): Float = (top + (scaleMax - g.coerceIn(scaleMin, scaleMax)) / span * (bottom - top)).toFloat()
+                val zeroY = yOf(0.0)
+                linePaint.strokeWidth = 2f
+                canvas.drawLine(left, zeroY, right, zeroY, linePaint)
+                val n = history.size
+                if (n > 1) {
+                    val colW = (right - left) / (n - 1)
+                    ringPaint.style = Paint.Style.FILL
+                    for (i in 0 until n) {
+                        val g = history[i].toDouble()
+                        ringPaint.color = ringColor(g)
+                        ringPaint.alpha = if (i == n - 1) 255 else 190
+                        val y = yOf(g)
+                        canvas.drawRect(left + i * colW - colW / 2f, min(y, zeroY), left + i * colW + colW / 2f + 0.5f, maxOf(y, zeroY), ringPaint)
+                    }
+                    ringPaint.style = Paint.Style.STROKE
+                    val ly = yOf(cur)
+                    tickPaint.color = Color.WHITE; tickPaint.strokeWidth = 3f
+                    canvas.drawLine(right - colW * 3, ly, right, ly, tickPaint)
+                }
+                if (showValue) valueText(canvas, left, gaugeH * 0.22f, gaugeH * 0.24f, Paint.Align.LEFT)
+            }
+            STYLE_BAR -> {
+                val left = w * 0.06f
+                val right = w * 0.94f
+                val barH = gaugeH * 0.16f
+                val barTop = gaugeH * 0.50f
+                fun xOf(g: Double): Float = (left + (g.coerceIn(scaleMin, scaleMax) - scaleMin) / span * (right - left)).toFloat()
+                val steps = 60
+                val stepW = (right - left) / steps
+                for (i in 0 until steps) {
+                    val gm = scaleMin + (i + 0.5) * span / steps
+                    val active = if (cur >= 0) gm in 0.0..cur else gm in cur..0.0
+                    ringPaint.style = Paint.Style.FILL
+                    ringPaint.color = ringColor(gm)
+                    ringPaint.alpha = if (active) 255 else 70
+                    canvas.drawRect(left + i * stepW, barTop, left + (i + 1) * stepW + 0.6f, barTop + barH, ringPaint)
+                    ringPaint.style = Paint.Style.STROKE
+                }
+                for (t in Math.ceil(scaleMin).toInt()..Math.floor(scaleMax).toInt()) {
+                    val major = t % 10 == 0
+                    val mid5 = !major && t % 5 == 0
+                    val len = when { major -> barH * 0.6f; mid5 -> barH * 0.42f; else -> barH * 0.24f }
+                    tickPaint.color = Color.WHITE
+                    tickPaint.strokeWidth = if (major) 3f else if (mid5) 2f else 1.2f
+                    canvas.drawLine(xOf(t.toDouble()), barTop + barH, xOf(t.toDouble()), barTop + barH + len, tickPaint)
+                    val edge = t == 0 || t.toDouble() == scaleMin || t.toDouble() == scaleMax
+                    if ((major || mid5 || edge) && (allNumbers || edge)) {
+                        textPaint.color = Color.WHITE
+                        textPaint.textSize = gaugeH * (if (major || edge) 0.085f else 0.065f)
+                        textPaint.textAlign = Paint.Align.CENTER
+                        canvas.drawText(abs(t).toString(), xOf(t.toDouble()), barTop + barH + barH * 0.62f + textPaint.textSize, textPaint)
+                    }
+                }
+                // Máximo de la salida como marca fina y pendiente actual como triángulo sobre la barra
+                if (!maxGrade.isNaN() && maxGrade > scaleMin) {
+                    tickPaint.color = Color.WHITE; tickPaint.strokeWidth = 4f
+                    canvas.drawLine(xOf(maxGrade), barTop - barH * 0.25f, xOf(maxGrade), barTop + barH * 1.25f, tickPaint)
+                }
+                needlePaint.color = Color.WHITE
+                val mx = xOf(cur)
+                needle.reset(); needle.moveTo(mx, barTop - barH * 0.05f); needle.lineTo(mx - barH * 0.45f, barTop - barH * 0.75f); needle.lineTo(mx + barH * 0.45f, barTop - barH * 0.75f); needle.close()
+                canvas.drawPath(needle, needlePaint)
+                if (showValue) valueText(canvas, cx(w), gaugeH * 0.30f, gaugeH * 0.27f)
+            }
+            STYLE_LEVEL -> {
+                val tubeW = w * 0.88f
+                val tubeH = gaugeH * 0.26f
+                val cy = gaugeH * 0.64f
+                oval.set(cx(w) - tubeW / 2f, cy - tubeH / 2f, cx(w) + tubeW / 2f, cy + tubeH / 2f)
+                ringPaint.style = Paint.Style.FILL
+                ringPaint.color = Color.parseColor("#1D2B22"); ringPaint.alpha = 255
+                canvas.drawRoundRect(oval, tubeH / 2f, tubeH / 2f, ringPaint)
+                ringPaint.style = Paint.Style.STROKE
+                ringPaint.strokeWidth = 3f; ringPaint.color = Color.parseColor("#4B5B50")
+                canvas.drawRoundRect(oval, tubeH / 2f, tubeH / 2f, ringPaint)
+                // Marcas centrales entre las que debe quedar la burbuja cuando la carretera es llana
+                tickPaint.color = Color.parseColor("#9AA79F"); tickPaint.strokeWidth = 3f
+                val bubbleR = tubeH * 0.36f
+                canvas.drawLine(cx(w) - bubbleR * 1.25f, cy - tubeH / 2f, cx(w) - bubbleR * 1.25f, cy + tubeH / 2f, tickPaint)
+                canvas.drawLine(cx(w) + bubbleR * 1.25f, cy - tubeH / 2f, cx(w) + bubbleR * 1.25f, cy + tubeH / 2f, tickPaint)
+                val limit = maxOf(abs(scaleMin), scaleMax)
+                val off = (cur / limit).coerceIn(-1.0, 1.0).toFloat() * (tubeW / 2f - tubeH / 2f - bubbleR * 0.2f)
+                val bx = cx(w) + off
+                needlePaint.color = Color.parseColor(GradeColorScale.getColorHex(cur))
+                canvas.drawCircle(bx, cy, bubbleR, needlePaint)
+                needlePaint.color = Color.argb(110, 255, 255, 255)
+                canvas.drawCircle(bx - bubbleR * 0.3f, cy - bubbleR * 0.35f, bubbleR * 0.28f, needlePaint)
+                needlePaint.color = Color.WHITE
+                if (showValue) valueText(canvas, cx(w), gaugeH * 0.34f, gaugeH * 0.3f)
+            }
+        }
+    }
+
+    // Todos los campos comparten tamaño de etiqueta, valor y unidad (el menor que cabe en alguno) para que queden homogéneos
+    private fun drawSlots(canvas: Canvas, w: Float, top: Float, slotH: Float) {
+        val colW = w / slots.size
+        val labels = slots.map { it.label.lowercase().replaceFirstChar { c -> c.uppercase() } }
+        // Referencia: etiqueta con icono arriba, valor grande y unidad pequeña pegada abajo a la derecha del valor
+        val maxH = slotH * 0.30f * textScale
+        var labelSize = maxH
+        var valueSize = slotH * 0.62f * textScale
+        val unitSize0 = slotH * 0.2f * textScale
+        for ((i, s) in slots.withIndex()) {
+            // El renglón de la etiqueta mide (ancho del texto + 1,5 × tamaño) por el icono y el hueco
+            textPaint.textSize = 1f
+            labelSize = min(labelSize, colW * 0.94f / (textPaint.measureText(labels[i]) + 1.5f))
+            textPaint.textSize = unitSize0
+            val unitW = if (s.unit.isEmpty()) 0f else textPaint.measureText(s.unit) + unitSize0 * 0.15f
+            valueSize = min(valueSize, fit(s.value, valueSize, colW * 0.94f - unitW))
+        }
+        val unitSize = min(unitSize0, valueSize * 0.38f)
+        for ((i, s) in slots.withIndex()) {
+            val sx = colW * i + colW / 2f
+            textPaint.color = Color.WHITE
+            textPaint.textSize = labelSize
+            val labelW = textPaint.measureText(labels[i])
+            val iconS = labelSize * 1.25f
+            val rowW = iconS + labelSize * 0.25f + labelW
+            val rowX = sx - rowW / 2f
+            val labelBase = top + slotH * 0.28f
+            drawIcon(canvas, s.key, rowX + iconS / 2f, labelBase - labelSize * 0.35f, iconS)
+            textPaint.textAlign = Paint.Align.LEFT
+            canvas.drawText(labels[i], rowX + iconS + labelSize * 0.25f, labelBase, textPaint)
+
+            textPaint.textSize = unitSize
+            val unitW = if (s.unit.isEmpty()) 0f else textPaint.measureText(s.unit) + unitSize * 0.15f
+            textPaint.textSize = valueSize
+            val valueW = textPaint.measureText(s.value)
+            val startX = sx - (valueW + unitW) / 2f
+            val baseY = top + slotH * 0.84f
+            canvas.drawText(s.value, startX, baseY, textPaint)
+            if (s.unit.isNotEmpty()) {
+                textPaint.textSize = unitSize
+                // El % va pequeño y elevado a la altura de los dígitos; el resto de unidades, abajo a la derecha
+                val unitY = if (s.unit == "%") baseY - valueSize * 0.72f + unitSize * 0.74f else baseY + slotH * 0.12f
+                canvas.drawText(s.unit, startX + valueW + unitSize * 0.15f, unitY, textPaint)
+            }
+        }
+    }
+
+    private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val iconPath = Path()
+
+    // Iconos sencillos dibujados con vectores, centrados en (cx, cy) dentro de un cuadrado de lado s
+    private fun drawIcon(canvas: Canvas, key: String, cx: Float, cy: Float, s: Float) {
+        val h = s / 2f
+        iconPaint.style = Paint.Style.FILL
+        iconPath.reset()
+        when (key) {
+            STAT_CURRENT -> { // rampa (pendiente actual)
+                iconPaint.color = Color.parseColor("#F59E0B")
+                iconPath.moveTo(cx - h, cy + h * 0.8f); iconPath.lineTo(cx + h, cy + h * 0.8f); iconPath.lineTo(cx + h, cy - h * 0.6f); iconPath.close()
+                canvas.drawPath(iconPath, iconPaint)
+            }
+            STAT_AVG -> { // rampa con línea de media
+                iconPaint.color = Color.parseColor("#B45309")
+                iconPath.moveTo(cx - h, cy + h * 0.8f); iconPath.lineTo(cx + h, cy + h * 0.8f); iconPath.lineTo(cx + h, cy - h * 0.6f); iconPath.close()
+                canvas.drawPath(iconPath, iconPaint)
+                iconPaint.style = Paint.Style.STROKE
+                iconPaint.strokeWidth = s * 0.1f
+                iconPaint.color = Color.WHITE
+                canvas.drawLine(cx - h, cy + h * 0.1f, cx + h, cy + h * 0.1f, iconPaint)
+            }
+            STAT_MAX -> { // rampa más empinada con cima marcada
+                iconPaint.color = Color.parseColor("#EF4444")
+                iconPath.moveTo(cx - h, cy + h * 0.8f); iconPath.lineTo(cx + h * 0.55f, cy + h * 0.8f); iconPath.lineTo(cx + h * 0.55f, cy - h * 0.85f); iconPath.close()
+                canvas.drawPath(iconPath, iconPaint)
+                iconPaint.color = Color.WHITE
+                canvas.drawCircle(cx + h * 0.55f, cy - h * 0.85f, h * 0.2f, iconPaint)
+            }
+            STAT_ELEV -> { // montaña con nieve
+                iconPaint.color = Color.parseColor("#8D6E63")
+                iconPath.moveTo(cx - h, cy + h * 0.8f); iconPath.lineTo(cx - h * 0.25f, cy - h * 0.85f); iconPath.lineTo(cx + h * 0.5f, cy + h * 0.8f); iconPath.close()
+                canvas.drawPath(iconPath, iconPaint)
+                iconPaint.color = Color.parseColor("#6D4C41")
+                iconPath.reset()
+                iconPath.moveTo(cx - h * 0.1f, cy + h * 0.8f); iconPath.lineTo(cx + h * 0.5f, cy - h * 0.25f); iconPath.lineTo(cx + h, cy + h * 0.8f); iconPath.close()
+                canvas.drawPath(iconPath, iconPaint)
+                iconPaint.color = Color.WHITE
+                iconPath.reset()
+                iconPath.moveTo(cx - h * 0.25f, cy - h * 0.85f); iconPath.lineTo(cx - h * 0.55f, cy - h * 0.25f); iconPath.lineTo(cx - h * 0.1f, cy - h * 0.3f); iconPath.close()
+                canvas.drawPath(iconPath, iconPaint)
+            }
+            STAT_ASC, STAT_DESC -> { // escalones que suben o bajan
+                val up = key == STAT_ASC
+                iconPaint.color = Color.parseColor(if (up) "#4CAF50" else "#EF5350")
+                val m = if (up) 1f else -1f
+                iconPath.moveTo(cx - m * h, cy + h); iconPath.lineTo(cx - m * h, cy + h * 0.3f); iconPath.lineTo(cx - m * h * 0.35f, cy + h * 0.3f)
+                iconPath.lineTo(cx - m * h * 0.35f, cy - h * 0.2f); iconPath.lineTo(cx + m * h * 0.3f, cy - h * 0.2f); iconPath.lineTo(cx + m * h * 0.3f, cy - h * 0.7f)
+                iconPath.lineTo(cx + m * h, cy - h * 0.7f); iconPath.lineTo(cx + m * h, cy + h); iconPath.close()
+                canvas.drawPath(iconPath, iconPaint)
+            }
+            STAT_HR -> { // corazón con trazo de pulso
+                iconPaint.color = Color.parseColor("#E53935")
+                canvas.drawCircle(cx - h * 0.45f, cy - h * 0.25f, h * 0.55f, iconPaint)
+                canvas.drawCircle(cx + h * 0.45f, cy - h * 0.25f, h * 0.55f, iconPaint)
+                iconPath.moveTo(cx - h * 0.98f, cy - h * 0.05f); iconPath.lineTo(cx, cy + h); iconPath.lineTo(cx + h * 0.98f, cy - h * 0.05f); iconPath.close()
+                canvas.drawPath(iconPath, iconPaint)
+                iconPaint.style = Paint.Style.STROKE
+                iconPaint.strokeWidth = s * 0.09f
+                iconPaint.color = Color.WHITE
+                iconPath.reset()
+                iconPath.moveTo(cx - h * 0.8f, cy); iconPath.lineTo(cx - h * 0.3f, cy); iconPath.lineTo(cx - h * 0.1f, cy - h * 0.45f)
+                iconPath.lineTo(cx + h * 0.15f, cy + h * 0.4f); iconPath.lineTo(cx + h * 0.35f, cy); iconPath.lineTo(cx + h * 0.8f, cy)
+                canvas.drawPath(iconPath, iconPaint)
+            }
+            STAT_POWER -> {
+                iconPaint.color = Color.parseColor("#FFC107")
+                iconPath.moveTo(cx + h * 0.2f, cy - h); iconPath.lineTo(cx - h * 0.6f, cy + h * 0.15f); iconPath.lineTo(cx - h * 0.05f, cy + h * 0.15f)
+                iconPath.lineTo(cx - h * 0.25f, cy + h); iconPath.lineTo(cx + h * 0.6f, cy - h * 0.2f); iconPath.lineTo(cx + h * 0.05f, cy - h * 0.2f); iconPath.close()
+                canvas.drawPath(iconPath, iconPaint)
+            }
+            STAT_CADENCE -> { // biela con pedal dentro de la circunferencia de giro
+                iconPaint.style = Paint.Style.STROKE
+                iconPaint.strokeWidth = s * 0.1f
+                iconPaint.color = Color.parseColor("#AB47BC")
+                canvas.drawCircle(cx, cy, h * 0.85f, iconPaint)
+                iconPaint.strokeWidth = s * 0.14f
+                canvas.drawLine(cx, cy, cx + h * 0.6f, cy - h * 0.6f, iconPaint)
+                iconPaint.style = Paint.Style.FILL
+                canvas.drawCircle(cx, cy, h * 0.2f, iconPaint)
+                canvas.drawCircle(cx + h * 0.6f, cy - h * 0.6f, h * 0.25f, iconPaint)
+            }
+            STAT_DIST -> { // trayecto entre salida y destino
+                iconPaint.color = Color.parseColor("#38BDF8")
+                canvas.drawCircle(cx - h * 0.7f, cy + h * 0.65f, h * 0.22f, iconPaint)
+                canvas.drawCircle(cx + h * 0.65f, cy - h * 0.6f, h * 0.3f, iconPaint)
+                iconPaint.style = Paint.Style.STROKE
+                iconPaint.strokeWidth = s * 0.09f
+                iconPath.reset()
+                iconPath.moveTo(cx - h * 0.5f, cy + h * 0.5f)
+                iconPath.cubicTo(cx + h * 0.2f, cy + h * 0.7f, cx - h * 0.4f, cy - h * 0.1f, cx + h * 0.45f, cy - h * 0.45f)
+                canvas.drawPath(iconPath, iconPaint)
+            }
+            else -> { // velocidad y velocidad media: esfera con aguja (la media lleva una barra debajo)
+                iconPaint.style = Paint.Style.STROKE
+                iconPaint.strokeWidth = s * 0.12f
+                iconPaint.color = Color.parseColor(if (key == STAT_AVG_SPEED) "#22D3EE" else "#42A5F5")
+                oval.set(cx - h * 0.9f, cy - h * 0.95f, cx + h * 0.9f, cy + h * 0.85f)
+                canvas.drawArc(oval, 150f, 240f, false, iconPaint)
+                canvas.drawLine(cx, cy - h * 0.05f, cx + h * 0.5f, cy - h * 0.55f, iconPaint)
+                if (key == STAT_AVG_SPEED) canvas.drawLine(cx - h * 0.6f, cy + h * 0.85f, cx + h * 0.6f, cy + h * 0.85f, iconPaint)
+            }
+        }
+    }
+
+    // Tamaño de texto reducido hasta que cabe en el ancho dado
+    private fun fit(text: String, size: Float, maxW: Float): Float {
+        textPaint.textSize = size
+        val w = textPaint.measureText(text)
+        return if (w > maxW && maxW > 0f) size * maxW / w else size
+    }
+
+    companion object {
+        private val MUTED_TEXT = Color.parseColor("#9AA3AF")
+        private const val RANGE = 20.0
+
+        /** Miniatura de un diseño con una pendiente de ejemplo, para el selector de diseño. */
+        fun preview(context: Context, style: Int, grade: Double, wPx: Int, hPx: Int): android.graphics.Bitmap {
+            val v = GradeGaugeView(context)
+            v.update(grade, emptyList(), 1f, style, true, true, SCALE_FULL, avg = grade * 0.55,
+                recent = List(60) { (grade * 0.8 + 4.0 * sin(it / 5.0)).toFloat() }, maxG = grade * 1.5)
+            v.measure(MeasureSpec.makeMeasureSpec(wPx, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(hPx, MeasureSpec.EXACTLY))
+            v.layout(0, 0, wPx, hPx)
+            val bmp = android.graphics.Bitmap.createBitmap(wPx, hPx, android.graphics.Bitmap.Config.ARGB_8888)
+            v.draw(Canvas(bmp))
+            return bmp
+        }
+
+        const val SCALE_FULL = 0
+        const val SCALE_POSITIVE = 1
+        const val SCALE_MIXED = 2
+        const val SCALE_CUSTOM = 3
+
+        const val STYLE_ARC = 0
+        const val STYLE_HALF = 1
+        const val STYLE_RING = 2
+        const val STYLE_BLOCKS = 3
+        const val STYLE_THIN = 4
+        const val STYLE_SWEEP = 5
+        const val STYLE_CIRCLE = 6
+        const val STYLE_DUAL = 7
+        const val STYLE_COMPASS = 8
+        const val STYLE_THERMO = 9
+        const val STYLE_PROFILE = 10
+        const val STYLE_ZONES = 11
+        const val STYLE_TREND = 12
+        const val STYLE_BAR = 13
+        const val STYLE_LEVEL = 14
+        const val STYLE_COUNT = 15
+
+        private val ZONE_EDGES = doubleArrayOf(-5.0, 0.0, 3.0, 5.0, 8.0, 10.0, 13.0, 17.0)
+        private val ZONE_NAMES = arrayOf("< -5", "-5 / 0", "0 / 3", "3 / 5", "5 / 8", "8 / 10", "10 / 13", "13 / 17", "> 17")
+        fun zoneOf(g: Double): Int = ZONE_EDGES.count { g >= it }
+
+        const val STAT_CURRENT = "current"
+        const val STAT_AVG = "avg"
+        const val STAT_MAX = "max"
+        const val STAT_ELEV = "elev"
+        const val STAT_ASC = "asc"
+        const val STAT_DESC = "desc"
+        const val STAT_DIST = "dist"
+        const val STAT_SPEED = "speed"
+        const val STAT_AVG_SPEED = "avg_speed"
+        const val STAT_POWER = "power"
+        const val STAT_HR = "hr"
+        const val STAT_CADENCE = "cadence"
+        val STAT_KEYS = listOf(
+            STAT_CURRENT, STAT_AVG, STAT_MAX, STAT_ELEV, STAT_ASC, STAT_DESC,
+            STAT_DIST, STAT_SPEED, STAT_AVG_SPEED, STAT_POWER, STAT_HR, STAT_CADENCE
+        )
+    }
+}

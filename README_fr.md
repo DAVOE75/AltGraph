@@ -11,6 +11,47 @@ Elle révolutionne le concept traditionnel de l'altimétrie cycliste en intégra
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo-1.png" alt="Logo ALTGRAPH" width="350" />
 </p>
 
+## VERSION 3.0.53 : CLINOMÈTRE, STRATÈGE RENOUVELÉ ET TERRAIN 5 m PLUS INTELLIGENT
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Stratège d'altimétrie et Clinomètre" width="320" />
+</p>
+
+### Clinomètre (nouveau champ ELITE)
+
+Un cadran pour la pente actuelle, comme le compteur d'une voiture mais pour l'inclinaison. Ajoutez le champ **Clinomètre** à un profil de sortie et réglez-le dans **ELITE > Clinomètre** :
+
+- **15 designs**, chacun avec sa miniature dans le sélecteur : arc, demi-cercle, anneau ouvert, blocs, arc fin, sans aiguille, cercle presque fermé, double arc (moyenne + actuelle), anneau boussole, thermomètre vertical, profil en direct, zones d'effort, arc avec flèche de tendance, barre horizontale et niveau à bulle.
+- **Échelle** : complète (-20 % à +20 %), montées seulement (0 % à 30 %), mixte (-10 % à +25 %) ou la vôtre avec De/À. Les couleurs sont réparties proportionnellement à la plage, avec un rouge intense de 17 % à 25 % et du noir au-delà.
+- **Graduations** tous les 1 %, 5 % et 10 %. Les nombres peuvent être tous affichés ou seulement le minimum, 0 et le maximum.
+- **Trois champs configurables** dessous : pente actuelle, moyenne et maximale, altitude, dénivelé positif et négatif, distance, vitesse, vitesse moyenne, puissance, fréquence cardiaque et cadence, chacun avec son icône.
+- Les couleurs suivent votre schéma de couleurs, la police suit l'onglet Style et le « % » est petit et en exposant, comme dans le graphique 3D.
+- Design **Zones d'effort** : sous le chiffre, la pente la plus basse et la plus haute de la sortie jusqu'ici (désactivable).
+- Si le Karoo ne donne pas de pente (par exemple un simulateur à altitude fixe), le cadran utilise la pente du parcours chargé.
+
+### Stratège d'altimétrie, renouvelé
+
+- Nouvelle mise en page claire : distance restante et temps jusqu'au sommet en grands chiffres, puis les prochains blocs.
+- Il suit désormais le **panneau 2D** : taille des blocs, nombre de blocs ou la nouvelle option de **distance totale (« Prochains X m / km »)**. Il fonctionne avec un parcours, avec l'Horizon Tactique et en roulant librement.
+- **Où vous êtes** : votre bloc a une fine bordure blanche et s'assombrit à mesure que vous avancez. Avec la balise mobile, les blocs terminés s'assombrissent et le groupe suivant se charge en arrivant au dernier.
+- Le **thème du radar** (Oasis, Creuset, Brume, Champ de force) s'applique aux blocs. Les chiffres sont blancs avec un fin contour et une ombre, toujours avec une décimale et un « % » petit et en exposant.
+- L'alerte d'attaque est maintenant un bandeau compact qui ne cache plus les données.
+
+### Terrain 5 m plus intelligent avec un parcours chargé
+
+Là où un pack provincial de 5 m couvre le parcours, le profil est affiné avec lui, en conservant l'altitude du parcours sur les ponts et dans les tunnels. Sur le parcours de test, le dénivelé est passé de 802 m à 819 m.
+
+### Horizon Tactique
+
+- Nouvelle option **Privilégier les routes principales** : à un carrefour, la sortie est choisie selon la catégorie de route (principale, secondaire, locale, chemins).
+- La taille du sous-bloc propose désormais **Auto** (par défaut) et **20 m**.
+- Le repère de carrefour montre un rond-point (○), un croisement (+) ou un doute (?).
+
+### Autres améliorations
+
+- Étiquettes de pente plus grandes dans la vue de col, en utilisant l'espace entre voisines.
+- Couleurs de balise naturelles, et le cycliste du radar prend la couleur de la balise.
+
 ## VERSION 3.0.50 : COULEURS DE PENTE, RÉGLAGES GROUPÉS ET AMÉLIORATIONS DE L'HORIZON (3.0.30 – 3.0.50)
 
 ### Palettes de couleurs de pente

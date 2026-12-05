@@ -19,6 +19,47 @@ It revolutionizes traditional cycling elevation profiles by featuring a **Suite 
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo.png" alt="ALTGRAPH Logo" width="350" />
 </p>
 
+## VERSION 3.0.53: CLINOMETER, REDESIGNED STRATEGIST AND SMARTER 5 m TERRAIN
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Altimetry Strategist and Clinometer" width="320" />
+</p>
+
+### Clinometer (new ELITE field)
+
+A gauge for the current gradient, like a car speedometer but for slope. Add the **Clinometer** data field to a ride profile and set it up in **ELITE > Clinometer**:
+
+- **15 designs**, each shown with a thumbnail in the selector: arc, half circle, open ring, blocks, thin arc, no needle, near-closed circle, double arc (average + current), compass ring, vertical thermometer, live profile, effort zones, arc with trend arrow, horizontal bar and bubble level.
+- **Scale**: full (-20% to +20%), climbs only (0% to 30%), mixed (-10% to +25%) or your own From/To. Colours are spread in proportion to the range, with intense red from 17% to 25% and black above.
+- **Ticks** every 1%, 5% and 10%. The numbers can be all of them or only the minimum, 0 and the maximum.
+- **Three configurable fields** below: current, average and maximum gradient, altitude, ascent, descent, distance, speed, average speed, power, heart rate and cadence, each with its own icon.
+- Gradient colours follow your colour scheme, the font follows the Style tab, and the "%" is small and raised, as in the 3D chart.
+- **Effort zones** design: the lowest and highest gradient of the ride so far under the figure (can be switched off).
+- If the Karoo gives no gradient (for example a simulator with a fixed altitude), the gauge uses the gradient of the loaded route.
+
+### Altimetry Strategist, redesigned
+
+- New clean layout: remaining distance and time to the top in large figures, plus the next blocks.
+- It now follows the **2D panel**: block size, number of blocks, or the new **total distance ("Next X m / km")** option. It works with a route, with the Tactical Horizon and in free riding.
+- **Where you are**: your block has a thin white border and is shaded as you advance. With the moving beacon, finished blocks darken and the next set loads when you reach the last one.
+- The **radar theme** (Oasis, Crucible, Mist, Force field) is applied to the blocks. Figures are white with a fine outline and shadow, always with one decimal and a small raised "%".
+- The attack alert is now a compact banner that no longer covers the data.
+
+### Smarter 5 m terrain with a route loaded
+
+Where a 5 m province pack covers the route, the route profile is refined with it, keeping the route's own altitude on bridges and tunnels. In the test route the ascent went from 802 m to 819 m.
+
+### Tactical Horizon
+
+- New **Prefer main roads** option: at a junction the exit is chosen by road class (main, secondary, local, tracks).
+- Sub-block size now offers **Auto** (default) and **20 m**.
+- The junction marker shows a roundabout (○), a crossing (+) or a doubt (?).
+
+### Other improvements
+
+- Larger gradient labels in the climb viewer, using the free space between neighbours.
+- Natural beacon colours, and the radar rider takes the colour of the beacon.
+
 ## VERSION 3.0.50: GRADIENT COLOUR SCHEMES, GROUPED SETTINGS AND HORIZON IMPROVEMENTS (3.0.30 – 3.0.50)
 
 ### Gradient colour schemes

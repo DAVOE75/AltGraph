@@ -29,6 +29,10 @@ data class Snapshot(
     val hasRoute: Boolean = false,
     val rideDistanceM: Double = 0.0,
     val rideAscentM: Double = 0.0,
+    val rideDescentM: Double = 0.0,
+    val rideStartElevation: Double = Double.NaN,
+    val rideMaxGrade: Double = 0.0,
+    val rideMinGrade: Double = 0.0,
     val karooStats: Map<String, Double> = emptyMap()
 )
 
@@ -41,6 +45,7 @@ class AltgraphCore(val calculator: AltimetriaStrategyCalculator = AltimetriaStra
     var mapZoomLevel: Double? = null
     var pan3dMeters: Double = 0.0
     var rawGrade: Double = 0.0
+    private var zeroGradeTicks = 0
     // Últimas partes del hueco de KGhost (tiempo y distancia); null = sin dato
     var kghostTime: GapPart? = null
     var kghostDist: GapPart? = null
@@ -87,6 +92,10 @@ class AltgraphCore(val calculator: AltimetriaStrategyCalculator = AltimetriaStra
         }
 
         val rawGap = combineGhostGap(kghostTime, kghostDist)
+        // Si el Karoo no da pendiente (p. ej. un simulador con altitud fija) y hay ruta cargada, se usa la pendiente del trazado
+        if (kotlin.math.abs(rawGrade) < 0.05 && calculator.currentSpeed > 1.0) zeroGradeTicks++ else zeroGradeTicks = 0
+        val effectiveGrade = if (zeroGradeTicks >= 8) (calculator.routeGradeHere() ?: rawGrade) else rawGrade
+        calculator.noteRideGrade(effectiveGrade)
         val routeTotal = if (calculator.routePoints.isNotEmpty()) calculator.routePoints.last().distance else 0.0
         val riderDist = calculator.currentRouteDistance
         val gapDist = rawGap?.distM
@@ -103,7 +112,7 @@ class AltgraphCore(val calculator: AltimetriaStrategyCalculator = AltimetriaStra
             strategy = strategy,
             currentElevation = calculator.currentElevation,
             instantBarometricGrade = calculator.instantBarometricGrade,
-            rawGrade = rawGrade,
+            rawGrade = effectiveGrade,
             currentHeading = calculator.currentHeading,
             currentSpeed = calculator.currentSpeed,
             rideAverageSpeed = if (calculator.rideAverageSpeed > 0.0) calculator.rideAverageSpeed else calculator.fallbackAverageSpeed,
@@ -121,6 +130,10 @@ class AltgraphCore(val calculator: AltimetriaStrategyCalculator = AltimetriaStra
                 (calculator.routePoints.isNotEmpty() || calculator.routeElevationProfile.isNotEmpty()),
             rideDistanceM = calculator.rideDistanceM,
             rideAscentM = calculator.rideAscentM,
+            rideDescentM = calculator.rideDescentM,
+            rideStartElevation = calculator.rideStartElevation,
+            rideMaxGrade = calculator.rideMaxGrade,
+            rideMinGrade = calculator.rideMinGrade,
             karooStats = HashMap(calculator.karooStats)
         )
     }

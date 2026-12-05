@@ -166,6 +166,11 @@ class AppPreferences(context: Context) {
         get() = prefs.getInt(KEY_VISIBLE_BLOCKS_COUNT, 5)
         set(value) = prefs.edit().putInt(KEY_VISIBLE_BLOCKS_COUNT, value.coerceIn(1, 10)).apply()
 
+    // Distancia total que cubre la vista Estratega ("Próximos X"); 0 = automática (nº de bloques × tamaño)
+    var strategistTotalMeters: Int
+        get() = prefs.getInt("strategist_total_m", 0)
+        set(value) = prefs.edit().putInt("strategist_total_m", value).apply()
+
     var rampMinSlopePct: Double
         get() = prefs.getFloat(KEY_RAMP_MIN_SLOPE, 10.0f).toDouble()
         set(value) = prefs.edit().putFloat(KEY_RAMP_MIN_SLOPE, value.toFloat()).apply()
@@ -191,7 +196,11 @@ class AppPreferences(context: Context) {
         set(value) = prefs.edit().putString(KEY_GEAR_CASSETTE, value).apply()
 
     var beaconColor: Int
-        get() = prefs.getInt(KEY_BEACON_COLOR, 0xFF38BDF8.toInt())
+        get() {
+            val stored = prefs.getInt(KEY_BEACON_COLOR, BEACON_BLUE)
+            // Quien tenía guardado uno de los colores vivos anteriores pasa a su equivalente natural
+            return LEGACY_BEACON_COLORS[stored] ?: stored
+        }
         set(value) = prefs.edit().putInt(KEY_BEACON_COLOR, value).apply()
 
     var beaconSize: String
@@ -328,7 +337,7 @@ class AppPreferences(context: Context) {
         set(value) = prefs.edit().putBoolean("speed_zoom_enabled", value).apply()
 
     var horizonSubBlockM: Int
-        get() = prefs.getInt("road_horizon_subblock_m", 50)
+        get() = prefs.getInt("road_horizon_subblock_m", 0)
         set(value) = prefs.edit().putInt("road_horizon_subblock_m", value).apply()
 
     // Opciones avanzadas del Horizonte Táctico 3D (solo sin ruta cargada)
@@ -364,6 +373,48 @@ class AppPreferences(context: Context) {
     var horizonPreferCycleway: Boolean
         get() = prefs.getBoolean("road_horizon_prefer_cycleway", false)
         set(value) = prefs.edit().putBoolean("road_horizon_prefer_cycleway", value).apply()
+
+    var horizonRoadHierarchy: Boolean
+        get() = prefs.getBoolean("road_horizon_hierarchy", true)
+        set(value) = prefs.edit().putBoolean("road_horizon_hierarchy", value).apply()
+
+    // Gradiómetro (ELITE): métrica de cada uno de los tres campos inferiores y escala del texto (%)
+    var gaugeStat1: String
+        get() = prefs.getString("gauge_stat_1", GradeGaugeView.STAT_AVG) ?: GradeGaugeView.STAT_AVG
+        set(value) = prefs.edit().putString("gauge_stat_1", value).apply()
+    var gaugeStat2: String
+        get() = prefs.getString("gauge_stat_2", GradeGaugeView.STAT_ELEV) ?: GradeGaugeView.STAT_ELEV
+        set(value) = prefs.edit().putString("gauge_stat_2", value).apply()
+    var gaugeStat3: String
+        get() = prefs.getString("gauge_stat_3", GradeGaugeView.STAT_ASC) ?: GradeGaugeView.STAT_ASC
+        set(value) = prefs.edit().putString("gauge_stat_3", value).apply()
+    var gaugeTextScale: Int
+        get() = prefs.getInt("gauge_text_scale", 100)
+        set(value) = prefs.edit().putInt("gauge_text_scale", value).apply()
+    var gaugeStyle: Int
+        get() = prefs.getInt("gauge_style", 0)
+        set(value) = prefs.edit().putInt("gauge_style", value).apply()
+    var gaugeScale: Int
+        get() = prefs.getInt("gauge_scale", 0)
+        set(value) = prefs.edit().putInt("gauge_scale", value).apply()
+    var gaugeFrom: Int
+        get() = prefs.getInt("gauge_from", -20)
+        set(value) = prefs.edit().putInt("gauge_from", value).apply()
+    var gaugeTo: Int
+        get() = prefs.getInt("gauge_to", 20)
+        set(value) = prefs.edit().putInt("gauge_to", value).apply()
+    var gaugeAllNumbers: Boolean
+        get() = prefs.getBoolean("gauge_all_numbers", true)
+        set(value) = prefs.edit().putBoolean("gauge_all_numbers", value).apply()
+    var gaugeShowMinMax: Boolean
+        get() = prefs.getBoolean("gauge_show_minmax", true)
+        set(value) = prefs.edit().putBoolean("gauge_show_minmax", value).apply()
+    var gaugeShowDial: Boolean
+        get() = prefs.getBoolean("gauge_show_dial", true)
+        set(value) = prefs.edit().putBoolean("gauge_show_dial", value).apply()
+    var gaugeShowValue: Boolean
+        get() = prefs.getBoolean("gauge_show_value", true)
+        set(value) = prefs.edit().putBoolean("gauge_show_value", value).apply()
 
     var horizonMarkGuess: Boolean
         get() = prefs.getBoolean("road_horizon_mark_guess", true)
@@ -779,6 +830,20 @@ class AppPreferences(context: Context) {
 
     companion object {
         private const val KEY_PANEL_THEME = "panel_theme"
+        // Colores naturales de la baliza (y del ciclista real en el radar)
+        val BEACON_BLUE = 0xFF2E86C1.toInt()
+        val BEACON_RED = 0xFFC0392B.toInt()
+        val BEACON_YELLOW = 0xFFE3B23C.toInt()
+        val BEACON_GREEN = 0xFF4E9F50.toInt()
+        val BEACON_ORANGE = 0xFFD9792B.toInt()
+        // Colores vivos de versiones anteriores y su equivalente natural
+        private val LEGACY_BEACON_COLORS = mapOf(
+            0xFF38BDF8.toInt() to BEACON_BLUE,
+            0xFFEF4444.toInt() to BEACON_RED,
+            0xFFFACC15.toInt() to BEACON_YELLOW,
+            0xFF22C55E.toInt() to BEACON_GREEN,
+            0xFFF97316.toInt() to BEACON_ORANGE
+        )
         const val PRESET_MOUNTAIN = "mountain"
         const val PRESET_FLAT_GRAVEL = "flat_gravel"
         const val PRESET_RACE = "race"

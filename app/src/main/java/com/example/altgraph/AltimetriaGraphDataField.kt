@@ -86,18 +86,24 @@ class AltimetriaGraphDataType(extension: String) : DataTypeImpl(extension, "alti
                         val zoneColor = snap.zoneColor
 
                         // Nada ha cambiado (parado, sin ruta...): no redibujar ni reenviar el bitmap
-                        val frame = listOf(strategy, zoneColor, prefs.showBlockPercentages, prefs.visibleBlocksCount)
+                        val frame = listOf(strategy, zoneColor, prefs.showBlockPercentages, prefs.eliteRadarTheme, prefs.isEliteUnlocked)
                         if (frame != lastFrame) {
+                            // Con ruta o sin ella, los bloques siguen los ajustes del panel 2D (tamaño, nº de bloques o distancia total)
+                            val blocks = strategy.strategistBlocks.ifEmpty { strategy.nextBlocks }
+                            val blockSize = if (strategy.strategistBlocks.isNotEmpty()) strategy.strategistBlockSize else strategy.blockSizeMeters
                             altimetriaView.updateStrategyData(
                                 remainingDistance = strategy.remainingDistance,
                                 timeToSummit = strategy.timeToSummit,
                                 avgGrade = strategy.visibleAvgGrade,
                                 currentZoneColor = zoneColor,
-                                nextBlocks = strategy.nextBlocks,
+                                nextBlocks = blocks,
                                 attackAlert = strategy.attackAlert,
-                                blockSizeMeters = strategy.blockSizeMeters,
+                                blockSizeMeters = blockSize,
                                 showBlockPct = prefs.showBlockPercentages,
-                                visibleBlocksCount = prefs.visibleBlocksCount
+                                visibleBlocksCount = blocks.size.coerceAtLeast(1),
+                                activeBlockIndex = if (strategy.strategistBlocks.isNotEmpty() || strategy.isHorizon) strategy.strategistActiveIndex else -1,
+                                activeBlockProgress = strategy.strategistProgress,
+                                pagedBlocks = strategy.strategistPaged
                             )
 
                             bitmap.eraseColor(android.graphics.Color.TRANSPARENT)

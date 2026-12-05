@@ -17,6 +17,7 @@ class AltimetriaExtensionService : KarooExtension("altgraph", "3.0.28") {
             ClimbPacingDataField("altgraph"),
             GradientTrendDataField("altgraph"),
             GradeZonesDataField("altgraph"),
+            GradeGaugeDataField("altgraph"),
             RouteProfile2DDataField("altgraph")
         )
     }

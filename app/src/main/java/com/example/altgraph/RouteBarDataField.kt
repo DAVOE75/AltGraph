@@ -128,6 +128,7 @@ class RouteBarDataType(extension: String) : DataTypeImpl(extension, "route_bar")
                             routeBarView.strategyData = strategy
                             routeBarView.ghostGap = gap
                             routeBarView.ghostStyle = prefs.eliteGhostStyle
+                            routeBarView.beaconColor = prefs.beaconColor
                             routeBarView.showEnergyBar = prefs.eliteEnergyBarEnabled
                             routeBarView.showPoiRuler = prefs.elitePoiRulerEnabled
                             routeBarView.showHistogram = prefs.eliteHistogramEnabled

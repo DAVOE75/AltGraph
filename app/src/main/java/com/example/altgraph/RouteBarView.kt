@@ -103,6 +103,8 @@ class RouteBarView(context: Context) : View(context) {
     // ── ELITE feature state (set by RouteBarDataField each frame) ────────────
     var ghostGap: GhostGap? = null   // hueco con KGhost (+ por delante / - por detrás)
     var ghostStyle: String = "classic" // "classic", "velon", "pursuit", "tissot"
+    // Color de la baliza del ciclista (el mismo ajuste que en el 3D): también es el color del ciclista real en el widget del ghost
+    var beaconColor: Int = AppPreferences.BEACON_BLUE
     var showEnergyBar: Boolean = false
     var showPowerBar: Boolean = false
     var showRadarAlerts: Boolean = true
@@ -176,6 +178,39 @@ class RouteBarView(context: Context) : View(context) {
     private val cyclistBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeJoin = Paint.Join.ROUND
+    }
+
+    // Relleno tenue: el color de la baliza mezclado con blanco
+    private fun softTint(c: Int): Int {
+        fun mix(v: Int) = (v + (255 - v) * 0.45f).toInt().coerceIn(0, 255)
+        return Color.rgb(mix(Color.red(c)), mix(Color.green(c)), mix(Color.blue(c)))
+    }
+
+    // Con baliza blanca el ghost (blanco por defecto) pasaría a confundirse con el ciclista real: se pinta en gris
+    private fun beaconIsWhite(): Boolean = Color.red(beaconColor) >= 0xE0 && Color.green(beaconColor) >= 0xE0 && Color.blue(beaconColor) >= 0xE0
+
+    /** Ciclista real (color de la baliza: borde intenso, relleno tenue) o ghost (blanco con borde negro; gris si la baliza es blanca). */
+    private fun drawRider(canvas: Canvas, cx: Float, cy: Float, size: Float, isYou: Boolean) {
+        val fill: Int
+        val border: Int
+        if (isYou) {
+            fill = softTint(beaconColor)
+            // Borde más marcado que el color de la baliza: un tono más oscuro (gris oscuro si la baliza es blanca)
+            border = if (beaconIsWhite()) Color.parseColor("#4B5563") else Color.rgb(
+                (Color.red(beaconColor) * 0.68f).toInt(), (Color.green(beaconColor) * 0.68f).toInt(), (Color.blue(beaconColor) * 0.68f).toInt()
+            )
+        } else if (beaconIsWhite()) {
+            fill = Color.parseColor("#9CA3AF")
+            border = Color.parseColor("#374151")
+        } else {
+            fill = Color.WHITE
+            border = Color.BLACK
+        }
+        val s = size / 24f
+        val bw = 1.15f * s
+        renderCyclistVector(canvas, cx, cy, size, border, border, 0f)
+        renderCyclistVector(canvas, cx, cy, size, fill, border, bw)
+        ghostWidgetFillPaint.style = Paint.Style.FILL
     }
 
     private fun renderCyclistVector(canvas: Canvas, cx: Float, cy: Float, size: Float, color: Int, borderColor: Int, bw: Float) {
@@ -278,7 +313,7 @@ class RouteBarView(context: Context) : View(context) {
         canvas.drawLine(px(-12.0f), py(-2.4f), px(-8.2f), py(-2.4f), ghostWidgetStrokePaint)
     }
 
-    private fun drawThemedBand(
+    fun drawThemedBand(
         canvas: Canvas,
         left: Float,
         top: Float,
@@ -1352,11 +1387,9 @@ class RouteBarView(context: Context) : View(context) {
 
                         // Dibujar ambos ciclistas
                         val cSize = (barH * 0.76f).coerceIn(28f, 50f)
-                        val realC = Color.parseColor("#E11D48") // Tú (magenta / carmesí potente)
-                        val ghostC = Color.parseColor("#64748B") // Ghost (gris acero)
 
-                        drawCyclistVector(canvas, ghostCyclistX, cy + barH * 0.02f, cSize * 0.88f, ghostC)
-                        drawCyclistVector(canvas, realCyclistX, cy + barH * 0.02f, cSize, realC)
+                        drawRider(canvas, ghostCyclistX, cy + barH * 0.02f, cSize * 0.88f, false)
+                        drawRider(canvas, realCyclistX, cy + barH * 0.02f, cSize, true)
 
                         // Badge superior con el Gap
                         ghostWidgetTextPaint.color = Color.BLACK
@@ -1400,17 +1433,12 @@ class RouteBarView(context: Context) : View(context) {
                     else -> {
                         // ── ESTILO CLÁSICO VECTORIAL (Ciclistas vectoriales estilizados + vector de flecha) ──
                         val cyclistSize = (barH * 0.90f).coerceIn(34f, 68f)
-                        val realColor = Color.parseColor("#B91C1C") // Rojo burdeos profesional
-                        val ghostColor = Color.parseColor("#94A3B8") // Gris claro metalizado
 
                         val leftCyclistX = left + barW * 0.10f + cyclistSize * 0.5f
                         val rightCyclistX = right - barW * 0.10f - cyclistSize * 0.5f
 
-                        val leftColor = if (realAhead) ghostColor else realColor
-                        val rightColor = if (realAhead) realColor else ghostColor
-
-                        drawCyclistVector(canvas, leftCyclistX, cy, cyclistSize, leftColor)
-                        drawCyclistVector(canvas, rightCyclistX, cy, cyclistSize, rightColor)
+                        drawRider(canvas, leftCyclistX, cy, cyclistSize, !realAhead)
+                        drawRider(canvas, rightCyclistX, cy, cyclistSize, realAhead)
 
                         // Flecha superior que conecta a ambos ciclistas
                         val arrowY = top + barH * 0.22f
@@ -1537,18 +1565,13 @@ class RouteBarView(context: Context) : View(context) {
                     else -> {
                         // Modo clásico / velon / pursuit en vertical con ciclistas nítidos
                         val cyclistSize = (barW * 0.88f).coerceIn(32f, 64f)
-                        val realColor = if (realAhead) Color.parseColor("#10B981") else Color.parseColor("#B91C1C")
-                        val ghostColor = Color.parseColor("#94A3B8")
 
                         // En vertical: el que va por delante aparece arriba
                         val topCyclistY = top + barH * 0.11f + cyclistSize * 0.5f
                         val bottomCyclistY = bottom - barH * 0.11f - cyclistSize * 0.5f
 
-                        val topColor = if (realAhead) realColor else ghostColor
-                        val bottomColor = if (realAhead) ghostColor else realColor
-
-                        drawCyclistVector(canvas, cx, bottomCyclistY, cyclistSize, bottomColor)
-                        drawCyclistVector(canvas, cx, topCyclistY, cyclistSize, topColor)
+                        drawRider(canvas, cx, bottomCyclistY, cyclistSize, !realAhead)
+                        drawRider(canvas, cx, topCyclistY, cyclistSize, realAhead)
 
                         // Flecha vertical ascendente
                         val arrowStartY = bottomCyclistY - cyclistSize * 0.85f

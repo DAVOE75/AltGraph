@@ -1288,13 +1288,13 @@ class MainActivity : Activity() {
         ), prefs.beaconShape) { prefs.beaconShape = it }
         val colorBtns = mutableListOf<Button>()
         beaconRow(getString(R.string.beacon_label_color), listOf(
-            0xFF38BDF8.toInt() to getString(R.string.beacon_color_cyan),
-            0xFFEF4444.toInt() to getString(R.string.beacon_color_red),
-            0xFFFACC15.toInt() to getString(R.string.beacon_color_yellow)
+            AppPreferences.BEACON_BLUE to getString(R.string.beacon_color_cyan),
+            AppPreferences.BEACON_RED to getString(R.string.beacon_color_red),
+            AppPreferences.BEACON_YELLOW to getString(R.string.beacon_color_yellow)
         ), prefs.beaconColor, colorBtns) { prefs.beaconColor = it }
         beaconRow("", listOf(
-            0xFF22C55E.toInt() to getString(R.string.beacon_color_green),
-            0xFFF97316.toInt() to getString(R.string.beacon_color_orange),
+            AppPreferences.BEACON_GREEN to getString(R.string.beacon_color_green),
+            AppPreferences.BEACON_ORANGE to getString(R.string.beacon_color_orange),
             0xFFFFFFFF.toInt() to getString(R.string.beacon_color_white)
         ), prefs.beaconColor, colorBtns) { prefs.beaconColor = it }
 
@@ -1808,7 +1808,30 @@ class MainActivity : Activity() {
         attackCard.addView(attackRow)
 
         grp(tab2dContainer, R.string.grp_profile_blocks)
+        // Opción: distancia total ("Próximos X"); con ella fija, el nº de bloques sale de dividirla por el tamaño del bloque
+        val totalCard = createCardContainer()
+        val totalValues = listOf(0, 250, 500, 1000, 2000, 5000, 10000)
+        totalCard.addView(createSectionLabel(getString(R.string.setting_strategist_total)))
+        totalCard.addView(TextView(this).apply {
+            text = getString(R.string.setting_strategist_total_desc)
+            textSize = 12f
+            setTextColor(Color.LTGRAY)
+            setPadding(0, 0, 0, dp(6))
+        })
+        totalCard.addView(Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, totalValues.map {
+                if (it == 0) getString(R.string.horizon_auto)
+                else if (Units.imperial(this@MainActivity)) Units.distImperial(it.toDouble(), 2)
+                else if (it >= 1000) "${it / 1000} km" else "$it m"
+            })
+            setSelection(totalValues.indexOf(prefs.strategistTotalMeters).coerceAtLeast(0))
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) { prefs.strategistTotalMeters = totalValues[position] }
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+            }
+        })
         tab2dContainer.addView(blockCard)
+        tab2dContainer.addView(totalCard)
         tab2dContainer.addView(visibleBlocksCard)
         tab2dContainer.addView(showPctCard)
         grp(tab2dContainer, R.string.grp_attack_alerts)
@@ -1943,11 +1966,11 @@ class MainActivity : Activity() {
         // Submenú: zoom del horizonte (de 500 en 500 m) y subbloque
         fun fmtDist(m: Int) = if (Units.imperial(this)) Units.distImperial(m.toDouble(), 2)
             else if (m < 1000) "$m m" else if (m % 1000 == 0) "${m / 1000} km" else "${m / 1000.0} km"
-        fun horizonSpinner(title: String, values: List<Int>, current: Int, onPick: (Int) -> Unit): LinearLayout {
+        fun horizonSpinner(title: String, values: List<Int>, current: Int, autoLabel: String? = null, onPick: (Int) -> Unit): LinearLayout {
             val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 8, 0, 4) }
             row.addView(TextView(this).apply { text = title; textSize = 13f; setTextColor(Color.WHITE) })
             row.addView(Spinner(this).apply {
-                adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, values.map { fmtDist(it) })
+                adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, values.map { if (it == 0 && autoLabel != null) autoLabel else fmtDist(it) })
                 setSelection(values.indexOf(current).coerceAtLeast(0))
                 onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                     override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
@@ -1981,7 +2004,7 @@ class MainActivity : Activity() {
         })
         addDescNow(R.string.horizon_desc_zoom)
         pendingDesc = R.string.horizon_desc_subblock
-        addOpt(horizonSpinner(getString(R.string.setting_horizon_subblock), listOf(50, 100, 250, 500), prefs.horizonSubBlockM) { prefs.horizonSubBlockM = it })
+        addOpt(horizonSpinner(getString(R.string.setting_horizon_subblock), listOf(0, 20, 50, 100, 250, 500), prefs.horizonSubBlockM, getString(R.string.horizon_auto)) { prefs.horizonSubBlockM = it })
         // Zoom ligado al radar: con él activo los botones de zoom se ocultan y su ajuste desaparece del panel
         val horizonZoomBtnSwitch = horizonSwitch(getString(R.string.setting_show_horizon_zoom), prefs.showHorizonZoomControls) { prefs.showHorizonZoomControls = it }
         val horizonMatchSwitch = horizonSwitch(getString(R.string.setting_horizon_match_radar_zoom), prefs.horizonMatchRadarZoom) {
@@ -2041,6 +2064,8 @@ class MainActivity : Activity() {
             maxGradeValues.map { "$it %" }, maxGradeValues.indexOf(prefs.horizonMaxGradePct).coerceAtLeast(1)) { prefs.horizonMaxGradePct = maxGradeValues[it] })
         pendingDesc = R.string.horizon_desc_cycleway
         addOpt(horizonSwitch(getString(R.string.horizon_cycleway), prefs.horizonPreferCycleway) { prefs.horizonPreferCycleway = it })
+        pendingDesc = R.string.horizon_desc_hierarchy
+        addOpt(horizonSwitch(getString(R.string.horizon_hierarchy), prefs.horizonRoadHierarchy) { prefs.horizonRoadHierarchy = it })
 
         // Descarga del terreno (MDT)
         val radiusValues = listOf(10, 30, 60, 120, 150, 180, 210)
@@ -2332,9 +2357,101 @@ class MainActivity : Activity() {
         licenseCard.addView(licenseInput)
         licenseCard.addView(activateBtn)
         tabEliteContainer.addView(licenseCard)
-        
 
+        // Clinómetro: tres tarjetas ordenadas (qué mostrar, diseño de la escala y campos inferiores); tipo de letra y colores siguen a Estilo
+        fun gaugeHeading(card: LinearLayout, res: Int) {
+            card.addView(TextView(this).apply {
+                text = getString(res)
+                textSize = 15f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                setPadding(0, 0, 0, dp(4))
+            })
+        }
+        fun gaugeSwitch(card: LinearLayout, res: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
+            card.addView(Switch(this).apply {
+                text = getString(res)
+                textSize = 14f
+                setTextColor(Color.WHITE)
+                isChecked = checked
+                setPadding(0, dp(6), 0, dp(6))
+                setOnCheckedChangeListener { _, c -> onChange(c) }
+            })
+        }
+        fun gaugeSpinner(card: LinearLayout, title: String, labels: List<String>, selected: Int, adapter: ArrayAdapter<String>? = null, onPick: (Int) -> Unit): LinearLayout {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, 0) }
+            row.addView(TextView(this).apply { text = title; textSize = 12f; setTextColor(Color.LTGRAY) })
+            row.addView(Spinner(this).apply {
+                this.adapter = adapter ?: ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, labels)
+                if (adapter != null) tag = PanelTheme.KEEP
+                setSelection(selected.coerceIn(0, labels.size - 1))
+                onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) { onPick(position) }
+                    override fun onNothingSelected(parent: AdapterView<*>?) {}
+                }
+            })
+            card.addView(row)
+            return row
+        }
 
+        val gaugeShowCard = createCardContainer()
+        gaugeHeading(gaugeShowCard, R.string.gauge_sec_show)
+        gaugeSwitch(gaugeShowCard, R.string.gauge_show_dial, prefs.gaugeShowDial) { prefs.gaugeShowDial = it }
+        gaugeSwitch(gaugeShowCard, R.string.gauge_show_value, prefs.gaugeShowValue) { prefs.gaugeShowValue = it }
+        gaugeSwitch(gaugeShowCard, R.string.gauge_all_numbers, prefs.gaugeAllNumbers) { prefs.gaugeAllNumbers = it }
+        gaugeSwitch(gaugeShowCard, R.string.gauge_show_minmax, prefs.gaugeShowMinMax) { prefs.gaugeShowMinMax = it }
+
+        val gaugeDesignCard = createCardContainer()
+        gaugeHeading(gaugeDesignCard, R.string.gauge_sec_design)
+        val gaugeStyles = listOf(R.string.gauge_style_arc, R.string.gauge_style_half, R.string.gauge_style_ring, R.string.gauge_style_blocks, R.string.gauge_style_thin, R.string.gauge_style_sweep, R.string.gauge_style_circle, R.string.gauge_style_dual, R.string.gauge_style_compass, R.string.gauge_style_thermo, R.string.gauge_style_profile, R.string.gauge_style_zones, R.string.gauge_style_trend, R.string.gauge_style_bar, R.string.gauge_style_level).map { getString(it) }
+        // Cada diseño se muestra con su miniatura, en la lista y en el valor elegido
+        val thumbW = dp(88)
+        val thumbH = dp(54)
+        val gaugeThumbs = gaugeStyles.indices.map { GradeGaugeView.preview(this, it, 9.0, thumbW, thumbH) }
+        val gaugeStyleAdapter = object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_dropdown_item, gaugeStyles) {
+            private fun row(pos: Int): View = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(8), dp(4), dp(8), dp(4))
+                addView(ImageView(this@MainActivity).apply { setImageBitmap(gaugeThumbs[pos]) }, LinearLayout.LayoutParams(thumbW, thumbH))
+                addView(TextView(this@MainActivity).apply {
+                    text = gaugeStyles[pos]
+                    textSize = 14f
+                    setTextColor(Color.WHITE)
+                    setPadding(dp(12), 0, 0, 0)
+                })
+            }
+            override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View = row(position)
+            override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View = row(position)
+        }
+        gaugeSpinner(gaugeDesignCard, getString(R.string.gauge_style), gaugeStyles, prefs.gaugeStyle, gaugeStyleAdapter) { prefs.gaugeStyle = it }
+        val gaugeScaleLabels = listOf(R.string.gauge_scale_full, R.string.gauge_scale_positive, R.string.gauge_scale_mixed, R.string.gauge_scale_custom).map { getString(it) }
+        val fromValues = listOf(-30, -25, -20, -15, -10, -5, 0)
+        val toValues = listOf(10, 15, 20, 25, 30, 35, 40)
+        val customRow = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        gaugeSpinner(gaugeDesignCard, getString(R.string.gauge_scale), gaugeScaleLabels, prefs.gaugeScale) {
+            prefs.gaugeScale = it
+            customRow.visibility = if (it == GradeGaugeView.SCALE_CUSTOM) View.VISIBLE else View.GONE
+        }
+        gaugeSpinner(customRow, getString(R.string.gauge_scale_from), fromValues.map { "$it %" }, fromValues.indexOf(prefs.gaugeFrom).let { if (it < 0) 2 else it }) { prefs.gaugeFrom = fromValues[it] }
+        gaugeSpinner(customRow, getString(R.string.gauge_scale_to), toValues.map { "$it %" }, toValues.indexOf(prefs.gaugeTo).let { if (it < 0) 2 else it }) { prefs.gaugeTo = toValues[it] }
+        customRow.visibility = if (prefs.gaugeScale == GradeGaugeView.SCALE_CUSTOM) View.VISIBLE else View.GONE
+        gaugeDesignCard.addView(customRow)
+        val gaugeScales = listOf(80, 90, 100, 110, 120)
+        gaugeSpinner(gaugeDesignCard, getString(R.string.gauge_text_size), gaugeScales.map { "$it %" }, gaugeScales.indexOf(prefs.gaugeTextScale).let { if (it < 0) 2 else it }) { prefs.gaugeTextScale = gaugeScales[it] }
+
+        val gaugeFieldsCard = createCardContainer()
+        gaugeHeading(gaugeFieldsCard, R.string.gauge_sec_fields)
+        val gaugeKeys = listOf(GradeGaugeDataField.STAT_NONE) + GradeGaugeView.STAT_KEYS
+        val gaugeLabels = gaugeKeys.map { getString(GradeGaugeDataField.labelRes(it)) }
+        val gaugeSlots = listOf<Pair<() -> String, (String) -> Unit>>(
+            Pair({ prefs.gaugeStat1 }, { v -> prefs.gaugeStat1 = v }),
+            Pair({ prefs.gaugeStat2 }, { v -> prefs.gaugeStat2 = v }),
+            Pair({ prefs.gaugeStat3 }, { v -> prefs.gaugeStat3 = v })
+        )
+        gaugeSlots.forEachIndexed { idx, (get, set) ->
+            gaugeSpinner(gaugeFieldsCard, getString(R.string.gauge_slot, idx + 1), gaugeLabels, gaugeKeys.indexOf(get())) { set(gaugeKeys[it]) }
+        }
         // Strava Mock
         val stravaCard = createCardContainer()
         val switchStrava = Switch(this).apply {
@@ -2555,6 +2672,11 @@ class MainActivity : Activity() {
 
         // ── Radar ELITE sub-features ─────────────────────────────────────────
         val eliteSubLabel = createSectionLabel(getString(R.string.label_elite_features))
+        val gaugeGroupMarker = grp(tabEliteContainer, R.string.grp_gauge)
+        tabEliteContainer.addView(gaugeShowCard)
+        tabEliteContainer.addView(gaugeDesignCard)
+        tabEliteContainer.addView(gaugeFieldsCard)
+
         val ghostGroupMarker = grp(tabEliteContainer, R.string.grp_ghost_ride)
         tabEliteContainer.addView(eliteSubLabel)
 
@@ -2710,7 +2832,7 @@ class MainActivity : Activity() {
         radar3dCard.addView(themeRow)
 
         // El tema del radar pertenece al grupo "Radar y mapa", que va antes del grupo de fantasma y datos de salida
-        tabEliteContainer.addView(radar3dCard, tabEliteContainer.indexOfChild(ghostGroupMarker))
+        tabEliteContainer.addView(radar3dCard, tabEliteContainer.indexOfChild(gaugeGroupMarker))
 
         // Radar Alerts (Avisos Dinámicos)
         val radarAlertsCard = createCardContainer()
@@ -3711,6 +3833,7 @@ class MainActivity : Activity() {
         R.string.grp_ghost_ride -> "👻"
         R.string.grp_profile_tv -> "📺"
         R.string.grp_power_pacing -> "🔋"
+        R.string.grp_gauge -> "📐"
         else -> "🎙"
     }
 

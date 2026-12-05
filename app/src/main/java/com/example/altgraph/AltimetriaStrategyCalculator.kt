@@ -169,7 +169,15 @@ data class StrategyData(
     val nextClimbLength: Double? = null,
     val nextClimbGain: Double? = null,
     val nextClimbGrade: Double? = null,
-    val currentHeartRate: Double = 0.0
+    val currentHeartRate: Double = 0.0,
+    // Bloques de la vista Estratega: respetan los ajustes del panel 2D (tamaño, nº de bloques o distancia total)
+    val strategistBlocks: List<Float> = emptyList(),
+    val strategistBlockSize: Double = 0.0,
+    // Bloque en el que está el ciclista y si la página es fija (baliza móvil): los anteriores se oscurecen
+    val strategistActiveIndex: Int = 0,
+    // Fracción (0 a 1) recorrida del bloque actual; -1 = no disponible (Horizonte)
+    val strategistProgress: Float = -1f,
+    val strategistPaged: Boolean = false
 )
 
 // Posición fija de la baliza en la ventana (fracción desde el borde izquierdo): 200 m con zoom de 1 km
@@ -351,6 +359,16 @@ class AltimetriaStrategyCalculator {
         this.instantBarometricGrade = grade
     }
 
+    /** Pendiente de la ruta en la posición del ciclista (ventana de 60 m); null si no hay perfil de ruta. */
+    fun routeGradeHere(): Double? {
+        if (routeElevationProfile.isEmpty() && routePoints.size < 2) return null
+        val d = currentRouteDistance.coerceAtLeast(0.0)
+        val a = (d - 30.0).coerceAtLeast(0.0)
+        val e = d + 30.0
+        if (e - a < 10.0) return null
+        return ((getElevationAtDistance(e) - getElevationAtDistance(a)) / (e - a) * 100.0).coerceIn(-30.0, 40.0)
+    }
+
     /**
      * Actualiza los datos del climb activo recibidos de los streams nativos del SDK:
      * DISTANCE_TO_TOP, ELEVATION_TO_TOP, DISTANCE_FROM_BOTTOM, ELEVATION_FROM_BOTTOM.
@@ -486,7 +504,8 @@ class AltimetriaStrategyCalculator {
             coordinates = r.coordinates + List(missing) { r.coordinates.last() },
             roadName = r.roadName,
             totalDistanceMeters = (count - 1) * step,
-            guessFromMeters = r.guessFromMeters
+            guessFromMeters = r.guessFromMeters,
+            guessKind = r.guessKind
         )
     }
     private var heldHorizon: RoadHorizonPredictor.HorizonResult? = null
@@ -532,7 +551,21 @@ class AltimetriaStrategyCalculator {
         private set
     var rideAscentM = 0.0
         private set
+    var rideDescentM = 0.0
+        private set
+    var rideStartElevation = Double.NaN
+        private set
+    var rideMaxGrade = 0.0
+        private set
+    var rideMinGrade = 0.0
+        private set
     private var ascentRef = Double.NaN
+    private var descentRef = Double.NaN
+
+    fun noteRideGrade(g: Double) {
+        if (g > rideMaxGrade && g < 50.0) rideMaxGrade = g
+        if (g < rideMinGrade && g > -50.0) rideMinGrade = g
+    }
 
     // Con la distancia que da Karoo, la propia acumulación por GPS deja de sumar (si no, se contaría dos veces)
     private var karooDistanceSeen = false
@@ -554,6 +587,10 @@ class AltimetriaStrategyCalculator {
         if (ascentRef.isNaN()) ascentRef = e
         else if (e >= ascentRef + 3.0) { rideAscentM += e - ascentRef; ascentRef = e }
         else if (e < ascentRef) ascentRef = e
+        if (rideStartElevation.isNaN()) rideStartElevation = e
+        if (descentRef.isNaN()) descentRef = e
+        else if (e <= descentRef - 3.0) { rideDescentM += descentRef - e; descentRef = e }
+        else if (e > descentRef) descentRef = e
     }
 
     fun updateCurrentLocation(lat: Double, lng: Double, orientation: Double? = null) {
@@ -697,6 +734,11 @@ class AltimetriaStrategyCalculator {
         rideDistanceM = 0.0
         rideAscentM = 0.0
         ascentRef = Double.NaN
+        rideDescentM = 0.0
+        descentRef = Double.NaN
+        rideStartElevation = Double.NaN
+        rideMaxGrade = 0.0
+        rideMinGrade = 0.0
         liveDistanceAccumulated = 0.0
     }
     private var travelHeading = 0.0
@@ -1699,6 +1741,58 @@ class AltimetriaStrategyCalculator {
         return climb.copy(apm = apm, category = category)
     }
 
+    private class StratPlan(val blocks: List<Float>, val size: Double, val active: Int, val progress: Float, val paged: Boolean)
+
+    // Bloques del Estratega con los ajustes del panel 2D. Baliza fija: rejilla anclada al recorrido (el primer bloque es el que se
+    // está recorriendo y muestra cuánto queda). Baliza móvil: la página queda fija, los completados se oscurecen y al
+    // terminar el último se carga la siguiente. totalLen <= 0 = sin final conocido
+    private fun strategistPlanFor(prefs: AppPreferences?, rider: Double, totalLen: Double, useTopo: Boolean, elevAt: (Double) -> Double): StratPlan {
+        val (count, size) = strategistPlan(prefs)
+        val paged = prefs?.beaconMode3d == AppPreferences.BEACON_MODE_PAGED
+        val r = rider.coerceAtLeast(0.0)
+        val start: Double
+        var active = 0
+        if (paged) {
+            val key = "$count|$size"
+            val pageLen = count * size
+            if (stratPageStart.isNaN() || key != stratPageKey || r < stratPageStart || r >= stratPageStart + pageLen) {
+                stratPageStart = Math.floor(r / size) * size
+                stratPageKey = key
+            }
+            start = stratPageStart
+            active = Math.floor((r - start) / size).toInt().coerceIn(0, count - 1)
+        } else {
+            start = Math.floor(r / size) * size
+        }
+        val progress = ((r - (start + active * size)) / size).coerceIn(0.0, 1.0).toFloat()
+        val blocks = (0 until count).mapNotNull { k ->
+            val s = start + k * size
+            if (totalLen > 0.0 && s >= totalLen - 1.0) null
+            else {
+                val dE = elevAt(s + size) - elevAt(s)
+                val g = if (useTopo) {
+                    val hz = if (size * size > dE * dE) sqrt(size * size - dE * dE) else size
+                    dE / hz * 100.0
+                } else dE / size * 100.0
+                g.toFloat()
+            }
+        }
+        return StratPlan(blocks, size, active, progress, paged)
+    }
+
+    private var stratPageStart = Double.NaN
+    private var stratPageKey = ""
+
+    // Nº de bloques y tamaño del Estratega según el panel 2D: con distancia total fija se reparte en bloques del tamaño
+    // elegido (o mayores si saldrían más de 10); sin ella manda el nº de bloques elegido
+    private fun strategistPlan(prefs: AppPreferences?): Pair<Int, Double> {
+        val size = prefs?.blockSizeMeters ?: 100.0
+        val total = (prefs?.strategistTotalMeters ?: 0).toDouble()
+        if (total <= 0.0) return (prefs?.visibleBlocksCount ?: 5).coerceIn(1, 10) to size
+        val eff = maxOf(size, total / 10.0)
+        return Math.round(total / eff).toInt().coerceIn(1, 10) to eff
+    }
+
     fun setRouteElevationProfile(encoded: String?, routeDistance: Double? = null) {
         if (routeCropped && routeElevationProfile.isNotEmpty()) return
         val safeEncoded = encoded ?: ""
@@ -1717,13 +1811,105 @@ class AltimetriaStrategyCalculator {
                 pts = pts.map { it.copy(distance = it.distance + globalRouteOffset) }
             }
             this.routeElevationProfile = pts
+            demRefined = false
             Log.e("AltiCalc", "Route elevation decoded successfully, points=${routeElevationProfile.size}")
+            refineProfileWithDem5()
             applyTrueElevationsToRoutePoints()
             detectCustomClimbsFromProfile()
         } else {
             Log.e("AltiCalc", "Route elevation decode failed!")
             this.routeElevationProfile = emptyList()
         }
+    }
+
+    private var demRefined = false
+
+    /**
+     * Sustituye las cotas de la ruta por las del terreno de 5 m si el paquete cubre casi todo el trazado.
+     * Donde el terreno se aleja mucho de la ruta (puentes, túneles) se conserva la cota de la ruta
+     * corrida por el desfase local. Devuelve true si se ha modificado el perfil.
+     */
+    private fun refineProfileWithDem5(): Boolean {
+        val ctx = appContext ?: return false
+        val prof = routeElevationProfile
+        if (demRefined || prof.size < 10 || routePoints.size < 2) {
+            Log.i("AltiCalc", "5 m terrain refine not run: refined=$demRefined profile=${prof.size} points=${routePoints.size}")
+            return false
+        }
+        val em = ElevationManager.getInstance(ctx)
+        val pts = routePoints
+        val n = prof.size
+        val dem = DoubleArray(n) { Double.NaN }
+        var covered = 0
+        var seg = 0
+        for (i in 0 until n) {
+            val d = prof[i].distance
+            while (seg < pts.size - 2 && pts[seg + 1].distance < d) seg++
+            val a = pts[seg]; val b = pts[seg + 1]
+            val span = b.distance - a.distance
+            val t = if (span > 0.0) ((d - a.distance) / span).coerceIn(0.0, 1.0) else 0.0
+            val lat = a.latitude + (b.latitude - a.latitude) * t
+            val lng = a.longitude + (b.longitude - a.longitude) * t
+            if (!em.hasDem5(lat, lng)) continue
+            val v = em.getElevation(lat, lng)
+            if (v != null && em.lastSource == "5 m") { dem[i] = v; covered++ }
+        }
+        if (covered < n * 0.3) {
+            Log.i("AltiCalc", "5 m terrain refine skipped: coverage $covered/$n")
+            return false
+        }
+
+        val diff = DoubleArray(n) { if (dem[it].isNaN()) Double.NaN else dem[it] - prof[it].elevation }
+        val half = 10
+        val med = DoubleArray(n)
+        for (i in 0 until n) {
+            val w = (maxOf(0, i - half)..minOf(n - 1, i + half)).map { diff[it] }.filter { !it.isNaN() }.sorted()
+            med[i] = if (w.isEmpty()) Double.NaN else w[w.size / 2]
+        }
+        // Distancia al punto cubierto más cercano, para desvanecer el desfase fuera del paquete
+        val fadeM = 500.0
+        val near = DoubleArray(n) { Double.MAX_VALUE }
+        val nearIdx = IntArray(n) { -1 }
+        var last = -1
+        for (i in 0 until n) {
+            if (!med[i].isNaN()) last = i
+            if (last >= 0) { near[i] = prof[i].distance - prof[last].distance; nearIdx[i] = last }
+        }
+        last = -1
+        for (i in n - 1 downTo 0) {
+            if (!med[i].isNaN()) last = i
+            if (last >= 0 && prof[last].distance - prof[i].distance < near[i]) {
+                near[i] = prof[last].distance - prof[i].distance; nearIdx[i] = last
+            }
+        }
+        val out = ArrayList<ElevationPolylineDecoder.ElevationPoint>(n)
+        for (i in 0 until n) {
+            val e = if (!dem[i].isNaN() && Math.abs(diff[i] - med[i]) <= 8.0) dem[i]
+            else {
+                val k = nearIdx[i]
+                val off = if (k < 0) 0.0 else med[k] * (1.0 - near[i] / fadeM).coerceIn(0.0, 1.0)
+                prof[i].elevation + off
+            }
+            out += prof[i].copy(elevation = e)
+        }
+        val before = ascentOf(prof)
+        routeElevationProfile = ElevationPolylineDecoder.smooth(out, 3)
+        val ds = diff.filter { !it.isNaN() }
+        Log.i("AltiCalc", "REFINE_STATS offset mean=%.2f m, mean|d|=%.2f m, max|d|=%.2f m, ascent route=%.0f m -> 5m=%.0f m".format(
+            ds.average(), ds.map { Math.abs(it) }.average(), ds.maxOf { Math.abs(it) }, before, ascentOf(routeElevationProfile)))
+        demRefined = true
+        Log.i("AltiCalc", "Route profile refined with 5 m terrain ($covered/$n points)")
+        return true
+    }
+
+    private fun ascentOf(p: List<ElevationPolylineDecoder.ElevationPoint>): Double {
+        var up = 0.0
+        var ref = p.first().elevation
+        for (pt in p) {
+            if (pt.elevation - ref >= 3.0) { up += pt.elevation - ref; ref = pt.elevation }
+            else if (pt.elevation < ref) ref = pt.elevation
+        }
+        return up
     }
 
     private fun detectCustomClimbsFromProfile() {
@@ -2155,6 +2341,7 @@ class AltimetriaStrategyCalculator {
         
         // If we already received the elevation profile, apply it now
         if (routeElevationProfile.isNotEmpty()) {
+            if (refineProfileWithDem5()) detectCustomClimbsFromProfile()
             applyTrueElevationsToRoutePoints()
         }
 
@@ -2379,14 +2566,17 @@ class AltimetriaStrategyCalculator {
         val isNavigating = isNavigatingRoute && (routePoints.isNotEmpty() || routeElevationProfile.isNotEmpty())
 
         // Sin ruta y con Road Horizon activo, el zoom lo fija el usuario (3D y radar); con ruta todo sigue como antes
-        val horizonSubBlockM = (prefs?.horizonSubBlockM ?: 50).toDouble()
+        val horizonPredM = (prefs?.horizonDistanceM ?: 2000).toDouble()
+        // 0 = Auto: unos 100 pasos sobre la distancia predictiva, ajustado al escalón de tamaño más cercano por arriba
+        val horizonSubBlockM = (prefs?.horizonSubBlockM ?: 0).let { v ->
+            if (v > 0) v.toDouble() else listOf(20.0, 50.0, 100.0, 250.0, 500.0).firstOrNull { it >= horizonPredM / 100.0 } ?: 500.0
+        }
         // Target: 0 = radar y 3D, 1 = solo radar, 2 = solo 3D (strategyFor3D no pasa viewWidth)
         val horizonTarget = prefs?.horizonTarget ?: 0
         val horizonTargetOk = horizonTarget == 0 || (horizonTarget == 1 && !isFor3D) || (horizonTarget == 2 && isFor3D)
         val horizonActive = (prefs?.roadHorizonEnabled ?: true) && horizonTargetOk
         // La distancia predictiva (ajuste del usuario) es lo que se calcula por delante; lo que se ve (zoom) es una parte de ella:
         // con botones de zoom lo fija el usuario, sin botones lo marca el zoom del mapa
-        val horizonPredM = (prefs?.horizonDistanceM ?: 2000).toDouble()
         if (!isNavigating && horizonActive) {
             val minViewM = 2.0 * horizonSubBlockM.coerceAtMost(horizonPredM / 2.0)
             val mapM = mapZoomLevel?.let { mapZoomMeters(it) }
@@ -2437,7 +2627,7 @@ class AltimetriaStrategyCalculator {
                 val nowReq = System.currentTimeMillis()
 
                 // Si cambia una opción que modifica el trazado (cruces, suavizado...) se descarta el retenido y se recalcula limpio
-                val sig = "${prefs?.horizonJunctionMode}_${prefs?.horizonPreferCycleway}_${prefs?.horizonSmoothing}_${prefs?.horizonMaxGradePct}_${prefs?.horizonHeadingMode}_$pagedBeacon"
+                val sig = "${prefs?.horizonJunctionMode}_${prefs?.horizonPreferCycleway}_${prefs?.horizonRoadHierarchy}_${prefs?.horizonSmoothing}_${prefs?.horizonMaxGradePct}_${prefs?.horizonHeadingMode}_$pagedBeacon"
                 if (sig != horizonSig) {
                     horizonSig = sig
                     heldAnchor = null; heldHorizon = null; horizonPending = false; horizonOffTicks = 0; horizonPrevS = -1.0; horizonBackM = 0.0
@@ -2547,7 +2737,8 @@ class AltimetriaStrategyCalculator {
                         horizonResult = RoadHorizonPredictor.HorizonResult(
                             elevations = elevs, grades = grades, coordinates = coords, roadName = cur.roadName,
                             totalDistanceMeters = (count - 1) * stepM,
-                            guessFromMeters = if (cur.guessFromMeters >= 0.0) cur.guessFromMeters - startF * stepM else -1.0
+                            guessFromMeters = if (cur.guessFromMeters >= 0.0) cur.guessFromMeters - startF * stepM else -1.0,
+                            guessKind = cur.guessKind
                         )
                         horizonProgress = ((s - startF) / (count - 1)).toFloat().coerceIn(0f, 1f)
                     }
@@ -2583,8 +2774,22 @@ class AltimetriaStrategyCalculator {
                 val liveFatigue = (hGrades.average() * 8.5 + asphaltFactor * 10).roundToInt().coerceIn(10, 250)
                 if (advance) ClimbStateManager.updateApm(liveFatigue)
                 val guessM = horizonResult.guessFromMeters
+                val guessIcon = when (horizonResult.guessKind) {
+                    RoadHorizonPredictor.GUESS_ROUNDABOUT -> "○"
+                    RoadHorizonPredictor.GUESS_CROSSING -> "+"
+                    else -> "?"
+                }
                 val guessPois = if ((prefs?.horizonMarkGuess ?: true) && guessM >= 0.0 && guessM < horizonResult.totalDistanceMeters)
-                    listOf(Poi(guessM, "?", "", PoiType.TOWN)) else emptyList()
+                    listOf(Poi(guessM, guessIcon, "", PoiType.TOWN)) else emptyList()
+
+                // Bloques del Estratega: pendientes del horizonte agrupadas en el tamaño del panel 2D, desde la posición del ciclista
+                val (hzCount, hzSize) = strategistPlan(prefs)
+                val riderIdx = (horizonProgress.toDouble() * (nElev - 1)).toInt().coerceAtLeast(0)
+                val hzBlocks = (0 until hzCount).mapNotNull { k ->
+                    val i0 = riderIdx + Math.floor(k * hzSize / stepMeters).toInt()
+                    val i1 = (riderIdx + Math.ceil((k + 1) * hzSize / stepMeters).toInt()).coerceAtMost(hGrades.size)
+                    if (i0 >= hGrades.size || i1 <= i0) null else hGrades.subList(i0, i1).average().toFloat()
+                }
 
                 return StrategyData(
                     remainingDistance = horizonResult.totalDistanceMeters,
@@ -2612,7 +2817,9 @@ class AltimetriaStrategyCalculator {
                     routeName = horizonResult.roadName ?: "Horizonte Libre",
                     routeTotalLength = 0.0, // sin ruta: la vista no debe dibujar bandera de meta ni totales de ruta
                     gridOffsetMeters = horizonGridOffset,
-                    routeCoords = horizonResult.coordinates
+                    routeCoords = horizonResult.coordinates,
+                    strategistBlocks = hzBlocks,
+                    strategistBlockSize = hzSize
                 )
             }
 
@@ -2677,11 +2884,18 @@ class AltimetriaStrategyCalculator {
                 (sin((windowStartDist + distAlongWindow) / 75.0) * 0.75 + sin((windowStartDist + distAlongWindow) / 200.0) * 0.25).toFloat()
             }
 
+            // Bloques del Estratega también en marcha libre (sin carretera detectada o Horizonte sin fix), con los ajustes del panel 2D
+            val freePlan = strategistPlanFor(prefs, liveDistanceAccumulated, 0.0, useTopographicCalculation) { getFreeRideElevationAt(it) }
+
         return StrategyData(
                 remainingDistance = 0.0,
                 timeToSummit = 0L,
                 avgGrade = baseGrade,
                 nextBlocks = freeSubBlocks.take(10),
+                strategistBlocks = freePlan.blocks,
+                strategistBlockSize = freePlan.size,
+                strategistActiveIndex = freePlan.active,
+                strategistPaged = freePlan.paged,
                 attackAlert = hasAttack,
                 blockSizeMeters = subBlockSize,
                 totalFatigueGrade = liveFatigue,
@@ -3119,6 +3333,13 @@ class AltimetriaStrategyCalculator {
 
         if (advance) ClimbStateManager.updateApm(totalGf)
 
+        // Bloques del Estratega con los ajustes del panel 2D (ver strategistPlanFor)
+        val stratPlan = strategistPlanFor(prefs, currentRiderDistance, totalRouteLength, useTopographicCalculation) { getElevationAtDistance(it) }
+        val strategistSize = stratPlan.size
+        val strategistActive = stratPlan.active
+        val strategistPaged = stratPlan.paged
+        val strategistProgress = stratPlan.progress
+        val strategistBlocksList = stratPlan.blocks
         // 12. Filtrar puertos visibles en la ventana 3D actual
         val visibleClimbs = routeClimbs.filter { climb ->
             climb.startDistance < windowEndDist && climb.endDistance > windowStartDist
@@ -3235,6 +3456,11 @@ class AltimetriaStrategyCalculator {
             routeCoords = getVisibleRouteCoords(windowStartDist, routePoints, actualLookahead.toInt()),
             surfaceSegments = routeSurfaceSegments,
             gridOffsetMeters = gridOffset,
+            strategistBlocks = strategistBlocksList,
+            strategistBlockSize = strategistSize,
+            strategistActiveIndex = strategistActive,
+            strategistProgress = strategistProgress,
+            strategistPaged = strategistPaged,
             gearGrade = if (routeElevationProfile.isNotEmpty() || routePoints.size >= 2) {
                 val gSpan = 60.0
                 val gStart = currentRiderDistance.coerceAtLeast(0.0)

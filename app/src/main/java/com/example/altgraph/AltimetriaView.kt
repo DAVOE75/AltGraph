@@ -11,6 +11,7 @@ import android.view.View
 import java.util.Locale
 import kotlin.math.min
 
+/** Vista «Estratega»: distancia y tiempo a la cima, pendiente media y los próximos bloques de pendiente. */
 class AltimetriaView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -26,19 +27,18 @@ class AltimetriaView @JvmOverloads constructor(
     private var blockSizeMeters: Double = 100.0
     private var showBlockPercentages: Boolean = true
     private var visibleBlocksCount: Int = 5
+    private var activeBlock: Int = -1
+    private var activeProgress: Float = -1f
+    private var pagedBlocks: Boolean = false
 
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
-        textSize = 65f
         typeface = Typeface.DEFAULT_BOLD
-        textAlign = Paint.Align.CENTER
     }
 
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.LTGRAY
-        textSize = 30f
+        color = MUTED
         typeface = Typeface.DEFAULT_BOLD
-        textAlign = Paint.Align.CENTER
     }
 
     private val blockTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -47,12 +47,13 @@ class AltimetriaView @JvmOverloads constructor(
         textAlign = Paint.Align.CENTER
     }
 
-    private val bgHeaderPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val blockPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val alertBgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val alertStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val alertRect = RectF()
-    private val blockRect = RectF()
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = DIVIDER }
+    private val alertStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val rect = RectF()
+    private val clipPath = android.graphics.Path()
+    // Reutiliza el dibujado de bandas con tema del radar
+    private val bandHelper by lazy { RouteBarView(context) }
 
     fun updateStrategyData(
         remainingDistance: Double,
@@ -64,8 +65,14 @@ class AltimetriaView @JvmOverloads constructor(
         blockSizeMeters: Double,
         showBlockPct: Boolean = true,
         visibleBlocksCount: Int = 5,
-        fontFamilyKey: String = "sans-serif-condensed"
+        fontFamilyKey: String = "sans-serif-condensed",
+        activeBlockIndex: Int = -1,
+        pagedBlocks: Boolean = false,
+        activeBlockProgress: Float = -1f
     ) {
+        this.activeProgress = activeBlockProgress
+        this.activeBlock = activeBlockIndex
+        this.pagedBlocks = pagedBlocks
         this.remainingDistance = remainingDistance
         this.timeToSummit = timeToSummit
         this.avgGradeRemaining = avgGrade
@@ -86,14 +93,62 @@ class AltimetriaView @JvmOverloads constructor(
         postInvalidate()
     }
 
-    private fun getColorForGrade(grade: Float): Int {
-        return when {
-            grade > 12f -> Color.parseColor("#9C27B0")
-            grade > 8f -> Color.parseColor("#F44336")
-            grade > 5f -> Color.parseColor("#FF9800")
-            grade > 3f -> Color.parseColor("#FFEB3B")
-            else -> Color.parseColor("#4CAF50")
+    private fun zoneAccent(): Int = when (zoneColor) {
+        "AMARILLO" -> Color.parseColor("#FACC15")
+        "NARANJA" -> Color.parseColor("#FB923C")
+        "ROJO" -> Color.parseColor("#EF4444")
+        "VIOLETA" -> Color.parseColor("#A855F7")
+        else -> Color.parseColor("#22C55E")
+    }
+
+    private fun isLight(color: Int): Boolean =
+        (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) > 165
+
+    // Texto con el tamaño pedido, reducido si no cabe en maxW
+    private fun drawFitted(canvas: Canvas, text: String, paint: Paint, x: Float, baseY: Float, size: Float, maxW: Float, align: Paint.Align) {
+        paint.textAlign = align
+        paint.textSize = size
+        val tw = paint.measureText(text)
+        if (tw > maxW && maxW > 0f) paint.textSize = size * maxW / tw
+        canvas.drawText(text, x, baseY, paint)
+    }
+
+    // Separa "8.5 km" / "0.62mi" en cifra y unidad para dibujar la unidad más pequeña
+    private fun splitUnit(text: String): Pair<String, String> {
+        val i = text.indexOfFirst { it.isLetter() }
+        return if (i <= 0) text to "" else text.substring(0, i).trim() to text.substring(i).trim()
+    }
+
+    // Una cifra grande con su unidad pequeña pegada y, debajo, su etiqueta, centradas en cx
+    private fun drawStat(canvas: Canvas, cx: Float, colW: Float, value: String, unit: String, label: String, valueColor: Int, valueBase: Float, valueSize: Float, labelBase: Float, labelSize: Float) {
+        textPaint.color = valueColor
+        textPaint.textAlign = Paint.Align.LEFT
+        var vs = valueSize
+        var us = valueSize * 0.45f
+        textPaint.textSize = vs
+        val vw = textPaint.measureText(value)
+        textPaint.textSize = us
+        val uw = if (unit.isEmpty()) 0f else textPaint.measureText(unit)
+        val total = vw + (if (unit.isEmpty()) 0f else vs * 0.12f) + uw
+        val maxW = colW * 0.9f
+        if (total > maxW) { val k = maxW / total; vs *= k; us *= k }
+        textPaint.textSize = vs
+        val vw2 = textPaint.measureText(value)
+        textPaint.textSize = us
+        val uw2 = if (unit.isEmpty()) 0f else textPaint.measureText(unit)
+        val gap2 = if (unit.isEmpty()) 0f else vs * 0.12f
+        val startX = cx - (vw2 + gap2 + uw2) / 2f
+        textPaint.textSize = vs
+        canvas.drawText(value, startX, valueBase, textPaint)
+        if (unit.isNotEmpty()) {
+            textPaint.textSize = us
+            textPaint.color = MUTED
+            canvas.drawText(unit, startX + vw2 + gap2, valueBase, textPaint)
         }
+        labelPaint.color = MUTED
+        labelPaint.letterSpacing = 0.08f
+        drawFitted(canvas, label.uppercase(), labelPaint, cx, labelBase, labelSize, colW * 0.92f, Paint.Align.CENTER)
+        labelPaint.letterSpacing = 0f
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -103,114 +158,185 @@ class AltimetriaView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0 || h <= 0) return
 
-        canvas.drawColor(Color.BLACK)
+        canvas.drawColor(BG)
+        val accent = zoneAccent()
+        val pad = w * 0.045f
 
-        val headerColor = when (zoneColor) {
-            "AMARILLO" -> Color.parseColor("#FFEB3B")
-            "NARANJA" -> Color.parseColor("#FF9800")
-            "ROJO" -> Color.parseColor("#F44336")
-            "VIOLETA" -> Color.parseColor("#9C27B0")
-            else -> Color.parseColor("#4CAF50")
-        }
-        bgHeaderPaint.color = headerColor
-        canvas.drawRect(0f, 0f, w, h * 0.45f, bgHeaderPaint)
+        // Franja superior con el color de la zona de esfuerzo
+        fillPaint.color = accent
+        canvas.drawRect(0f, 0f, w, h * 0.03f, fillPaint)
 
-        val isLightHeader = zoneColor == "AMARILLO"
-        val headerTextColor = if (isLightHeader) Color.BLACK else Color.WHITE
-        val headerLabelColor = if (isLightHeader) Color.DKGRAY else Color.LTGRAY
+        // Título con punto de zona
+        val titleSize = h * 0.07f
+        fillPaint.color = accent
+        canvas.drawCircle(pad + titleSize * 0.35f, h * 0.105f - titleSize * 0.32f, titleSize * 0.3f, fillPaint)
+        labelPaint.color = accent
+        labelPaint.letterSpacing = 0.14f
+        drawFitted(canvas, context.getString(R.string.header_climb_strategist).uppercase(), labelPaint, pad + titleSize * 1.0f, h * 0.105f, titleSize, w - 2 * pad - titleSize, Paint.Align.LEFT)
+        labelPaint.letterSpacing = 0f
 
-        val centerX = w / 2f
-
-        labelPaint.color = headerLabelColor
-        labelPaint.textSize = (h * 0.09f).coerceAtLeast(20f)
-        canvas.drawText(context.getString(R.string.header_climb_strategist), centerX, h * 0.12f, labelPaint)
-
-        val distanceKm = remainingDistance / 1000.0
-        val distanceText = if (Units.imperial(context)) Units.distImperial(remainingDistance) else String.format(Locale.getDefault(), "%.1f km", distanceKm)
-        val minutes = timeToSummit / 60
+        // Tres cifras: distancia, tiempo y pendiente media
+        val distanceText = if (Units.imperial(context)) Units.distImperial(remainingDistance) else String.format(Locale.getDefault(), "%.1f km", remainingDistance / 1000.0)
+        val (distValue, distUnit) = splitUnit(distanceText)
+        val hours = timeToSummit / 3600
+        val minutes = (timeToSummit % 3600) / 60
         val seconds = timeToSummit % 60
-        val timeText = String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
+        val timeText = if (hours > 0) String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
+            else String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
 
-        textPaint.color = headerTextColor
-        textPaint.textSize = (h * 0.16f).coerceAtLeast(28f)
-        canvas.drawText(distanceText, centerX, h * 0.27f, textPaint)
-
-        labelPaint.textSize = (h * 0.075f).coerceAtLeast(18f)
-        canvas.drawText(context.getString(R.string.label_dist_remaining), centerX, h * 0.35f, labelPaint)
-
-        labelPaint.color = Color.LTGRAY
-        textPaint.color = Color.WHITE
-        textPaint.textSize = (h * 0.14f).coerceAtLeast(26f)
-        canvas.drawText(timeText, centerX, h * 0.58f, textPaint)
-
-        labelPaint.textSize = (h * 0.07f).coerceAtLeast(14f)
-        canvas.drawText(context.getString(R.string.label_time_to_summit), centerX, h * 0.66f, labelPaint)
+        // Dos cifras grandes: distancia restante y tiempo a la cima
+        val colW = (w - 2 * pad) / 2f
+        val valueBase = h * 0.43f
+        val valueSize = h * 0.30f
+        val labelBase = h * 0.545f
+        val labelSize = h * 0.07f
+        drawStat(canvas, pad + colW * 0.5f, colW, distValue, distUnit, context.getString(R.string.label_dist_remaining), Color.WHITE, valueBase, valueSize, labelBase, labelSize)
+        drawStat(canvas, pad + colW * 1.5f, colW, timeText, "", context.getString(R.string.label_time_to_summit), Color.WHITE, valueBase, valueSize, labelBase, labelSize)
+        linePaint.strokeWidth = 2f
+        canvas.drawLine(pad + colW, h * 0.17f, pad + colW, h * 0.55f, linePaint)
 
         // Bloques
-        val barY = h * 0.74f
-        val barHeight = h * 0.18f
         val count = min(visibleBlocksCount, nextBlocks.size)
         val totalMeters = (count * blockSizeMeters).toInt()
-
-        labelPaint.textSize = (h * 0.065f).coerceAtLeast(16f)
         val blocksTitle = if (Units.imperial(context)) {
             context.getString(R.string.label_next_blocks_value, Units.distImperial(totalMeters.toDouble(), 2), Units.distImperial(blockSizeMeters, 2))
         } else {
             context.getString(R.string.label_next_blocks, totalMeters, blockSizeMeters.toInt())
         }
-        canvas.drawText(blocksTitle, centerX, barY - 10f, labelPaint)
+        canvas.drawLine(pad, h * 0.585f, w - pad, h * 0.585f, linePaint)
+        labelPaint.color = MUTED
+        labelPaint.letterSpacing = 0.05f
+        drawFitted(canvas, blocksTitle.uppercase(), labelPaint, w / 2f, h * 0.69f, h * 0.085f, w - 2 * pad, Paint.Align.CENTER)
+        labelPaint.letterSpacing = 0f
 
         if (count > 0) {
-            val blockWidth = (w - 30f) / count.toFloat()
+            val barTop = h * 0.725f
+            val barHeight = h * 0.245f
+            val gap = w * 0.014f
+            val blockWidth = (w - 2 * pad - gap * (count - 1)) / count
+            val radius = min(blockWidth, barHeight) * 0.16f
 
             for (i in 0 until count) {
-                val left = 15f + i * blockWidth
-                val top = barY
-                val right = left + blockWidth - 4f
-                val bottom = top + barHeight
-
-                blockRect.set(left, top, right, bottom)
+                val left = pad + i * (blockWidth + gap)
+                rect.set(left, barTop, left + blockWidth, barTop + barHeight)
                 val gradeVal = nextBlocks[i]
-                blockPaint.color = getColorForGrade(gradeVal)
-                canvas.drawRoundRect(blockRect, 8f, 8f, blockPaint)
+                val colorHex = GradeColorScale.getColorHex(gradeVal.toDouble())
+                val color = Color.parseColor(colorHex)
+                val theme = AppPreferences.getInstance(context).let { if (it.isEliteUnlocked) it.eliteRadarTheme else "Estándar" }
+                if (theme.equals("Estándar", ignoreCase = true) || theme.equals("Standard", ignoreCase = true)) {
+                    fillPaint.color = color
+                    canvas.drawRoundRect(rect, radius, radius, fillPaint)
+                    // Brillo suave en la mitad superior para dar relieve
+                    fillPaint.color = Color.argb(34, 255, 255, 255)
+                    rect.set(left, barTop, left + blockWidth, barTop + barHeight * 0.45f)
+                    canvas.drawRoundRect(rect, radius, radius, fillPaint)
+                } else {
+                    // Tema del radar (Oasis, Crisoles, Bruma, Campo de fuerza) recortado a la forma del bloque
+                    clipPath.reset()
+                    clipPath.addRoundRect(rect, radius, radius, android.graphics.Path.Direction.CW)
+                    canvas.save()
+                    canvas.clipPath(clipPath)
+                    bandHelper.drawThemedBand(canvas, left, barTop, left + blockWidth, barTop + barHeight, colorHex, theme, true)
+                    canvas.restore()
+                }
 
-                // Regla: Bloques de 50m muestran decimales; de 100m en adelante sin decimales (enteros)
+                // Sombreado bajo el texto: bloques ya completados (baliza móvil) y parte recorrida del bloque actual
+                if (pagedBlocks && i < activeBlock) {
+                    fillPaint.color = Color.argb(150, 0, 0, 0)
+                    rect.set(left, barTop, left + blockWidth, barTop + barHeight)
+                    canvas.drawRoundRect(rect, radius, radius, fillPaint)
+                }
+                if (i == activeBlock && activeProgress > 0f) {
+                    canvas.save()
+                    canvas.clipRect(left, barTop, left + blockWidth * activeProgress, barTop + barHeight)
+                    fillPaint.color = Color.argb(150, 0, 0, 0)
+                    rect.set(left, barTop, left + blockWidth, barTop + barHeight)
+                    canvas.drawRoundRect(rect, radius, radius, fillPaint)
+                    canvas.restore()
+                }
+
                 if (showBlockPercentages) {
-                    val gradeText = if (blockSizeMeters <= 50.0) {
-                        if (gradeVal % 1.0f == 0.0f) "%.0f%%".format(gradeVal) else "%.1f%%".format(gradeVal)
-                    } else {
-                        "%.0f%%".format(gradeVal)
-                    }
-                    blockTextPaint.textSize = (barHeight * 0.68f).coerceIn(14f, 26f)
-                    blockTextPaint.color = if (gradeVal > 3f && gradeVal <= 5f) Color.BLACK else Color.WHITE
+                    // Siempre un decimal, sea cual sea el tamaño del bloque
+                    // Cifra con el "%" pequeño y elevado, como en la gráfica 3D
+                    val numText = "%.1f".format(gradeVal)
+                    blockTextPaint.color = Color.WHITE
+                    blockTextPaint.setShadowLayer(barHeight * 0.1f, 0f, barHeight * 0.045f, Color.argb(255, 0, 0, 0))
+                    blockTextPaint.textAlign = Paint.Align.LEFT
+                    // Letra más apretada (85 % de ancho); el tamaño crece hasta el 80 % de la altura y baja solo si no cabe,
+                    // así se adapta al nº de bloques (1 a 10): pocos bloques = cifra grande, muchos = más pequeña
+                    blockTextPaint.textScaleX = 0.85f
+                    var numSize = barHeight * 0.80f
+                    blockTextPaint.textSize = numSize
+                    val pctGap = numSize * 0.05f
+                    var nw = blockTextPaint.measureText(numText)
+                    blockTextPaint.textSize = numSize * 0.42f
+                    var pw = blockTextPaint.measureText("%")
+                    val totalW = nw + pctGap + pw
+                    if (totalW > blockWidth * 0.95f) numSize *= blockWidth * 0.95f / totalW
+                    blockTextPaint.textSize = numSize
+                    nw = blockTextPaint.measureText(numText)
+                    val ps = numSize * 0.42f
+                    blockTextPaint.textSize = ps
+                    pw = blockTextPaint.measureText("%")
+                    val startX = left + blockWidth / 2f - (nw + numSize * 0.05f + pw) / 2f
+                    val base = barTop + barHeight / 2f + numSize * 0.36f
+                    blockTextPaint.textSize = numSize
+                    // Estirado un 10 % en altura sin cambiar el ancho, centrado en el bloque
+                    canvas.save()
+                    canvas.scale(1f, 1.10f, 0f, barTop + barHeight / 2f)
+                    val pctX = startX + nw + numSize * 0.05f
+                    val pctY = base - numSize * 0.72f + ps * 0.74f
+                    // Borde negro finísimo: primero el contorno (sin sombra) y encima el relleno blanco con sombra
+                    blockTextPaint.clearShadowLayer()
+                    blockTextPaint.style = Paint.Style.STROKE
+                    blockTextPaint.strokeWidth = (barHeight * 0.022f).coerceAtLeast(1f)
+                    blockTextPaint.strokeJoin = Paint.Join.ROUND
+                    blockTextPaint.color = Color.BLACK
+                    blockTextPaint.textSize = numSize
+                    canvas.drawText(numText, startX, base, blockTextPaint)
+                    blockTextPaint.textSize = ps
+                    canvas.drawText("%", pctX, pctY, blockTextPaint)
+                    blockTextPaint.style = Paint.Style.FILL
+                    blockTextPaint.color = Color.WHITE
+                    blockTextPaint.setShadowLayer(barHeight * 0.1f, 0f, barHeight * 0.045f, Color.argb(255, 0, 0, 0))
+                    blockTextPaint.textSize = numSize
+                    canvas.drawText(numText, startX, base, blockTextPaint)
+                    blockTextPaint.textSize = ps
+                    canvas.drawText("%", pctX, pctY, blockTextPaint)
+                    canvas.restore()
+                    blockTextPaint.textAlign = Paint.Align.CENTER
+                    blockTextPaint.clearShadowLayer()
+                }
 
-                    val txtX = blockRect.centerX()
-                    val txtY = blockRect.centerY() + (blockTextPaint.textSize * 0.35f)
-                    canvas.drawText(gradeText, txtX, txtY, blockTextPaint)
+                // El bloque actual lleva borde blanco, por encima de todo
+                if (i == activeBlock) {
+                    alertStrokePaint.color = Color.WHITE
+                    alertStrokePaint.strokeWidth = barHeight * 0.03f
+                    val inset = alertStrokePaint.strokeWidth / 2f
+                    rect.set(left + inset, barTop + inset, left + blockWidth - inset, barTop + barHeight - inset)
+                    canvas.drawRoundRect(rect, radius, radius, alertStrokePaint)
                 }
             }
         }
 
-        // Alerta
         if (attackAlert) {
-            alertRect.set(w * 0.1f, h * 0.25f, w * 0.9f, h * 0.65f)
-
-            alertBgPaint.color = Color.RED
-            alertBgPaint.style = Paint.Style.FILL
-            canvas.drawRoundRect(alertRect, 24f, 24f, alertBgPaint)
-
+            // Banda compacta en la fila del título: avisa sin tapar la distancia, el tiempo ni los bloques
+            rect.set(pad * 0.5f, h * 0.045f, w - pad * 0.5f, h * 0.175f)
+            fillPaint.color = Color.parseColor("#E11D2E")
+            canvas.drawRoundRect(rect, h * 0.03f, h * 0.03f, fillPaint)
             alertStrokePaint.color = Color.WHITE
-            alertStrokePaint.style = Paint.Style.STROKE
-            alertStrokePaint.strokeWidth = 6f
-            canvas.drawRoundRect(alertRect, 24f, 24f, alertStrokePaint)
+            alertStrokePaint.strokeWidth = h * 0.008f
+            canvas.drawRoundRect(rect, h * 0.03f, h * 0.03f, alertStrokePaint)
 
             textPaint.color = Color.WHITE
-            textPaint.textSize = (h * 0.14f).coerceAtLeast(26f)
-            canvas.drawText(context.getString(R.string.alert_attack), centerX, h * 0.42f, textPaint)
-
-            labelPaint.color = Color.WHITE
-            labelPaint.textSize = (h * 0.075f).coerceAtLeast(14f)
-            canvas.drawText(context.getString(R.string.alert_attack_sub), centerX, h * 0.54f, labelPaint)
+            val alertText = context.getString(R.string.alert_attack) + "  ·  " + context.getString(R.string.alert_attack_sub)
+            drawFitted(canvas, alertText, textPaint, w / 2f, rect.centerY() + h * 0.03f, h * 0.085f, w - 2 * pad, Paint.Align.CENTER)
         }
+    }
+
+    private companion object {
+        val BG = Color.parseColor("#0D0F12")
+        val MUTED = Color.parseColor("#8B94A1")
+        val DIVIDER = Color.parseColor("#2A2F36")
     }
 }

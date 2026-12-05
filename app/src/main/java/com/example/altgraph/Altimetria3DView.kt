@@ -876,7 +876,7 @@ class Altimetria3DView @JvmOverloads constructor(
         showSurfaceTextures: Boolean = false,
         routeTotalLength: Double = 0.0,
         panButtonsPosition: String = "bottom",
-        beaconColor: Int = 0xFF38BDF8.toInt(),
+        beaconColor: Int = AppPreferences.BEACON_BLUE,
         beaconSize: String = "medium",
         beaconShape: String = "circle",
         gridOffsetMeters: Double = 0.0
@@ -1992,6 +1992,8 @@ class Altimetria3DView @JvmOverloads constructor(
                 } else if (useRuns) mergedRuns else (0 until totalMicroSamples - 1).map { it..it }
                 // Centros de las etiquetas ya dibujadas: sirven para detectar bloques que se quedaron sin pendiente media
                 val drawnCenters = ArrayList<Float>()
+                class PendingLabel(val a: Int, val b: Int, val g: Float, val cx: Float, val w: Float, val topY: Float, val colH: Float)
+                val pendingLabels = ArrayList<PendingLabel>()
                 for (grp in groups) {
                     val a = grp.first
                     val b = (grp.last + 1).coerceAtMost(totalMicroSamples - 1)
@@ -2008,22 +2010,38 @@ class Altimetria3DView @JvmOverloads constructor(
                     val rightX = if (useRuns) minOf(xFront[b], baseEndX) else xFront[b]
                     val groupW = abs(rightX - leftX)
                     if (useRuns && groupW < 28f) continue
-                    val colMidX = (leftX + rightX) / 2f
                     var sumY = 0f
                     for (k in a..b) sumY += yFront[k]
                     val colTopY = sumY / (b - a + 1)
-                    val colH = baseGroundY - colTopY
+                    pendingLabels.add(PendingLabel(a, b, g, (leftX + rightX) / 2f, groupW, colTopY, baseGroundY - colTopY))
+                }
 
-                    val pctStr = if (roundGradeLabels) wholePct(g) else if (groupW >= 52f) {
+                // Cada etiqueta puede crecer más allá de su tramo hasta el hueco libre hasta sus vecinas (y los bordes del
+                // gráfico): con pocos porcentajes en pantalla salen todo lo grandes que permite la escala
+                for ((i, p) in pendingLabels.withIndex()) {
+                    val toPrev = if (i > 0) p.cx - pendingLabels[i - 1].cx else Float.MAX_VALUE
+                    val toNext = if (i < pendingLabels.size - 1) pendingLabels[i + 1].cx - p.cx else Float.MAX_VALUE
+                    val toEdge = 2f * minOf(p.cx - startX, baseEndX - p.cx)
+                    val freeW = minOf(minOf(toPrev, toNext), toEdge) - 6f
+                    val slotW = maxOf(p.w, freeW).coerceAtMost(p.w * 3f)
+                    val a = p.a
+                    val b = p.b
+                    val g = p.g
+                    val colMidX = p.cx
+                    val colTopY = p.topY
+                    val colH = p.colH
+
+                    val pctStr = if (roundGradeLabels) wholePct(g) else if (slotW >= 52f) {
                         if (abs(g - g.roundToInt()) < 0.15f) "%.0f%%".format(g) else "%.1f%%".format(g)
                     } else {
                         "%.0f%%".format(g)
                     }
 
-                    // Con zoom el bloque se ensancha: el recuadro crece con él (sin pasar de ~30% del ancho del bloque)
-                    val maxFont = if (avgPerBlock) maxOf(28f, minOf(groupW * 0.45f, ((h * 0.14f) * fontScale).coerceIn(28f, 72f)))
-                        else maxOf(24f, minOf(groupW * 0.30f, ((h * 0.09f) * fontScale).coerceIn(24f, 48f)))
-                    val calcFontSize = (groupW * (if (avgPerBlock) 0.50f else 0.40f) * fontScale).coerceIn(14f, maxFont)
+                    // Con zoom el bloque se ensancha: la etiqueta crece hasta ocupar casi todo su hueco; después
+                    // fitLabelInside la reduce lo justo para que quepa dentro del perfil (ancho y altura libre)
+                    val maxFont = if (avgPerBlock) maxOf(28f, minOf(slotW * 0.45f, ((h * 0.14f) * fontScale).coerceIn(28f, 72f)))
+                        else maxOf(24f, minOf(slotW * 0.50f, ((h * 0.13f) * fontScale).coerceIn(28f, 64f)))
+                    val calcFontSize = (slotW * (if (avgPerBlock) 0.50f else 0.60f) * fontScale).coerceIn(14f, maxFont)
                     percentTextPaint.textSize = calcFontSize
 
                     val isInsideBlock = colH >= (calcFontSize * 2.2f)
@@ -2033,13 +2051,14 @@ class Altimetria3DView @JvmOverloads constructor(
                     } else {
                         colTopY - (calcFontSize * 0.85f)
                     }
-                    // Que la etiqueta no se salga del perfil: se reduce o se recoloca para que quepa
-                    fitLabelInside(xFront, yFront, a, b, colMidX, baseGroundY, pctStr, calcFontSize, groupW - 4f, centerY)?.let {
+                    // Que la etiqueta no se salga del perfil: se reduce o se recoloca para que quepa. Con una etiqueta más
+                    // ancha que su tramo se mira el perfil en todo su ancho, no solo el del tramo
+                    val wide = slotW > p.w + 1f
+                    fitLabelInside(xFront, yFront, if (wide) 0 else a, if (wide) totalMicroSamples - 1 else b, colMidX, baseGroundY, pctStr, calcFontSize, slotW - 4f, centerY)?.let {
                         labelSize = it.fontSize
                         centerY = it.centerY
                     }
 
-                    val textW = percentTextPaint.measureText(pctStr)
                     val padX = (labelSize * 0.26f).coerceIn(4f, 14f)
                     val padY = (labelSize * 0.18f).coerceIn(3f, 10f)
                     labelGrade = g
@@ -2074,7 +2093,7 @@ class Altimetria3DView @JvmOverloads constructor(
                         for (q in s..e) sumY += yFront[q]
                         val topY = sumY / (e - s + 1)
                         val colH = baseGroundY - topY
-                        val fontSz = (wBlk * 0.30f * fontScale).coerceIn(14f, ((h * 0.07f) * fontScale).coerceIn(20f, 34f))
+                        val fontSz = (wBlk * 0.55f * fontScale).coerceIn(14f, ((h * 0.11f) * fontScale).coerceIn(24f, 52f))
                         percentTextPaint.textSize = fontSz
                         var labelSize = fontSz
                         var centerY = if (colH >= fontSz * 2.2f) topY + colH * 0.5f else topY - fontSz * 0.85f
@@ -2243,7 +2262,13 @@ class Altimetria3DView @JvmOverloads constructor(
                 }
                 // El número llena el círculo; "HC" y textos largos se ajustan
                 poiBadgeTextPaint.textSize = badgeTextBase * (if (badgeText.length > 2) 0.85f else 1.05f)
-                canvas.drawText(badgeText, px, badgeCenterY + poiBadgeTextPaint.textSize * 0.35f, poiBadgeTextPaint)
+                if (badgeText == "○") {
+                    // Rotonda del Horizonte Táctico: anillo dibujado como forma (no depende de la tipografía)
+                    val ring = Paint(poiBadgeTextPaint).apply { style = Paint.Style.STROKE; strokeWidth = badgeRadius * 0.22f }
+                    canvas.drawCircle(px, badgeCenterY, badgeRadius * 0.48f, ring)
+                } else {
+                    canvas.drawText(badgeText, px, badgeCenterY + poiBadgeTextPaint.textSize * 0.35f, poiBadgeTextPaint)
+                }
 
                 poiLabelPaint.textSize = ((h * 0.048f) * fontScale).coerceIn(11f, fsHi(17f))
                 // En las cimas solo el nombre: se quita la cota que el SDK añade al final (p. ej. "CIMA: Pto. Cruz Chiquita 205m")
