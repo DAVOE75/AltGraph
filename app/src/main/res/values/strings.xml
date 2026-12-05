@@ -193,7 +193,11 @@ Terrain files: %3$d (%4$d MB)
     <string name="gauge_sec_design">Gauge design</string>
     <string name="gauge_sec_fields">Bottom fields</string>
     <string name="gauge_min">Route min</string>
-    <string name="gauge_show_minmax">Min. and Max. gradient of the ride (Effort zones design)</string>
+    <string name="gauge_show_minmax">Under the figure (Effort zones / max-min design)</string>
+    <string name="gauge_under_zone">Effort zone (name and range)</string>
+    <string name="gauge_under_minmax">Min. and max. gradient of the route</string>
+    <string name="gauge_under_both">Zone + min. and max. gradient</string>
+    <string name="gauge_under_none">Nothing</string>
     <string name="gauge_max">Route max</string>
     <string name="setting_strategist_total">Strategist: total distance ("Next X")</string>
     <string name="setting_strategist_total_desc">Auto uses the number of blocks × block size. With a fixed distance, the number of blocks is that distance divided by the block size.</string>
@@ -203,7 +207,7 @@ Terrain files: %3$d (%4$d MB)
     <string name="gauge_style_compass">Compass ring</string>
     <string name="gauge_style_thermo">Vertical thermometer</string>
     <string name="gauge_style_profile">Live profile</string>
-    <string name="gauge_style_zones">Effort zones</string>
+    <string name="gauge_style_zones">Effort zones / max-min gradients</string>
     <string name="gauge_style_trend">Arc with trend arrow</string>
     <string name="gauge_style_bar">Horizontal bar</string>
     <string name="gauge_style_level">Bubble level</string>

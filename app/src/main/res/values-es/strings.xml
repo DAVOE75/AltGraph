@@ -192,7 +192,11 @@ Archivos de terreno: %3$d (%4$d MB)
     <string name="gauge_sec_design">Diseño del reloj</string>
     <string name="gauge_sec_fields">Campos inferiores</string>
     <string name="gauge_min">Mín. ruta</string>
-    <string name="gauge_show_minmax">Pendiente mín. y máx. de la salida (diseño Zonas de esfuerzo)</string>
+    <string name="gauge_show_minmax">Bajo la cifra (diseño Zonas de esfuerzo / máx. y mín.)</string>
+    <string name="gauge_under_zone">Zona de esfuerzo (nombre y rango)</string>
+    <string name="gauge_under_minmax">Pendiente mín. y máx. de la ruta</string>
+    <string name="gauge_under_both">Zona + pendiente mín. y máx.</string>
+    <string name="gauge_under_none">Nada</string>
     <string name="gauge_max">Máx. ruta</string>
     <string name="setting_strategist_total">Estratega: distancia total («Próximos X»)</string>
     <string name="setting_strategist_total_desc">Auto usa nº de bloques × tamaño del bloque. Con una distancia fija, el nº de bloques sale de dividirla por el tamaño del bloque.</string>
@@ -202,7 +206,7 @@ Archivos de terreno: %3$d (%4$d MB)
     <string name="gauge_style_compass">Anillo brújula</string>
     <string name="gauge_style_thermo">Termómetro vertical</string>
     <string name="gauge_style_profile">Perfil en vivo</string>
-    <string name="gauge_style_zones">Zonas de esfuerzo</string>
+    <string name="gauge_style_zones">Zonas de esfuerzo / pendientes máx. y mín.</string>
     <string name="gauge_style_trend">Arco con flecha de tendencia</string>
     <string name="gauge_style_bar">Barra horizontal</string>
     <string name="gauge_style_level">Nivel de burbuja</string>

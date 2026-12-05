@@ -176,7 +176,11 @@ File del terreno: %3$d (%4$d MB)
     <string name="gauge_sec_design">Design del quadrante</string>
     <string name="gauge_sec_fields">Campi inferiori</string>
     <string name="gauge_min">Min. percorso</string>
-    <string name="gauge_show_minmax">Pendenza min. e max. dell\'uscita (design Zone di sforzo)</string>
+    <string name="gauge_show_minmax">Sotto la cifra (design Zone di sforzo / max. e min.)</string>
+    <string name="gauge_under_zone">Zona di sforzo (nome e intervallo)</string>
+    <string name="gauge_under_minmax">Pendenza min. e max. del percorso</string>
+    <string name="gauge_under_both">Zona + pendenza min. e max.</string>
+    <string name="gauge_under_none">Niente</string>
     <string name="gauge_max">Max. percorso</string>
     <string name="setting_strategist_total">Stratega: distanza totale («Prossimi X»)</string>
     <string name="setting_strategist_total_desc">Auto usa numero di blocchi × dimensione del blocco. Con una distanza fissa, il numero di blocchi è la distanza divisa per la dimensione del blocco.</string>
@@ -186,7 +190,7 @@ File del terreno: %3$d (%4$d MB)
     <string name="gauge_style_compass">Anello bussola</string>
     <string name="gauge_style_thermo">Termometro verticale</string>
     <string name="gauge_style_profile">Profilo dal vivo</string>
-    <string name="gauge_style_zones">Zone di sforzo</string>
+    <string name="gauge_style_zones">Zone di sforzo / pendenze max. e min.</string>
     <string name="gauge_style_trend">Arco con freccia di tendenza</string>
     <string name="gauge_style_bar">Barra orizzontale</string>
     <string name="gauge_style_level">Livella a bolla</string>

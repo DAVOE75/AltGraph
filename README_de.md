@@ -14,19 +14,24 @@ Es revolutioniert die Radsport-Höhenmessung durch eine **Suite von 7 3D-Höhenv
 ## VERSION 3.0.53: NEIGUNGSMESSER, NEUER STRATEGE UND SCHLAUERES 5-m-GELÄNDE
 
 <p align="center">
- <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Höhenstratege und Neigungsmesser" width="320" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Höhenstratege und Neigungsmesser" width="300" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_b.png" alt="Höhenstratege mit dem Doppelbogen-Neigungsmesser" width="300" />
 </p>
 
 ### Neigungsmesser (neues ELITE-Feld)
 
 Eine Anzeige für die aktuelle Steigung, wie ein Tacho im Auto, nur für die Neigung. Füge das Feld **Neigungsmesser** einem Fahrprofil hinzu und richte es unter **ELITE > Neigungsmesser** ein:
 
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_styles.png" alt="Die 15 Designs des Neigungsmessers" width="640" />
+</p>
+
 - **15 Designs**, jedes mit Vorschaubild in der Auswahl: Bogen, Halbkreis, offener Ring, Blöcke, dünner Bogen, ohne Nadel, fast geschlossener Kreis, Doppelbogen (Durchschnitt + aktuell), Kompassring, vertikales Thermometer, Live-Profil, Belastungszonen, Bogen mit Trendpfeil, horizontale Leiste und Wasserwaage.
 - **Skala**: komplett (-20 % bis +20 %), nur Anstiege (0 % bis 30 %), gemischt (-10 % bis +25 %) oder eigene Werte mit Von/Bis. Die Farben verteilen sich im Verhältnis zum Bereich, mit intensivem Rot von 17 % bis 25 % und Schwarz darüber.
 - **Skalenstriche** alle 1 %, 5 % und 10 %. Die Zahlen können alle oder nur Minimum, 0 und Maximum sein.
 - **Drei konfigurierbare Felder** darunter: aktuelle, durchschnittliche und maximale Steigung, Höhe, Anstieg, Abstieg, Strecke, Geschwindigkeit, Durchschnittsgeschwindigkeit, Leistung, Puls und Kadenz, jeweils mit eigenem Symbol.
 - Die Farben folgen deinem Farbschema, die Schrift dem Tab Stil, und das „%“ ist klein und hochgestellt, wie im 3D-Diagramm.
-- Design **Belastungszonen**: unter der Zahl die niedrigste und höchste Steigung der Fahrt bisher (abschaltbar).
+- Design **Belastungszonen / max.-min. Steigung**: unter der Zahl kannst du die aktuelle Belastungszone (Name und Bereich), die niedrigste und höchste Steigung der Route bisher, beides oder nichts anzeigen.
 - Liefert der Karoo keine Steigung (z. B. ein Simulator mit fester Höhe), nutzt die Anzeige die Steigung der geladenen Route.
 
 ### Höhenstratege, neu gestaltet

@@ -22,19 +22,24 @@ Revoluciona el concepto tradicional de altimetría ciclista incorporando una **S
 ## VERSIÓN 3.0.53: CLINÓMETRO, ESTRATEGA RENOVADO Y TERRENO DE 5 m MÁS INTELIGENTE
 
 <p align="center">
- <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Estratega de altimetría y Clinómetro" width="320" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Estratega de altimetría y Clinómetro" width="300" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_b.png" alt="Estratega de altimetría con el Clinómetro de doble arco" width="300" />
 </p>
 
 ### Clinómetro (nuevo campo ELITE)
 
 Un reloj para la pendiente actual, como un velocímetro de coche pero de inclinación. Añade el campo **Clinómetro** a un perfil de ruta y configúralo en **ELITE > Clinómetro**:
 
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_styles.png" alt="Los 15 diseños del Clinómetro" width="640" />
+</p>
+
 - **15 diseños**, cada uno con su miniatura en el selector: arco, semicírculo, anillo abierto, bloques, arco fino, sin aguja, círculo casi cerrado, doble arco (media + actual), anillo brújula, termómetro vertical, perfil en vivo, zonas de esfuerzo, arco con flecha de tendencia, barra horizontal y nivel de burbuja.
 - **Escala**: completa (-20 % a +20 %), solo subidas (0 % a 30 %), mixta (-10 % a +25 %) o la tuya con Desde/Hasta. Los colores se reparten en proporción al rango, con rojo intenso del 17 % al 25 % y negro a partir de ahí.
 - **Marcas** de 1 en 1, de 5 en 5 y de 10 en 10. Los números pueden verse todos o solo mínimo, 0 y máximo.
 - **Tres campos configurables** debajo: pendiente actual, media y máxima, altitud, desnivel positivo y negativo, distancia, velocidad, velocidad media, potencia, pulso y cadencia, cada uno con su icono.
 - Los colores siguen tu esquema de color, la tipografía sigue la pestaña Estilo y el "%" va pequeño y elevado, como en la gráfica 3D.
-- Diseño **Zonas de esfuerzo**: bajo la cifra, la pendiente más baja y más alta de la salida hasta ahora (se puede desactivar).
+- Diseño **Zonas de esfuerzo / pendientes máx. y mín.**: bajo la cifra puedes mostrar la zona de esfuerzo actual (nombre y rango), la pendiente más baja y más alta de la ruta hasta ahora, ambas, o nada.
 - Si el Karoo no da pendiente (por ejemplo un simulador con altitud fija), el reloj usa la pendiente de la ruta cargada.
 
 ### Estratega de altimetría, renovado

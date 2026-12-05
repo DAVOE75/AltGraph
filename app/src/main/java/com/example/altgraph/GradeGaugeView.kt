@@ -29,7 +29,7 @@ class GradeGaugeView(context: Context) : View(context) {
     private var avgGrade = Double.NaN
     private var maxGrade = Double.NaN
     private var minGrade = Double.NaN
-    private var showMinMax = true
+    private var underMode = UNDER_MINMAX
     private var history: List<Float> = emptyList()
     private var customMin = -20.0
     private var customMax = 20.0
@@ -44,8 +44,8 @@ class GradeGaugeView(context: Context) : View(context) {
     private val oval = RectF()
     private val needle = Path()
 
-    fun update(newGrade: Double, newSlots: List<Slot>, scale: Float, newStyle: Int, dial: Boolean, centerValue: Boolean, newScaleMode: Int, from: Int = -20, to: Int = 20, numbers: Boolean = true, avg: Double = Double.NaN, recent: List<Float> = emptyList(), maxG: Double = Double.NaN, minG: Double = Double.NaN, minMax: Boolean = true) {
-        showMinMax = minMax
+    fun update(newGrade: Double, newSlots: List<Slot>, scale: Float, newStyle: Int, dial: Boolean, centerValue: Boolean, newScaleMode: Int, from: Int = -20, to: Int = 20, numbers: Boolean = true, avg: Double = Double.NaN, recent: List<Float> = emptyList(), maxG: Double = Double.NaN,     minG: Double = Double.NaN, under: Int = UNDER_MINMAX) {
+            underMode = under
         minGrade = minG
         history = recent
         maxGrade = maxG
@@ -225,22 +225,37 @@ class GradeGaugeView(context: Context) : View(context) {
                 drawNumberPct(canvas, gradeTxt, cx, gradeBase, numSize, Paint.Align.CENTER)
                 textPaint.textSize = numSize
                 val numW = textPaint.measureText(gradeTxt) + numSize * 0.5f
-                if (style == STYLE_ZONES && showMinMax) {
-                    // Pendiente más baja y más alta de la salida, a cada lado bajo la cifra, con el color de cada una
-                    val lo = if (minGrade.isNaN()) 0.0 else minGrade
-                    val hi = if (maxGrade.isNaN()) 0.0 else maxGrade
-                    textPaint.textSize = r * 0.17f
+                if (style == STYLE_ZONES && underMode != UNDER_NONE) {
+                    val showZone = underMode == UNDER_ZONE || underMode == UNDER_BOTH
+                    val showMinMax = underMode == UNDER_MINMAX || underMode == UNDER_BOTH
                     textPaint.textAlign = Paint.Align.CENTER
                     val ly = gradeBase + r * 0.2f
-                    textPaint.color = GradeColorScale.getTelemetryColor(lo)
-                    canvas.drawText("%.1f%%".format(lo), cx - r * 0.36f, ly, textPaint)
-                    textPaint.color = GradeColorScale.getTelemetryColor(hi)
-                    canvas.drawText("%.1f%%".format(hi), cx + r * 0.36f, ly, textPaint)
-                    // Etiquetas pequeñas bajo cada dato
-                    textPaint.color = MUTED_TEXT
-                    textPaint.textSize = r * 0.11f
-                    canvas.drawText(context.getString(R.string.gauge_min), cx - r * 0.36f, ly + r * 0.14f, textPaint)
-                    canvas.drawText(context.getString(R.string.gauge_max), cx + r * 0.36f, ly + r * 0.14f, textPaint)
+                    if (showZone) {
+                        // Zona de esfuerzo actual: su nombre y el rango de pendiente
+                        val zone = GradeZone.fromGrade(grade)
+                        textPaint.color = GradeColorScale.getTelemetryColor(grade)
+                        textPaint.textSize = r * (if (showMinMax) 0.15f else 0.19f)
+                        canvas.drawText(context.getString(zone.labelResId), cx, ly, textPaint)
+                        textPaint.color = MUTED_TEXT
+                        textPaint.textSize = r * 0.12f
+                        canvas.drawText(ZONE_NAMES[zoneOf(grade)] + " %", cx, ly + r * 0.15f, textPaint)
+                    }
+                    if (showMinMax) {
+                        // Pendiente más baja y más alta de la ruta, a cada lado bajo la cifra, con el color de cada una
+                        val lo = if (minGrade.isNaN()) 0.0 else minGrade
+                        val hi = if (maxGrade.isNaN()) 0.0 else maxGrade
+                        val off = if (showZone) 0.58f else 0.36f
+                        textPaint.textSize = r * 0.17f
+                        textPaint.color = GradeColorScale.getTelemetryColor(lo)
+                        canvas.drawText("%.1f%%".format(lo), cx - r * off, ly, textPaint)
+                        textPaint.color = GradeColorScale.getTelemetryColor(hi)
+                        canvas.drawText("%.1f%%".format(hi), cx + r * off, ly, textPaint)
+                        // Etiquetas pequeñas bajo cada dato
+                        textPaint.color = MUTED_TEXT
+                        textPaint.textSize = r * 0.11f
+                        canvas.drawText(context.getString(R.string.gauge_min), cx - r * off, ly + r * 0.14f, textPaint)
+                        canvas.drawText(context.getString(R.string.gauge_max), cx + r * off, ly + r * 0.14f, textPaint)
+                    }
                 }
                 if (style == STYLE_TREND) drawTrend(canvas, cx + numW / 2f + r * 0.2f, gradeBase - r * 0.17f, r * 0.14f)
             }
@@ -627,7 +642,7 @@ class GradeGaugeView(context: Context) : View(context) {
         fun preview(context: Context, style: Int, grade: Double, wPx: Int, hPx: Int): android.graphics.Bitmap {
             val v = GradeGaugeView(context)
             v.update(grade, emptyList(), 1f, style, true, true, SCALE_FULL, avg = grade * 0.55,
-                recent = List(60) { (grade * 0.8 + 4.0 * sin(it / 5.0)).toFloat() }, maxG = grade * 1.5)
+                recent = List(60) { (grade * 0.8 + 4.0 * sin(it / 5.0)).toFloat() }, maxG = grade * 1.5, minG = -grade * 0.7)
             v.measure(MeasureSpec.makeMeasureSpec(wPx, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(hPx, MeasureSpec.EXACTLY))
             v.layout(0, 0, wPx, hPx)
             val bmp = android.graphics.Bitmap.createBitmap(wPx, hPx, android.graphics.Bitmap.Config.ARGB_8888)
@@ -656,6 +671,12 @@ class GradeGaugeView(context: Context) : View(context) {
         const val STYLE_BAR = 13
         const val STYLE_LEVEL = 14
         const val STYLE_COUNT = 15
+
+        // Dato bajo la cifra del diseño de zonas: zona, pendientes mín./máx., ambos o nada
+        const val UNDER_ZONE = 0
+        const val UNDER_MINMAX = 1
+        const val UNDER_BOTH = 2
+        const val UNDER_NONE = 3
 
         private val ZONE_EDGES = doubleArrayOf(-5.0, 0.0, 3.0, 5.0, 8.0, 10.0, 13.0, 17.0)
         private val ZONE_NAMES = arrayOf("< -5", "-5 / 0", "0 / 3", "3 / 5", "5 / 8", "8 / 10", "10 / 13", "13 / 17", "> 17")

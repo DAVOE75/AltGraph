@@ -176,7 +176,11 @@ Gel?ndedateien: %3$d (%4$d MB)
     <string name="gauge_sec_design">Design der Anzeige</string>
     <string name="gauge_sec_fields">Untere Felder</string>
     <string name="gauge_min">Min. Route</string>
-    <string name="gauge_show_minmax">Min. und Max. Steigung der Fahrt (Design Belastungszonen)</string>
+    <string name="gauge_show_minmax">Unter der Zahl (Design Belastungszonen / Max.-Min.)</string>
+    <string name="gauge_under_zone">Belastungszone (Name und Bereich)</string>
+    <string name="gauge_under_minmax">Min. und Max. Steigung der Route</string>
+    <string name="gauge_under_both">Zone + Min. und Max. Steigung</string>
+    <string name="gauge_under_none">Nichts</string>
     <string name="gauge_max">Max. Route</string>
     <string name="setting_strategist_total">Stratege: Gesamtstrecke („Nächste X“)</string>
     <string name="setting_strategist_total_desc">Auto nutzt Blockanzahl × Blockgröße. Bei fester Strecke ergibt sich die Blockanzahl aus Strecke geteilt durch Blockgröße.</string>
@@ -186,7 +190,7 @@ Gel?ndedateien: %3$d (%4$d MB)
     <string name="gauge_style_compass">Kompassring</string>
     <string name="gauge_style_thermo">Vertikales Thermometer</string>
     <string name="gauge_style_profile">Live-Profil</string>
-    <string name="gauge_style_zones">Belastungszonen</string>
+    <string name="gauge_style_zones">Belastungszonen / max.-min. Steigung</string>
     <string name="gauge_style_trend">Bogen mit Trendpfeil</string>
     <string name="gauge_style_bar">Horizontale Leiste</string>
     <string name="gauge_style_level">Wasserwaage</string>

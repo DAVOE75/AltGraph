@@ -176,7 +176,11 @@ Ficheiros de terreno: %3$d (%4$d MB)
     <string name="gauge_sec_design">Design do relógio</string>
     <string name="gauge_sec_fields">Campos inferiores</string>
     <string name="gauge_min">Mín. rota</string>
-    <string name="gauge_show_minmax">Inclinação mín. e máx. da saída (design Zonas de esforço)</string>
+    <string name="gauge_show_minmax">Sob o valor (design Zonas de esforço / máx. e mín.)</string>
+    <string name="gauge_under_zone">Zona de esforço (nome e intervalo)</string>
+    <string name="gauge_under_minmax">Inclinação mín. e máx. da rota</string>
+    <string name="gauge_under_both">Zona + inclinação mín. e máx.</string>
+    <string name="gauge_under_none">Nada</string>
     <string name="gauge_max">Máx. rota</string>
     <string name="setting_strategist_total">Estrategista: distância total («Próximos X»)</string>
     <string name="setting_strategist_total_desc">Auto usa nº de blocos × tamanho do bloco. Com uma distância fixa, o nº de blocos resulta de a dividir pelo tamanho do bloco.</string>
@@ -186,7 +190,7 @@ Ficheiros de terreno: %3$d (%4$d MB)
     <string name="gauge_style_compass">Anel bússola</string>
     <string name="gauge_style_thermo">Termómetro vertical</string>
     <string name="gauge_style_profile">Perfil ao vivo</string>
-    <string name="gauge_style_zones">Zonas de esforço</string>
+    <string name="gauge_style_zones">Zonas de esforço / inclinações máx. e mín.</string>
     <string name="gauge_style_trend">Arco com seta de tendência</string>
     <string name="gauge_style_bar">Barra horizontal</string>
     <string name="gauge_style_level">Nível de bolha</string>

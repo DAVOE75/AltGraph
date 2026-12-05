@@ -14,19 +14,24 @@ Rivoluziona il concetto tradizionale di altimetria ciclistica integrando una **S
 ## VERSIONE 3.0.53: CLINOMETRO, STRATEGA RINNOVATO E TERRENO DA 5 m PIÙ INTELLIGENTE
 
 <p align="center">
- <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Stratega altimetrico e Clinometro" width="320" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Stratega altimetrico e Clinometro" width="300" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_b.png" alt="Stratega altimetrico con il Clinometro a doppio arco" width="300" />
 </p>
 
 ### Clinometro (nuovo campo ELITE)
 
 Un quadrante per la pendenza attuale, come il tachimetro di un'auto ma per l'inclinazione. Aggiungi il campo **Clinometro** a un profilo di giro e configuralo in **ELITE > Clinometro**:
 
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_styles.png" alt="I 15 design del Clinometro" width="640" />
+</p>
+
 - **15 design**, ciascuno con la sua miniatura nel selettore: arco, semicerchio, anello aperto, blocchi, arco sottile, senza lancetta, cerchio quasi chiuso, doppio arco (media + attuale), anello bussola, termometro verticale, profilo dal vivo, zone di sforzo, arco con freccia di tendenza, barra orizzontale e livella a bolla.
 - **Scala**: completa (-20 % a +20 %), solo salite (0 % a 30 %), mista (-10 % a +25 %) o la tua con Da/A. I colori si distribuiscono in proporzione all'intervallo, con rosso intenso dal 17 % al 25 % e nero oltre.
 - **Tacche** ogni 1 %, 5 % e 10 %. I numeri possono essere tutti o solo minimo, 0 e massimo.
 - **Tre campi configurabili** sotto: pendenza attuale, media e massima, altitudine, dislivello positivo e negativo, distanza, velocità, velocità media, potenza, battito e cadenza, ciascuno con la sua icona.
 - I colori seguono il tuo schema colori, il carattere segue la scheda Stile e il "%" è piccolo e in apice, come nel grafico 3D.
-- Design **Zone di sforzo**: sotto la cifra, la pendenza più bassa e più alta dell'uscita finora (si può disattivare).
+- Design **Zone di sforzo / pendenze max. e min.**: sotto la cifra puoi mostrare la zona di sforzo attuale (nome e intervallo), la pendenza più bassa e più alta del percorso finora, entrambe, o niente.
 - Se il Karoo non fornisce la pendenza (ad esempio un simulatore con altitudine fissa), il quadrante usa la pendenza del percorso caricato.
 
 ### Stratega altimetrico, rinnovato

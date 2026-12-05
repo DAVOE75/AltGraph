@@ -406,9 +406,9 @@ class AppPreferences(context: Context) {
     var gaugeAllNumbers: Boolean
         get() = prefs.getBoolean("gauge_all_numbers", true)
         set(value) = prefs.edit().putBoolean("gauge_all_numbers", value).apply()
-    var gaugeShowMinMax: Boolean
-        get() = prefs.getBoolean("gauge_show_minmax", true)
-        set(value) = prefs.edit().putBoolean("gauge_show_minmax", value).apply()
+    var gaugeUnderMode: Int
+        get() = prefs.getInt("gauge_under_mode", GradeGaugeView.UNDER_MINMAX)
+        set(value) = prefs.edit().putInt("gauge_under_mode", value).apply()
     var gaugeShowDial: Boolean
         get() = prefs.getBoolean("gauge_show_dial", true)
         set(value) = prefs.edit().putBoolean("gauge_show_dial", value).apply()

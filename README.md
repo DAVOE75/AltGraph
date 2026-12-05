@@ -22,19 +22,24 @@ It revolutionizes traditional cycling elevation profiles by featuring a **Suite 
 ## VERSION 3.0.53: CLINOMETER, REDESIGNED STRATEGIST AND SMARTER 5 m TERRAIN
 
 <p align="center">
- <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Altimetry Strategist and Clinometer" width="320" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053.png" alt="Altimetry Strategist and Clinometer" width="300" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_strategist_3053_b.png" alt="Altimetry Strategist with the double arc Clinometer" width="300" />
 </p>
 
 ### Clinometer (new ELITE field)
 
 A gauge for the current gradient, like a car speedometer but for slope. Add the **Clinometer** data field to a ride profile and set it up in **ELITE > Clinometer**:
 
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_styles.png" alt="The 15 Clinometer designs" width="640" />
+</p>
+
 - **15 designs**, each shown with a thumbnail in the selector: arc, half circle, open ring, blocks, thin arc, no needle, near-closed circle, double arc (average + current), compass ring, vertical thermometer, live profile, effort zones, arc with trend arrow, horizontal bar and bubble level.
 - **Scale**: full (-20% to +20%), climbs only (0% to 30%), mixed (-10% to +25%) or your own From/To. Colours are spread in proportion to the range, with intense red from 17% to 25% and black above.
 - **Ticks** every 1%, 5% and 10%. The numbers can be all of them or only the minimum, 0 and the maximum.
 - **Three configurable fields** below: current, average and maximum gradient, altitude, ascent, descent, distance, speed, average speed, power, heart rate and cadence, each with its own icon.
 - Gradient colours follow your colour scheme, the font follows the Style tab, and the "%" is small and raised, as in the 3D chart.
-- **Effort zones** design: the lowest and highest gradient of the ride so far under the figure (can be switched off).
+- **Effort zones / max-min gradients** design: under the figure you can show the current effort zone (name and range), the lowest and highest gradient of the route so far, both, or nothing.
 - If the Karoo gives no gradient (for example a simulator with a fixed altitude), the gauge uses the gradient of the loaded route.
 
 ### Altimetry Strategist, redesigned

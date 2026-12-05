@@ -176,7 +176,11 @@ Fichiers de terrain : %3$d (%4$d Mo)
     <string name="gauge_sec_design">Design du cadran</string>
     <string name="gauge_sec_fields">Champs inférieurs</string>
     <string name="gauge_min">Min. parcours</string>
-    <string name="gauge_show_minmax">Pente min. et max. de la sortie (design Zones d\'effort)</string>
+    <string name="gauge_show_minmax">Sous le chiffre (design Zones d\'effort / max. et min.)</string>
+    <string name="gauge_under_zone">Zone d\'effort (nom et plage)</string>
+    <string name="gauge_under_minmax">Pente min. et max. du parcours</string>
+    <string name="gauge_under_both">Zone + pente min. et max.</string>
+    <string name="gauge_under_none">Rien</string>
     <string name="gauge_max">Max. parcours</string>
     <string name="setting_strategist_total">Stratège : distance totale («Prochains X»)</string>
     <string name="setting_strategist_total_desc">Auto utilise nombre de blocs × taille du bloc. Avec une distance fixe, le nombre de blocs est cette distance divisée par la taille du bloc.</string>
@@ -186,7 +190,7 @@ Fichiers de terrain : %3$d (%4$d Mo)
     <string name="gauge_style_compass">Anneau boussole</string>
     <string name="gauge_style_thermo">Thermomètre vertical</string>
     <string name="gauge_style_profile">Profil en direct</string>
-    <string name="gauge_style_zones">Zones d\'effort</string>
+    <string name="gauge_style_zones">Zones d\'effort / pentes max. et min.</string>
     <string name="gauge_style_trend">Arc avec flèche de tendance</string>
     <string name="gauge_style_bar">Barre horizontale</string>
     <string name="gauge_style_level">Niveau à bulle</string>

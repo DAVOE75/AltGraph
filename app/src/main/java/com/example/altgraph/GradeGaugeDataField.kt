@@ -94,7 +94,7 @@ class GradeGaugeDataField(extension: String) : DataTypeImpl(extension, "grade_ga
                             val slots = listOf(prefs.gaugeStat1, prefs.gaugeStat2, prefs.gaugeStat3)
                                 .filter { it != STAT_NONE }
                                 .map { slotFor(context, it, snap) }
-                            gaugeView.update(smooth, slots, prefs.gaugeTextScale / 100f, prefs.gaugeStyle, prefs.gaugeShowDial, prefs.gaugeShowValue, prefs.gaugeScale, prefs.gaugeFrom, prefs.gaugeTo, prefs.gaugeAllNumbers, rideAvgGrade(snap) ?: Double.NaN, recent.toList(), snap.rideMaxGrade, snap.rideMinGrade, prefs.gaugeShowMinMax)
+                            gaugeView.update(smooth, slots, prefs.gaugeTextScale / 100f, prefs.gaugeStyle, prefs.gaugeShowDial, prefs.gaugeShowValue, prefs.gaugeScale, prefs.gaugeFrom, prefs.gaugeTo, prefs.gaugeAllNumbers, rideAvgGrade(snap) ?: Double.NaN, recent.toList(), snap.rideMaxGrade, snap.rideMinGrade, prefs.gaugeUnderMode)
                             gaugeView.draw(canvas)
                         }
                         val remoteViews = RemoteViews(context.packageName, R.layout.view_remote_graphic)

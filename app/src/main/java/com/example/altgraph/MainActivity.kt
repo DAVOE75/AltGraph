@@ -2399,7 +2399,9 @@ class MainActivity : Activity() {
         gaugeSwitch(gaugeShowCard, R.string.gauge_show_dial, prefs.gaugeShowDial) { prefs.gaugeShowDial = it }
         gaugeSwitch(gaugeShowCard, R.string.gauge_show_value, prefs.gaugeShowValue) { prefs.gaugeShowValue = it }
         gaugeSwitch(gaugeShowCard, R.string.gauge_all_numbers, prefs.gaugeAllNumbers) { prefs.gaugeAllNumbers = it }
-        gaugeSwitch(gaugeShowCard, R.string.gauge_show_minmax, prefs.gaugeShowMinMax) { prefs.gaugeShowMinMax = it }
+        gaugeSpinner(gaugeShowCard, getString(R.string.gauge_show_minmax),
+            listOf(R.string.gauge_under_zone, R.string.gauge_under_minmax, R.string.gauge_under_both, R.string.gauge_under_none).map { getString(it) },
+            prefs.gaugeUnderMode) { prefs.gaugeUnderMode = it }
 
         val gaugeDesignCard = createCardContainer()
         gaugeHeading(gaugeDesignCard, R.string.gauge_sec_design)
