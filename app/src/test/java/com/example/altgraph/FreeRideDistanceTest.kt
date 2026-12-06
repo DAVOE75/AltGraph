@@ -14,6 +14,7 @@ class FreeRideDistanceTest {
     @Test
     fun severalCallsInTheSameSecondDoNotMultiplyDistance() {
         val c = AltimetriaStrategyCalculator()
+        c.updateCurrentLocation(38.0, -0.5) // el recorrido libre solo avanza con GPS reciente
         c.currentSpeed = 10.0
 
         c.calculateStrategy() // primera llamada: 1 s, como antes
@@ -24,5 +25,14 @@ class FreeRideDistanceTest {
         c.calculateStrategy()
         c.calculateStrategy()
         assertEquals(afterFirst, liveDistance(c), 1.0)
+    }
+
+    @Test
+    fun freeRideDoesNotAdvanceWithoutRecentGps() {
+        val c = AltimetriaStrategyCalculator()
+        c.currentSpeed = 10.0 // velocidad vieja, sin ninguna posición GPS
+
+        c.calculateStrategy()
+        assertEquals(0.0, liveDistance(c), 1e-6)
     }
 }

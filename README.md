@@ -19,6 +19,20 @@ It revolutionizes traditional cycling elevation profiles by featuring a **Suite 
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo.png" alt="ALTGRAPH Logo" width="350" />
 </p>
 
+## VERSION 3.0.54: CLINOMETER SECOND ARC, SIDE ARCS, ZONES AND GLOW
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_3054.png" alt="Clinometer with side arcs" width="270" />
+</p>
+
+- **Double arc is now configurable**: the inner arc can show average gradient, speed, power, heart rate or cadence, with optional two needles.
+- **Zones**: heart rate in 5 zones from your max HR and power in 7 zones from your FTP, with the zone shown as "Z3". The speed arc uses tachometer colours (mph if you use imperial units).
+- **Side arcs** for the open ring, near-closed circle and compass ring: pick a data for the left and the right side, each with its own scale, zone colours and a sliding pointer.
+- **Glow**: a soft inner glow in the colour of each zone in all 15 designs, with intensity and radius sliders and a single-colour option.
+- Separate switches to show or hide the scale of the main gauge and of the secondary arcs. White needle with a thin outline in the gradient colour, and the big number is centred on its digits.
+- **Horizon (free ride)**: Strategist blocks use the same gradients as the 3D view and stay anchored while you ride, the route no longer sticks to a straight line or to the previous street, road names change faster, and the Clinometer uses the Horizon gradient when the Karoo reports 0 %.
+- A deactivated route no longer lingers on the map, and the Strategist uses the font chosen in Style.
+
 ## VERSION 3.0.53: CLINOMETER, REDESIGNED STRATEGIST AND SMARTER 5 m TERRAIN
 
 <p align="center">

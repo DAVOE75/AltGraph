@@ -11,6 +11,20 @@ Rivoluziona il concetto tradizionale di altimetria ciclistica integrando una **S
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo-1.png" alt="Logo ALTGRAPH" width="350" />
 </p>
 
+## VERSIONE 3.0.54: SECONDO ARCO DEL CLINOMETRO, ARCHI LATERALI, ZONE E ALONE
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_3054.png" alt="Clinometer with side arcs" width="270" />
+</p>
+
+- **Il doppio arco ora è configurabile**: l'arco interno può mostrare pendenza media, velocità, potenza, frequenza cardiaca o cadenza, con due lancette opzionali.
+- **Zone**: frequenza cardiaca in 5 zone in base alla tua FC max e potenza in 7 zone in base al tuo FTP, con la zona indicata come "Z3". L'arco della velocità usa i colori di un contagiri (mph con unità imperiali).
+- **Archi laterali** per anello aperto, cerchio quasi chiuso e anello bussola: scegli un dato per ogni lato, con scala, colori di zona e puntatore scorrevole propri.
+- **Alone**: un morbido bagliore interno del colore di ogni zona in tutti i 15 design, con cursori di intensità e raggio e opzione a colore unico.
+- Interruttori per mostrare o nascondere la scala del quadrante principale e quella degli archi secondari. Lancetta bianca con bordo sottile del colore della pendenza, e la cifra grande è centrata sulle sue cifre.
+- **Orizzonte (uscita libera)**: i blocchi dello Stratega usano le stesse pendenze del 3D e restano ancorati mentre pedali, il tracciato non resta più su una retta o sulla strada precedente, i nomi delle strade cambiano più in fretta e il clinometro usa la pendenza dell'Orizzonte quando il Karoo indica 0 %.
+- Un percorso disattivato non resta più sulla mappa, e lo Stratega usa il carattere scelto in Stile.
+
 ## VERSIONE 3.0.53: CLINOMETRO, STRATEGA RINNOVATO E TERRENO DA 5 m PIÙ INTELLIGENTE
 
 <p align="center">

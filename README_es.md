@@ -19,6 +19,20 @@ Revoluciona el concepto tradicional de altimetría ciclista incorporando una **S
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo.png" alt="ALTGRAPH Logo" width="350" />
 </p>
 
+## VERSIÓN 3.0.54: SEGUNDO ARCO DEL CLINÓMETRO, ARCOS LATERALES, ZONAS Y DESTELLO
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_3054.png" alt="Clinometer with side arcs" width="270" />
+</p>
+
+- **El doble arco ahora es configurable**: el arco interior puede mostrar pendiente media, velocidad, potencia, frecuencia cardiaca o cadencia, con dos agujas opcionales.
+- **Zonas**: frecuencia cardiaca en 5 zonas según tu FC máxima y potencia en 7 zonas según tu FTP, con la zona indicada como "Z3". El arco de velocidad usa colores de cuentarrevoluciones (mph con unidades imperiales).
+- **Arcos laterales** en el anillo abierto, el círculo casi cerrado y el anillo brújula: elige un dato para cada lado, con su propia escala, colores de zona y un puntero deslizante.
+- **Destello**: un brillo interior suave del color de cada zona en los 15 diseños, con deslizadores de intensidad y radio y opción de un solo color.
+- Interruptores para mostrar u ocultar la escala del reloj principal y la de los arcos secundarios. Aguja blanca con borde fino del color de la pendiente, y la cifra grande se centra sobre sus dígitos.
+- **Horizonte (vista libre)**: los bloques del Estratega usan las mismas pendientes que el 3D y quedan anclados mientras avanzas, la ruta ya no se queda en línea recta ni en la calle anterior, los nombres de calle cambian antes y el clinómetro usa la pendiente del Horizonte cuando Karoo marca 0 %.
+- Una ruta desactivada ya no se queda en el mapa, y el Estratega usa la fuente elegida en Estilo.
+
 ## VERSIÓN 3.0.53: CLINÓMETRO, ESTRATEGA RENOVADO Y TERRENO DE 5 m MÁS INTELIGENTE
 
 <p align="center">

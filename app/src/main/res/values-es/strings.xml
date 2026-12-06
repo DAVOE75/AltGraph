@@ -172,7 +172,7 @@ Archivos de terreno: %3$d (%4$d MB)
     <string name="gauge_lbl_speed">Velocidad</string>
     <string name="gauge_lbl_avg_speed">Vel. media</string>
     <string name="gauge_lbl_power">Potencia</string>
-    <string name="gauge_lbl_hr">Pulso</string>
+    <string name="gauge_lbl_hr">Frec. cardiaca</string>
     <string name="gauge_lbl_cadence">Cadencia</string>
     <string name="gauge_card_title">Clinómetro</string>
     <string name="gauge_card_desc">Campo con el velocímetro de pendiente. Los colores siguen el esquema de color y la tipografía la pestaña Estilo.</string>
@@ -180,7 +180,7 @@ Archivos de terreno: %3$d (%4$d MB)
     <string name="gauge_text_size">Tamaño del texto</string>
     <string name="grp_gauge">Clinómetro</string>
     <string name="gauge_show_dial">Mostrar el reloj</string>
-    <string name="gauge_show_value">Mostrar la pendiente en el centro</string>
+    <string name="gauge_show_value">Mostrar dato numérico</string>
     <string name="gauge_style">Diseño del reloj</string>
     <string name="gauge_style_arc">Arco</string>
     <string name="gauge_style_half">Semicírculo</string>
@@ -192,7 +192,7 @@ Archivos de terreno: %3$d (%4$d MB)
     <string name="gauge_sec_design">Diseño del reloj</string>
     <string name="gauge_sec_fields">Campos inferiores</string>
     <string name="gauge_min">Mín. ruta</string>
-    <string name="gauge_show_minmax">Bajo la cifra (diseño Zonas de esfuerzo / máx. y mín.)</string>
+    <string name="gauge_show_minmax">Bajo el dato numérico (diseño Zonas de esfuerzo / máx. y mín.)</string>
     <string name="gauge_under_zone">Zona de esfuerzo (nombre y rango)</string>
     <string name="gauge_under_minmax">Pendiente mín. y máx. de la ruta</string>
     <string name="gauge_under_both">Zona + pendiente mín. y máx.</string>
@@ -202,7 +202,7 @@ Archivos de terreno: %3$d (%4$d MB)
     <string name="setting_strategist_total_desc">Auto usa nº de bloques × tamaño del bloque. Con una distancia fija, el nº de bloques sale de dividirla por el tamaño del bloque.</string>
     <string name="gauge_style_sweep">Sin aguja (brilla hacia delante)</string>
     <string name="gauge_style_circle">Círculo casi cerrado</string>
-    <string name="gauge_style_dual">Doble arco (media + actual)</string>
+    <string name="gauge_style_dual">Doble arco (configurable)</string>
     <string name="gauge_style_compass">Anillo brújula</string>
     <string name="gauge_style_thermo">Termómetro vertical</string>
     <string name="gauge_style_profile">Perfil en vivo</string>
@@ -750,4 +750,19 @@ Archivos de terreno: %3$d (%4$d MB)
     <string name="grp_profile_tv">Perfil TV y puertos</string>
     <string name="grp_power_pacing">Potencia y ritmo</string>
     <string name="grp_voice">Copiloto de voz</string>
+    <string name="gauge_dual_title">Doble arco: dato del arco interior</string>
+    <string name="gauge_dual_avg">Pendiente media</string>
+    <string name="gauge_dual_speed">Velocidad actual</string>
+    <string name="gauge_dual_power">Potencia (según FTP)</string>
+    <string name="gauge_dual_hr">Frecuencia cardiaca (según FC máx.)</string>
+    <string name="gauge_dual_cadence">Cadencia</string>
+    <string name="gauge_dual_needles">Mostrar dos agujas (exterior: pendiente, interior: dato elegido)</string>
+    <string name="gauge_glow_whole">Destello del color del valor actual (apagado: por zonas)</string>
+    <string name="gauge_side_left">Arco lateral izquierdo</string>
+    <string name="gauge_side_right">Arco lateral derecho</string>
+    <string name="gauge_side_none">Ninguno</string>
+    <string name="gauge_glow_intensity">Intensidad del destello</string>
+    <string name="gauge_glow_radius">Radio del destello (100 % rellena todo el reloj)</string>
+    <string name="gauge_scale_main">Mostrar escala del inclinómetro (centro)</string>
+    <string name="gauge_scale_side">Mostrar escala de los arcos secundarios (laterales y arco interior)</string>
 </resources>

@@ -11,6 +11,20 @@ Es revolutioniert die Radsport-Höhenmessung durch eine **Suite von 7 3D-Höhenv
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo-1.png" alt="ALTGRAPH Logo" width="350" />
 </p>
 
+## VERSION 3.0.54: ZWEITER BOGEN DES NEIGUNGSMESSERS, SEITENBÖGEN, ZONEN UND LEUCHTEN
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_3054.png" alt="Clinometer with side arcs" width="270" />
+</p>
+
+- **Der Doppelbogen ist jetzt konfigurierbar**: Der innere Bogen zeigt durchschnittliche Steigung, Geschwindigkeit, Leistung, Herzfrequenz oder Trittfrequenz, optional mit zwei Zeigern.
+- **Zonen**: Herzfrequenz in 5 Zonen nach Ihrer Max-HF und Leistung in 7 Zonen nach Ihrer FTP, die Zone wird als "Z3" angezeigt. Der Geschwindigkeitsbogen nutzt Drehzahlmesser-Farben (mph bei imperialen Einheiten).
+- **Seitenbögen** für offenen Ring, fast geschlossenen Kreis und Kompassring: Wählen Sie links und rechts je ein Datum, mit eigener Skala, Zonenfarben und gleitendem Zeiger.
+- **Leuchten**: ein weiches inneres Leuchten in der Farbe der jeweiligen Zone in allen 15 Designs, mit Reglern für Intensität und Radius und einer Einfarb-Option.
+- Eigene Schalter zum Ein- und Ausblenden der Skala des Hauptinstruments und der Nebenbögen. Weißer Zeiger mit feinem Rand in der Steigungsfarbe, die große Zahl wird auf ihre Ziffern zentriert.
+- **Horizont (freie Fahrt)**: Die Strategie-Blöcke nutzen dieselben Steigungen wie die 3D-Ansicht und bleiben beim Fahren verankert, die Strecke bleibt nicht mehr auf einer Geraden oder der vorherigen Straße, Straßennamen wechseln schneller, und der Neigungsmesser nutzt die Horizont-Steigung, wenn Karoo 0 % meldet.
+- Eine deaktivierte Route bleibt nicht mehr auf der Karte, und der Stratege nutzt die unter Stil gewählte Schrift.
+
 ## VERSION 3.0.53: NEIGUNGSMESSER, NEUER STRATEGE UND SCHLAUERES 5-m-GELÄNDE
 
 <p align="center">

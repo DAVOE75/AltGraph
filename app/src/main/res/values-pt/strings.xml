@@ -156,7 +156,7 @@ Ficheiros de terreno: %3$d (%4$d MB)
     <string name="gauge_lbl_speed">Velocidade</string>
     <string name="gauge_lbl_avg_speed">Vel. média</string>
     <string name="gauge_lbl_power">Potência</string>
-    <string name="gauge_lbl_hr">Pulsações</string>
+    <string name="gauge_lbl_hr">Freq. cardíaca</string>
     <string name="gauge_lbl_cadence">Cadência</string>
     <string name="gauge_card_title">Clinômetro</string>
     <string name="gauge_card_desc">Campo com o velocímetro de inclinação. As cores seguem o esquema de cores e a fonte o separador Estilo.</string>
@@ -164,7 +164,7 @@ Ficheiros de terreno: %3$d (%4$d MB)
     <string name="gauge_text_size">Tamanho do texto</string>
     <string name="grp_gauge">Clinômetro</string>
     <string name="gauge_show_dial">Mostrar o relógio</string>
-    <string name="gauge_show_value">Mostrar a inclinação no centro</string>
+    <string name="gauge_show_value">Mostrar dado numérico</string>
     <string name="gauge_style">Design do relógio</string>
     <string name="gauge_style_arc">Arco</string>
     <string name="gauge_style_half">Semicírculo</string>
@@ -176,7 +176,7 @@ Ficheiros de terreno: %3$d (%4$d MB)
     <string name="gauge_sec_design">Design do relógio</string>
     <string name="gauge_sec_fields">Campos inferiores</string>
     <string name="gauge_min">Mín. rota</string>
-    <string name="gauge_show_minmax">Sob o valor (design Zonas de esforço / máx. e mín.)</string>
+    <string name="gauge_show_minmax">Sob o dado numérico (design Zonas de esforço / máx. e mín.)</string>
     <string name="gauge_under_zone">Zona de esforço (nome e intervalo)</string>
     <string name="gauge_under_minmax">Inclinação mín. e máx. da rota</string>
     <string name="gauge_under_both">Zona + inclinação mín. e máx.</string>
@@ -186,7 +186,7 @@ Ficheiros de terreno: %3$d (%4$d MB)
     <string name="setting_strategist_total_desc">Auto usa nº de blocos × tamanho do bloco. Com uma distância fixa, o nº de blocos resulta de a dividir pelo tamanho do bloco.</string>
     <string name="gauge_style_sweep">Sem ponteiro (brilha à frente)</string>
     <string name="gauge_style_circle">Círculo quase fechado</string>
-    <string name="gauge_style_dual">Arco duplo (média + atual)</string>
+    <string name="gauge_style_dual">Arco duplo (configurável)</string>
     <string name="gauge_style_compass">Anel bússola</string>
     <string name="gauge_style_thermo">Termómetro vertical</string>
     <string name="gauge_style_profile">Perfil ao vivo</string>
@@ -723,4 +723,19 @@ Ficheiros de terreno: %3$d (%4$d MB)
     <string name="grp_profile_tv">Perfil TV e subidas</string>
     <string name="grp_power_pacing">Potência e ritmo</string>
     <string name="grp_voice">Copiloto de voz</string>
+    <string name="gauge_dual_title">Arco duplo: dado do arco interior</string>
+    <string name="gauge_dual_avg">Inclinação média</string>
+    <string name="gauge_dual_speed">Velocidade atual</string>
+    <string name="gauge_dual_power">Potência (segundo FTP)</string>
+    <string name="gauge_dual_hr">Frequência cardíaca (segundo FC máx.)</string>
+    <string name="gauge_dual_cadence">Cadência</string>
+    <string name="gauge_dual_needles">Mostrar dois ponteiros (exterior: inclinação, interior: dado escolhido)</string>
+    <string name="gauge_glow_whole">Brilho na cor do valor atual (desligado: por zonas)</string>
+    <string name="gauge_side_left">Arco lateral esquerdo</string>
+    <string name="gauge_side_right">Arco lateral direito</string>
+    <string name="gauge_side_none">Nenhum</string>
+    <string name="gauge_glow_intensity">Intensidade do brilho</string>
+    <string name="gauge_glow_radius">Raio do brilho (100 % preenche todo o relógio)</string>
+    <string name="gauge_scale_main">Mostrar escala do clinômetro (centro)</string>
+    <string name="gauge_scale_side">Mostrar escala dos arcos secundários (laterais e arco interior)</string>
 </resources>

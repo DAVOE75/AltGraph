@@ -181,7 +181,7 @@ Terrain files: %3$d (%4$d MB)
     <string name="gauge_text_size">Text size</string>
     <string name="grp_gauge">Clinometer</string>
     <string name="gauge_show_dial">Show the gauge</string>
-    <string name="gauge_show_value">Show the gradient in the center</string>
+    <string name="gauge_show_value">Show numeric data</string>
     <string name="gauge_style">Gauge design</string>
     <string name="gauge_style_arc">Arc</string>
     <string name="gauge_style_half">Half circle</string>
@@ -193,7 +193,7 @@ Terrain files: %3$d (%4$d MB)
     <string name="gauge_sec_design">Gauge design</string>
     <string name="gauge_sec_fields">Bottom fields</string>
     <string name="gauge_min">Route min</string>
-    <string name="gauge_show_minmax">Under the figure (Effort zones / max-min design)</string>
+    <string name="gauge_show_minmax">Under the numeric data (Effort zones / max-min design)</string>
     <string name="gauge_under_zone">Effort zone (name and range)</string>
     <string name="gauge_under_minmax">Min. and max. gradient of the route</string>
     <string name="gauge_under_both">Zone + min. and max. gradient</string>
@@ -203,7 +203,7 @@ Terrain files: %3$d (%4$d MB)
     <string name="setting_strategist_total_desc">Auto uses the number of blocks × block size. With a fixed distance, the number of blocks is that distance divided by the block size.</string>
     <string name="gauge_style_sweep">No needle (lit ahead)</string>
     <string name="gauge_style_circle">Near-closed circle</string>
-    <string name="gauge_style_dual">Double arc (average + current)</string>
+    <string name="gauge_style_dual">Double arc (configurable)</string>
     <string name="gauge_style_compass">Compass ring</string>
     <string name="gauge_style_thermo">Vertical thermometer</string>
     <string name="gauge_style_profile">Live profile</string>
@@ -750,4 +750,19 @@ Terrain files: %3$d (%4$d MB)
     <string name="grp_profile_tv">Profile TV &amp; Climbs</string>
     <string name="grp_power_pacing">Power &amp; Pacing</string>
     <string name="grp_voice">Voice Copilot</string>
+    <string name="gauge_dual_title">Double arc: inner arc data</string>
+    <string name="gauge_dual_avg">Average grade</string>
+    <string name="gauge_dual_speed">Current speed</string>
+    <string name="gauge_dual_power">Power (vs FTP)</string>
+    <string name="gauge_dual_hr">Heart rate (vs max HR)</string>
+    <string name="gauge_dual_cadence">Cadence</string>
+    <string name="gauge_dual_needles">Show two needles (outer: grade, inner: selected data)</string>
+    <string name="gauge_glow_whole">Glow in the color of the current value (off: by zone)</string>
+    <string name="gauge_side_left">Left side arc</string>
+    <string name="gauge_side_right">Right side arc</string>
+    <string name="gauge_side_none">None</string>
+    <string name="gauge_glow_intensity">Glow intensity</string>
+    <string name="gauge_glow_radius">Glow radius (100 % fills the whole gauge)</string>
+    <string name="gauge_scale_main">Show inclinometer scale (center)</string>
+    <string name="gauge_scale_side">Show scale of secondary arcs (sides and inner arc)</string>
 </resources>

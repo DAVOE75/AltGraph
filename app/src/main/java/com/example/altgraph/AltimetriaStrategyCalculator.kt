@@ -183,6 +183,9 @@ data class StrategyData(
 // Posición fija de la baliza en la ventana (fracción desde el borde izquierdo): 200 m con zoom de 1 km
 private const val BEACON_ANCHOR_FRACTION = 0.2
 
+// Sin posición GPS nueva en este tiempo, el Horizonte y el recorrido libre dejan de usar la última conocida
+private const val GPS_STALE_MS = 20_000L
+
 class AltimetriaStrategyCalculator {
     // Tramo GPS exacto [startDist, startDist+range], interpolando los extremos: con puntos de ruta muy separados
     // empezar en el punto anterior desplazaría el mapa respecto a la baliza (que se calcula por distancia).
@@ -310,6 +313,9 @@ class AltimetriaStrategyCalculator {
 
     // Instante del último fix GPS proyectado sobre la ruta (para extrapolar entre fixes)
     @Volatile var lastLocationMs: Long = 0L
+    // Última posición GPS recibida (con o sin ruta): decide si el GPS está vivo
+    @Volatile private var lastFixMs: Long = 0L
+    private fun gpsFresh(): Boolean = System.currentTimeMillis() - lastFixMs < GPS_STALE_MS
     // Distancia exacta restante reportada por Karoo en la ruta (útil si no hay puntos GPS)
     var fallbackRemainingDistance: Double = 0.0
     var globalRouteOffset: Double = 0.0
@@ -360,8 +366,11 @@ class AltimetriaStrategyCalculator {
     }
 
     /** Pendiente de la ruta en la posición del ciclista (ventana de 60 m); null si no hay perfil de ruta. */
+    // Pendiente del trazado de Horizonte bajo el ciclista: respaldo del clinómetro cuando no hay ruta ni pendiente de Karoo
+    @Volatile private var horizonGradeNow: Double? = null
+
     fun routeGradeHere(): Double? {
-        if (routeElevationProfile.isEmpty() && routePoints.size < 2) return null
+        if (routeElevationProfile.isEmpty() && routePoints.size < 2) return if (gpsFresh()) horizonGradeNow else null
         val d = currentRouteDistance.coerceAtLeast(0.0)
         val a = (d - 30.0).coerceAtLeast(0.0)
         val e = d + 30.0
@@ -513,6 +522,13 @@ class AltimetriaStrategyCalculator {
 
     // Progreso (0..1) del ciclista sobre el horizonte retenido; null si está a más de 25 m del trazado (recalcula pronto al cambiar de calle)
     private fun projectOnHorizon(h: RoadHorizonPredictor.HorizonResult, lat: Double, lng: Double): Float? {
+       val (pos, d) = nearestOnHorizon(h, lat, lng) ?: return null
+       // Tolerancia ajustada: con calles paralelas cercanas un margen amplio mantenía el trazado (y el nombre) de la vía anterior
+       return if (d <= HORIZON_ON_PATH_M) pos else null
+    }
+
+    // Posición normalizada del punto más cercano del trazado y su distancia en metros
+    private fun nearestOnHorizon(h: RoadHorizonPredictor.HorizonResult, lat: Double, lng: Double): Pair<Float, Double>? {
         val c = h.coordinates
         if (c.size < 2) return null
         val kLat = 111320.0
@@ -528,8 +544,11 @@ class AltimetriaStrategyCalculator {
             val d = Math.hypot(ax + t * dx, ay + t * dy)
             if (d < bestD) { bestD = d; bestPos = i + t }
         }
-        return if (bestD <= 25.0) (bestPos / (c.size - 1)).toFloat() else null
+        return Pair((bestPos / (c.size - 1)).toFloat(), bestD)
     }
+
+    private val HORIZON_ON_PATH_M = 14.0
+    private val HORIZON_JUMP_M = 150.0
 
     private var lastPosSaveMs = 0L
     private var elevationEverSet = false
@@ -595,6 +614,7 @@ class AltimetriaStrategyCalculator {
 
     fun updateCurrentLocation(lat: Double, lng: Double, orientation: Double? = null) {
         if (lat == 0.0 && lng == 0.0) return
+        lastFixMs = System.currentTimeMillis()
         if (orientation != null && this.currentHeading == 0.0) this.currentHeading = (orientation + 360.0) % 360.0
         if (this.currentLatitude != 0.0 && this.currentLongitude != 0.0) {
             val dist = Math.hypot(lat - this.currentLatitude, lng - this.currentLongitude)
@@ -2496,9 +2516,12 @@ class AltimetriaStrategyCalculator {
         this.fullRoutePolyline = ""
         this.fullRouteGeomLength = 0.0
         this.routeCropped = false
+        // El recorrido libre arranca de cero: nada del anterior (ruta o simulación) se queda en memoria
+        this.liveDistanceAccumulated = 0.0
+        this.freeRideHistory.clear()
+        this.lastIntegrationMs = 0L
+        this.lastFixMs = 0L
     }
-
-    // advance=false: calcula la estrategia con el estado actual SIN mutarlo (EMA, integración, clima, Strava, APM)
     // alignGrid=true: los bloques se anclan a múltiplos del bloque mayor de la ruta (no se recalculan al avanzar);
     // la ventana real queda gridOffsetMeters por delante del primer bloque y la vista lo compensa
     fun calculateStrategy(context: Context? = null, advance: Boolean = true, alignGrid: Boolean = false): StrategyData {
@@ -2597,7 +2620,7 @@ class AltimetriaStrategyCalculator {
                 val nowMs = System.currentTimeMillis()
                 val dt = if (lastIntegrationMs == 0L) 1.0 else ((nowMs - lastIntegrationMs) / 1000.0).coerceIn(0.0, 2.0)
                 lastIntegrationMs = nowMs
-                if (currentSpeed > 0.1) {
+                if (currentSpeed > 0.1 && gpsFresh()) {
                     liveDistanceAccumulated += currentSpeed * dt
                 }
 
@@ -2615,7 +2638,7 @@ class AltimetriaStrategyCalculator {
             var busCoords: List<Pair<Double, Double>>? = null
             var busGrades: List<Float> = emptyList()
             var busS = 0.0
-            if (horizonEnabled && currentLatitude != 0.0 && currentLongitude != 0.0 && effectiveCtx != null) {
+            if (horizonEnabled && currentLatitude != 0.0 && currentLongitude != 0.0 && gpsFresh() && effectiveCtx != null) {
                 val pagedBeacon = prefs?.beaconMode3d == AppPreferences.BEACON_MODE_PAGED
                 val predictor = RoadHorizonPredictor.getInstance(effectiveCtx)
                 val stepM = horizonSubBlockM.coerceAtMost(horizonPredM / 2.0)
@@ -2634,7 +2657,16 @@ class AltimetriaStrategyCalculator {
                     predictor.invalidate()
                 }
 
-                val held = if (pagedBeacon) heldHorizon else heldAnchor
+                var held = if (pagedBeacon) heldHorizon else heldAnchor
+                // Salto de posición (otra simulación, otro punto): el trazado retenido ya no es de aquí, se descarta
+                if (held != null) {
+                    val near = nearestOnHorizon(held, currentLatitude, currentLongitude)
+                    if (near == null || near.second > HORIZON_JUMP_M) {
+                        heldAnchor = null; heldHorizon = null; held = null
+                        horizonPending = false; horizonOffTicks = 0; horizonPrevS = -1.0; horizonBackM = 0.0
+                        horizonLastReqMs = 0L
+                    }
+                }
                 val sameScale = held != null && heldAnchorLookahead == horizonPredM && heldAnchorStep == stepM
                 var s = -1.0
                 if (held != null && sameScale) {
@@ -2644,6 +2676,8 @@ class AltimetriaStrategyCalculator {
 
                 // ¿Hay que recalcular? Fuera del trazado dos lecturas seguidas, ventana que se acaba o escala distinta
                 var need = false
+                // Un trazado en línea recta (sin calle reconocida) se reintenta cada pocos segundos hasta encontrar la carretera
+                if (held != null && held.guessFromMeters == 0.0) need = true
                 if (held == null || !sameScale) need = true
                 else if (s < 0.0) { horizonOffTicks++; if (horizonOffTicks >= 2) need = true }
                 else {
@@ -2684,7 +2718,8 @@ class AltimetriaStrategyCalculator {
                 if (cur != null && cur.elevations.size >= 3 && heldAnchorLookahead == horizonPredM && heldAnchorStep == stepM) {
                     val size = cur.elevations.size
                     if (s < 0.0) {
-                        val frac = projectOnHorizon(cur, currentLatitude, currentLongitude)
+                        // Mientras se recalcula, se sigue la proyección más cercana (aunque esté algo lejos) en vez de congelar la baliza
+                        val frac = nearestOnHorizon(cur, currentLatitude, currentLongitude)?.first
                         s = if (frac != null) frac.toDouble() * (size - 1) else if (pagedBeacon) 0.0 else nb.toDouble()
                     }
                     // La línea del mapa usa la distancia predictiva completa (no la ventana del zoom): desde el ciclista hasta horizonPredM por delante
@@ -2692,6 +2727,7 @@ class AltimetriaStrategyCalculator {
                     busCoords = cur.coordinates.subList(0, mapEnd)
                     busGrades = cur.grades.subList(0, minOf(cur.grades.size, mapEnd - 1))
                     busS = s
+                    horizonGradeNow = cur.grades.getOrNull(Math.floor(s).toInt().coerceIn(0, cur.grades.size - 1))?.toDouble()
                     if (pagedBeacon) {
                         // Baliza móvil: perfil estático que se conserva hasta llegar al final; longitud siempre igual a la pedida
                         val padded = padHorizon(cur, count, stepM)
@@ -2782,14 +2818,20 @@ class AltimetriaStrategyCalculator {
                 val guessPois = if ((prefs?.horizonMarkGuess ?: true) && guessM >= 0.0 && guessM < horizonResult.totalDistanceMeters)
                     listOf(Poi(guessM, guessIcon, "", PoiType.TOWN)) else emptyList()
 
-                // Bloques del Estratega: pendientes del horizonte agrupadas en el tamaño del panel 2D, desde la posición del ciclista
-                val (hzCount, hzSize) = strategistPlan(prefs)
-                val riderIdx = (horizonProgress.toDouble() * (nElev - 1)).toInt().coerceAtLeast(0)
-                val hzBlocks = (0 until hzCount).mapNotNull { k ->
-                    val i0 = riderIdx + Math.floor(k * hzSize / stepMeters).toInt()
-                    val i1 = (riderIdx + Math.ceil((k + 1) * hzSize / stepMeters).toInt()).coerceAtMost(hGrades.size)
-                    if (i0 >= hGrades.size || i1 <= i0) null else hGrades.subList(i0, i1).average().toFloat()
+                // Bloques del Estratega con la misma lógica que la ruta: rejilla anclada a la distancia recorrida (baliza fija) o página fija (baliza móvil),
+                // con la cortina de avance en el bloque activo; así las cifras no bailan al avanzar
+                val hzPaged = prefs?.beaconMode3d == AppPreferences.BEACON_MODE_PAGED
+                val originD = if (hzPaged) 0.0 else horizonWindowStart - horizonGridOffset
+                val riderD = if (hzPaged) horizonProgress.toDouble() * (nElev - 1) * stepMeters else rideDistanceM
+                // Cota acumulada a partir de las mismas pendientes que pinta el 3D: así cada bloque es exactamente la media de lo que se ve
+                val hzCum = FloatArray(hGrades.size + 1)
+                for (q in hGrades.indices) hzCum[q + 1] = hzCum[q] + hGrades[q] * stepMeters.toFloat() / 100f
+                val hzPlan = strategistPlanFor(prefs, riderD, 0.0, false) { d ->
+                    val f = ((d - originD) / stepMeters).coerceIn(0.0, (hGrades.size).toDouble())
+                    val i = Math.floor(f).toInt().coerceAtMost(hGrades.size - 1)
+                    (hzCum[i] + (hzCum[i + 1] - hzCum[i]) * (f - i)).toDouble()
                 }
+                val hzBlocks = hzPlan.blocks
 
                 return StrategyData(
                     remainingDistance = horizonResult.totalDistanceMeters,
@@ -2819,7 +2861,10 @@ class AltimetriaStrategyCalculator {
                     gridOffsetMeters = horizonGridOffset,
                     routeCoords = horizonResult.coordinates,
                     strategistBlocks = hzBlocks,
-                    strategistBlockSize = hzSize
+                    strategistBlockSize = hzPlan.size,
+                    strategistActiveIndex = hzPlan.active,
+                    strategistProgress = hzPlan.progress,
+                    strategistPaged = hzPlan.paged
                 )
             }
 

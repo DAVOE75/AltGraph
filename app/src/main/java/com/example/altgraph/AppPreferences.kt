@@ -409,6 +409,34 @@ class AppPreferences(context: Context) {
     var gaugeUnderMode: Int
         get() = prefs.getInt("gauge_under_mode", GradeGaugeView.UNDER_MINMAX)
         set(value) = prefs.edit().putInt("gauge_under_mode", value).apply()
+    var gaugeDualKind: Int
+        get() = prefs.getInt("gauge_dual_kind", 0)
+        set(value) = prefs.edit().putInt("gauge_dual_kind", value).apply()
+    var gaugeScaleMain: Boolean
+        get() = prefs.getBoolean("gauge_scale_main", true)
+        set(value) = prefs.edit().putBoolean("gauge_scale_main", value).apply()
+    var gaugeScaleSide: Boolean
+        get() = prefs.getBoolean("gauge_scale_side", true)
+        set(value) = prefs.edit().putBoolean("gauge_scale_side", value).apply()
+    var gaugeGlowIntensity: Int
+        get() = prefs.getInt("gauge_glow_intensity", 60)
+        set(value) = prefs.edit().putInt("gauge_glow_intensity", value).apply()
+    var gaugeGlowRadius: Int
+        get() = prefs.getInt("gauge_glow_radius", 40)
+        set(value) = prefs.edit().putInt("gauge_glow_radius", value).apply()
+    var gaugeGlowWhole: Boolean
+        get() = prefs.getBoolean("gauge_glow_whole", false)
+        set(value) = prefs.edit().putBoolean("gauge_glow_whole", value).apply()
+    // Arcos laterales del círculo casi cerrado: 0 = ninguno, n = dato DUAL_(n-1)
+    var gaugeSideLeft: Int
+        get() = prefs.getInt("gauge_side_left", 0)
+        set(value) = prefs.edit().putInt("gauge_side_left", value).apply()
+    var gaugeSideRight: Int
+        get() = prefs.getInt("gauge_side_right", 0)
+        set(value) = prefs.edit().putInt("gauge_side_right", value).apply()
+    var gaugeDualNeedles: Boolean
+        get() = prefs.getBoolean("gauge_dual_needles", false)
+        set(value) = prefs.edit().putBoolean("gauge_dual_needles", value).apply()
     var gaugeShowDial: Boolean
         get() = prefs.getBoolean("gauge_show_dial", true)
         set(value) = prefs.edit().putBoolean("gauge_show_dial", value).apply()

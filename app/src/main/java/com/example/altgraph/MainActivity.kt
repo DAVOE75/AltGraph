@@ -2426,7 +2426,52 @@ class MainActivity : Activity() {
             override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View = row(position)
             override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View = row(position)
         }
-        gaugeSpinner(gaugeDesignCard, getString(R.string.gauge_style), gaugeStyles, prefs.gaugeStyle, gaugeStyleAdapter) { prefs.gaugeStyle = it }
+        // Arcos laterales del círculo casi cerrado: solo visibles con ese diseño
+        val sideBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = if (prefs.gaugeStyle == GradeGaugeView.STYLE_CIRCLE || prefs.gaugeStyle == GradeGaugeView.STYLE_RING || prefs.gaugeStyle == GradeGaugeView.STYLE_COMPASS) View.VISIBLE else View.GONE
+        }
+        // Opciones del doble arco: solo visibles con ese diseño, justo debajo del selector
+        val dualBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = if (prefs.gaugeStyle == GradeGaugeView.STYLE_DUAL) View.VISIBLE else View.GONE
+        }
+        gaugeSpinner(gaugeDesignCard, getString(R.string.gauge_style), gaugeStyles, prefs.gaugeStyle, gaugeStyleAdapter) {
+            prefs.gaugeStyle = it
+            dualBox.visibility = if (it == GradeGaugeView.STYLE_DUAL) View.VISIBLE else View.GONE
+            sideBox.visibility = if (it == GradeGaugeView.STYLE_CIRCLE || it == GradeGaugeView.STYLE_RING || it == GradeGaugeView.STYLE_COMPASS) View.VISIBLE else View.GONE
+        }
+        gaugeDesignCard.addView(dualBox)
+        gaugeDesignCard.addView(sideBox)
+        val sideLabels = listOf(getString(R.string.gauge_side_none)) + listOf(R.string.gauge_dual_avg, R.string.gauge_dual_speed, R.string.gauge_dual_power, R.string.gauge_dual_hr, R.string.gauge_dual_cadence).map { getString(it) }
+        gaugeSpinner(sideBox, getString(R.string.gauge_side_left), sideLabels, prefs.gaugeSideLeft) { prefs.gaugeSideLeft = it }
+        gaugeSpinner(sideBox, getString(R.string.gauge_side_right), sideLabels, prefs.gaugeSideRight) { prefs.gaugeSideRight = it }
+        val dualLabels = listOf(R.string.gauge_dual_avg, R.string.gauge_dual_speed, R.string.gauge_dual_power, R.string.gauge_dual_hr, R.string.gauge_dual_cadence).map { getString(it) }
+        val dualSpinnerCard = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        gaugeSpinner(dualSpinnerCard, getString(R.string.gauge_dual_title), dualLabels, prefs.gaugeDualKind) { prefs.gaugeDualKind = it }
+        gaugeSwitch(dualSpinnerCard, R.string.gauge_dual_needles, prefs.gaugeDualNeedles) { prefs.gaugeDualNeedles = it }
+        dualBox.addView(dualSpinnerCard)
+        gaugeSwitch(gaugeDesignCard, R.string.gauge_glow_whole, prefs.gaugeGlowWhole) { prefs.gaugeGlowWhole = it }
+        gaugeSwitch(gaugeDesignCard, R.string.gauge_scale_main, prefs.gaugeScaleMain) { prefs.gaugeScaleMain = it }
+        gaugeSwitch(gaugeDesignCard, R.string.gauge_scale_side, prefs.gaugeScaleSide) { prefs.gaugeScaleSide = it }
+        // Deslizadores tipo volumen: arrastrar la bolita a derecha o izquierda sube o baja el valor
+        fun gaugeSlider(card: LinearLayout, title: String, value: Int, onChange: (Int) -> Unit) {
+            val label = TextView(this).apply { textSize = 12f; setTextColor(Color.LTGRAY); setPadding(0, dp(8), 0, 0) }
+            fun setLabel(v: Int) { label.text = "$title: $v %" }
+            setLabel(value)
+            card.addView(label)
+            card.addView(android.widget.SeekBar(this).apply {
+                max = 100
+                progress = value.coerceIn(0, 100)
+                setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(sb: android.widget.SeekBar?, p: Int, fromUser: Boolean) { setLabel(p); if (fromUser) onChange(p) }
+                    override fun onStartTrackingTouch(sb: android.widget.SeekBar?) {}
+                    override fun onStopTrackingTouch(sb: android.widget.SeekBar?) { onChange(progress) }
+                })
+            })
+        }
+        gaugeSlider(gaugeDesignCard, getString(R.string.gauge_glow_intensity), prefs.gaugeGlowIntensity) { prefs.gaugeGlowIntensity = it }
+        gaugeSlider(gaugeDesignCard, getString(R.string.gauge_glow_radius), prefs.gaugeGlowRadius) { prefs.gaugeGlowRadius = it }
         val gaugeScaleLabels = listOf(R.string.gauge_scale_full, R.string.gauge_scale_positive, R.string.gauge_scale_mixed, R.string.gauge_scale_custom).map { getString(it) }
         val fromValues = listOf(-30, -25, -20, -15, -10, -5, 0)
         val toValues = listOf(10, 15, 20, 25, 30, 35, 40)

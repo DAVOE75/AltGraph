@@ -49,7 +49,7 @@ class RoadHorizonPredictor(private val context: Context) {
     private var pendingRoadKey: String? = null
     private var pendingCount = 0
     private val SWITCH_READINGS = 2
-    private val SWITCH_NOW_MARGIN = 12.0
+    private val SWITCH_NOW_MARGIN = 7.0
     // Jerarquía de la vía al elegir salida en un cruce: principal, secundaria, local y por último caminos
     private fun roadRank(kind: String): Int = when (kind) {
         "motorway", "trunk", "primary", "motorway_link", "trunk_link", "primary_link" -> 0
@@ -422,7 +422,7 @@ class RoadHorizonPredictor(private val context: Context) {
 
         // Ninguna via bajo el ciclista (camino que no esta en el mapa): mejor seguir en recta el rumbo real que una calle lejana
         var deadReckon = false
-        if (snapDist > 40.0 && !stationary || forceDead) {
+        if (snapDist > 60.0 && !stationary || forceDead) {
             deadReckon = true
             val pts = ArrayList<GeoPoint>()
             pts.add(currentPoint)

@@ -11,6 +11,20 @@ Elle révolutionne le concept traditionnel de l'altimétrie cycliste en intégra
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo-1.png" alt="Logo ALTGRAPH" width="350" />
 </p>
 
+## VERSION 3.0.54 : SECOND ARC DU CLINOMÈTRE, ARCS LATÉRAUX, ZONES ET HALO
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/clinometer_3054.png" alt="Clinometer with side arcs" width="270" />
+</p>
+
+- **Le double arc est désormais configurable** : l'arc intérieur peut afficher la pente moyenne, la vitesse, la puissance, la fréquence cardiaque ou la cadence, avec deux aiguilles en option.
+- **Zones** : fréquence cardiaque en 5 zones selon votre FC max et puissance en 7 zones selon votre FTP, avec la zone affichée "Z3". L'arc de vitesse utilise les couleurs d'un compte-tours (mph en unités impériales).
+- **Arcs latéraux** pour l'anneau ouvert, le cercle presque fermé et l'anneau boussole : choisissez une donnée pour chaque côté, avec sa propre échelle, ses couleurs de zone et un pointeur mobile.
+- **Halo** : une lueur intérieure douce de la couleur de chaque zone dans les 15 designs, avec curseurs d'intensité et de rayon et option monocolore.
+- Interrupteurs pour afficher ou masquer l'échelle du cadran principal et celle des arcs secondaires. Aiguille blanche au fin contour de la couleur de la pente, et le grand chiffre est centré sur ses chiffres.
+- **Horizon (sortie libre)** : les blocs du Stratège utilisent les mêmes pentes que la 3D et restent ancrés pendant que vous roulez, le tracé ne reste plus en ligne droite ni sur la rue précédente, les noms de rue changent plus vite et le clinomètre utilise la pente de l'Horizon quand le Karoo indique 0 %.
+- Un itinéraire désactivé ne reste plus sur la carte, et le Stratège utilise la police choisie dans Style.
+
 ## VERSION 3.0.53 : CLINOMÈTRE, STRATÈGE RENOUVELÉ ET TERRAIN 5 m PLUS INTELLIGENT
 
 <p align="center">

@@ -94,6 +94,20 @@ class GradeGaugeDataField(extension: String) : DataTypeImpl(extension, "grade_ga
                             val slots = listOf(prefs.gaugeStat1, prefs.gaugeStat2, prefs.gaugeStat3)
                                 .filter { it != STAT_NONE }
                                 .map { slotFor(context, it, snap) }
+                            val imp = Units.imperial(context)
+                            fun valueFor(kind: Int): Double? = when (kind) {
+                                GradeGaugeView.DUAL_SPEED -> snap.currentSpeed * (if (imp) 2.23694 else 3.6)
+                                GradeGaugeView.DUAL_POWER -> snap.karooStats[AppPreferences.HEADER_STAT_POWER]
+                                GradeGaugeView.DUAL_HR -> snap.karooStats[AppPreferences.HEADER_STAT_HR]
+                                GradeGaugeView.DUAL_CADENCE -> snap.karooStats[AppPreferences.HEADER_STAT_CADENCE]
+                                else -> rideAvgGrade(snap)
+                            }
+                            val dualVal = valueFor(prefs.gaugeDualKind)
+                            val sl = prefs.gaugeSideLeft - 1; val sr = prefs.gaugeSideRight - 1
+                            gaugeView.setSides(sl, if (sl >= 0) valueFor(sl) ?: Double.NaN else Double.NaN, sr, if (sr >= 0) valueFor(sr) ?: Double.NaN else Double.NaN)
+                            gaugeView.setScales(prefs.gaugeScaleMain, prefs.gaugeScaleSide)
+                            gaugeView.setGlow(prefs.gaugeGlowIntensity, prefs.gaugeGlowRadius)
+                            gaugeView.setDual(prefs.gaugeDualKind, dualVal ?: Double.NaN, prefs.gaugeDualNeedles, imp, prefs.maxHeartRate, prefs.userFtp, prefs.gaugeGlowWhole)
                             gaugeView.update(smooth, slots, prefs.gaugeTextScale / 100f, prefs.gaugeStyle, prefs.gaugeShowDial, prefs.gaugeShowValue, prefs.gaugeScale, prefs.gaugeFrom, prefs.gaugeTo, prefs.gaugeAllNumbers, rideAvgGrade(snap) ?: Double.NaN, recent.toList(), snap.rideMaxGrade, snap.rideMinGrade, prefs.gaugeUnderMode)
                             gaugeView.draw(canvas)
                         }

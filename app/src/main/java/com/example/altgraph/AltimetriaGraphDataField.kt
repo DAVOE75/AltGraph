@@ -86,7 +86,7 @@ class AltimetriaGraphDataType(extension: String) : DataTypeImpl(extension, "alti
                         val zoneColor = snap.zoneColor
 
                         // Nada ha cambiado (parado, sin ruta...): no redibujar ni reenviar el bitmap
-                        val frame = listOf(strategy, zoneColor, prefs.showBlockPercentages, prefs.eliteRadarTheme, prefs.isEliteUnlocked)
+                        val frame = listOf(strategy, zoneColor, prefs.showBlockPercentages, prefs.eliteRadarTheme, prefs.isEliteUnlocked, prefs.fontFamilyKey)
                         if (frame != lastFrame) {
                             // Con ruta o sin ella, los bloques siguen los ajustes del panel 2D (tamaño, nº de bloques o distancia total)
                             val blocks = strategy.strategistBlocks.ifEmpty { strategy.nextBlocks }
@@ -101,6 +101,7 @@ class AltimetriaGraphDataType(extension: String) : DataTypeImpl(extension, "alti
                                 blockSizeMeters = blockSize,
                                 showBlockPct = prefs.showBlockPercentages,
                                 visibleBlocksCount = blocks.size.coerceAtLeast(1),
+                                fontFamilyKey = prefs.fontFamilyKey,
                                 activeBlockIndex = if (strategy.strategistBlocks.isNotEmpty() || strategy.isHorizon) strategy.strategistActiveIndex else -1,
                                 activeBlockProgress = strategy.strategistProgress,
                                 pagedBlocks = strategy.strategistPaged

@@ -156,7 +156,7 @@ File del terreno: %3$d (%4$d MB)
     <string name="gauge_lbl_speed">Velocità</string>
     <string name="gauge_lbl_avg_speed">Vel. media</string>
     <string name="gauge_lbl_power">Potenza</string>
-    <string name="gauge_lbl_hr">Battito</string>
+    <string name="gauge_lbl_hr">Freq. cardiaca</string>
     <string name="gauge_lbl_cadence">Cadenza</string>
     <string name="gauge_card_title">Clinometro</string>
     <string name="gauge_card_desc">Campo con il tachimetro della pendenza. I colori seguono lo schema colori e il carattere la scheda Stile.</string>
@@ -164,7 +164,7 @@ File del terreno: %3$d (%4$d MB)
     <string name="gauge_text_size">Dimensione del testo</string>
     <string name="grp_gauge">Clinometro</string>
     <string name="gauge_show_dial">Mostra il quadrante</string>
-    <string name="gauge_show_value">Mostra la pendenza al centro</string>
+    <string name="gauge_show_value">Mostra il dato numerico</string>
     <string name="gauge_style">Design del quadrante</string>
     <string name="gauge_style_arc">Arco</string>
     <string name="gauge_style_half">Semicerchio</string>
@@ -176,7 +176,7 @@ File del terreno: %3$d (%4$d MB)
     <string name="gauge_sec_design">Design del quadrante</string>
     <string name="gauge_sec_fields">Campi inferiori</string>
     <string name="gauge_min">Min. percorso</string>
-    <string name="gauge_show_minmax">Sotto la cifra (design Zone di sforzo / max. e min.)</string>
+    <string name="gauge_show_minmax">Sotto il dato numerico (design Zone di sforzo / max. e min.)</string>
     <string name="gauge_under_zone">Zona di sforzo (nome e intervallo)</string>
     <string name="gauge_under_minmax">Pendenza min. e max. del percorso</string>
     <string name="gauge_under_both">Zona + pendenza min. e max.</string>
@@ -186,7 +186,7 @@ File del terreno: %3$d (%4$d MB)
     <string name="setting_strategist_total_desc">Auto usa numero di blocchi × dimensione del blocco. Con una distanza fissa, il numero di blocchi è la distanza divisa per la dimensione del blocco.</string>
     <string name="gauge_style_sweep">Senza lancetta (si illumina avanti)</string>
     <string name="gauge_style_circle">Cerchio quasi chiuso</string>
-    <string name="gauge_style_dual">Doppio arco (media + attuale)</string>
+    <string name="gauge_style_dual">Doppio arco (configurabile)</string>
     <string name="gauge_style_compass">Anello bussola</string>
     <string name="gauge_style_thermo">Termometro verticale</string>
     <string name="gauge_style_profile">Profilo dal vivo</string>
@@ -723,4 +723,19 @@ File del terreno: %3$d (%4$d MB)
     <string name="grp_profile_tv">Profilo TV e salite</string>
     <string name="grp_power_pacing">Potenza e ritmo</string>
     <string name="grp_voice">Copilota vocale</string>
+    <string name="gauge_dual_title">Doppio arco: dato dell\'arco interno</string>
+    <string name="gauge_dual_avg">Pendenza media</string>
+    <string name="gauge_dual_speed">Velocità attuale</string>
+    <string name="gauge_dual_power">Potenza (rispetto a FTP)</string>
+    <string name="gauge_dual_hr">Frequenza cardiaca (rispetto a FC max)</string>
+    <string name="gauge_dual_cadence">Cadenza</string>
+    <string name="gauge_dual_needles">Mostra due lancette (esterno: pendenza, interno: dato scelto)</string>
+    <string name="gauge_glow_whole">Alone del colore del valore attuale (spento: per zone)</string>
+    <string name="gauge_side_left">Arco laterale sinistro</string>
+    <string name="gauge_side_right">Arco laterale destro</string>
+    <string name="gauge_side_none">Nessuno</string>
+    <string name="gauge_glow_intensity">Intensità dell\'alone</string>
+    <string name="gauge_glow_radius">Raggio dell\'alone (100 % riempie tutto il quadrante)</string>
+    <string name="gauge_scale_main">Mostra la scala del clinometro (centro)</string>
+    <string name="gauge_scale_side">Mostra la scala degli archi secondari (laterali e arco interno)</string>
 </resources>

@@ -164,7 +164,7 @@ Fichiers de terrain : %3$d (%4$d Mo)
     <string name="gauge_text_size">Taille du texte</string>
     <string name="grp_gauge">Clinomètre</string>
     <string name="gauge_show_dial">Afficher le cadran</string>
-    <string name="gauge_show_value">Afficher la pente au centre</string>
+    <string name="gauge_show_value">Afficher la donnée numérique</string>
     <string name="gauge_style">Design du cadran</string>
     <string name="gauge_style_arc">Arc</string>
     <string name="gauge_style_half">Demi-cercle</string>
@@ -176,7 +176,7 @@ Fichiers de terrain : %3$d (%4$d Mo)
     <string name="gauge_sec_design">Design du cadran</string>
     <string name="gauge_sec_fields">Champs inférieurs</string>
     <string name="gauge_min">Min. parcours</string>
-    <string name="gauge_show_minmax">Sous le chiffre (design Zones d\'effort / max. et min.)</string>
+    <string name="gauge_show_minmax">Sous la donnée numérique (design Zones d\'effort / max. et min.)</string>
     <string name="gauge_under_zone">Zone d\'effort (nom et plage)</string>
     <string name="gauge_under_minmax">Pente min. et max. du parcours</string>
     <string name="gauge_under_both">Zone + pente min. et max.</string>
@@ -186,7 +186,7 @@ Fichiers de terrain : %3$d (%4$d Mo)
     <string name="setting_strategist_total_desc">Auto utilise nombre de blocs × taille du bloc. Avec une distance fixe, le nombre de blocs est cette distance divisée par la taille du bloc.</string>
     <string name="gauge_style_sweep">Sans aiguille (brille en avant)</string>
     <string name="gauge_style_circle">Cercle presque fermé</string>
-    <string name="gauge_style_dual">Double arc (moyenne + actuelle)</string>
+    <string name="gauge_style_dual">Double arc (configurable)</string>
     <string name="gauge_style_compass">Anneau boussole</string>
     <string name="gauge_style_thermo">Thermomètre vertical</string>
     <string name="gauge_style_profile">Profil en direct</string>
@@ -723,4 +723,19 @@ Fichiers de terrain : %3$d (%4$d Mo)
     <string name="grp_profile_tv">Profil TV et cols</string>
     <string name="grp_power_pacing">Puissance et rythme</string>
     <string name="grp_voice">Copilote vocal</string>
+    <string name="gauge_dual_title">Double arc : donnée de l\'arc intérieur</string>
+    <string name="gauge_dual_avg">Pente moyenne</string>
+    <string name="gauge_dual_speed">Vitesse actuelle</string>
+    <string name="gauge_dual_power">Puissance (selon FTP)</string>
+    <string name="gauge_dual_hr">Fréquence cardiaque (selon FC max)</string>
+    <string name="gauge_dual_cadence">Cadence</string>
+    <string name="gauge_dual_needles">Afficher deux aiguilles (extérieur : pente, intérieur : donnée choisie)</string>
+    <string name="gauge_glow_whole">Halo de la couleur de la valeur actuelle (désactivé : par zones)</string>
+    <string name="gauge_side_left">Arc latéral gauche</string>
+    <string name="gauge_side_right">Arc latéral droit</string>
+    <string name="gauge_side_none">Aucun</string>
+    <string name="gauge_glow_intensity">Intensité du halo</string>
+    <string name="gauge_glow_radius">Rayon du halo (100 % remplit tout le cadran)</string>
+    <string name="gauge_scale_main">Afficher l\'échelle de l\'inclinomètre (centre)</string>
+    <string name="gauge_scale_side">Afficher l\'échelle des arcs secondaires (latéraux et arc intérieur)</string>
 </resources>
