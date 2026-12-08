@@ -29,7 +29,7 @@
     <string name="data_type_route_bar_desc">Ruban vertical de pente style radar pour les prochains kilomètres</string>
     <string name="header_climb_strategist">STRATÈGE D\'ALTIMÉTRIE</string>
     <string name="label_dist_remaining">DISTANCE RESTANTE</string>
-    <string name="label_time_to_summit">TEMPS JUSQU\'AU SOMMET</string>
+    <string name="label_time_to_summit">TEMPS JUSQU\'À L\'ARRIVÉE</string>
     <string name="label_next_blocks">PROCHAINS %1$d m (BLOCS DE %2$d m)</string>
     <string name="label_current_gradient">PENTE ACTUELLE</string>
     <string name="label_avg_gradient_tramo">PENTE MOYENNE</string>
@@ -738,4 +738,26 @@ Fichiers de terrain : %3$d (%4$d Mo)
     <string name="gauge_glow_radius">Rayon du halo (100 % remplit tout le cadran)</string>
     <string name="gauge_scale_main">Afficher l\'échelle de l\'inclinomètre (centre)</string>
     <string name="gauge_scale_side">Afficher l\'échelle des arcs secondaires (latéraux et arc intérieur)</string>
+    <string name="gauge_compress">Échelle en deux parties (les pentes courantes occupent l\'essentiel)</string>
+    <string name="gauge_knee">Point de coupure</string>
+    <string name="gauge_knee_share">Part du cadran jusqu\'au point de coupure</string>
+    <string name="gauge_sec_scale">Échelle</string>
+    <string name="gauge_sec_glow">Halo</string>
+    <string name="setting_number_font">Police des nombres et données (chiffres, unités, %, séparateurs)</string>
+    <string name="number_font_same">Identique au texte</string>
+    <string name="strat_stat_elev">Dénivelé au sommet</string>
+    <string name="strat_stat_vam">VAM (rythme de montée)</string>
+    <string name="strat_stat_grade">Pente moyenne au sommet</string>
+    <string name="strat_stat_eta">Heure d\'arrivée à l\'arrivée</string>
+    <string name="strat_stat_alt">Altitude</string>
+    <string name="setting_strat_left">Stratège : donnée gauche</string>
+    <string name="setting_strat_right">Stratège : donnée droite</string>
+    <string name="strat_stat_top">Temps jusqu\'au prochain sommet</string>
+    <string name="climb_mode_word">COL</string>
+    <string name="climb_summit_word">SOMMET</string>
+    <string name="setting_climb_mode">Mode col : couleur, progression et alertes en montée</string>
+    <string name="setting_climb_mode_desc">Le Stratège et le Clinomètre changent de couleur selon la pente du bloc actif, affichent la progression du col et, à la fin, le temps au sommet.</string>
+    <string name="setting_climb_beep">Bip au début d\'un col et au sommet</string>
+    <string name="strat_stat_disttop">Distance au sommet</string>
+    <string name="setting_text_shadow">Ombre portée derrière les chiffres et textes (Stratège et Clinomètre)</string>
 </resources>

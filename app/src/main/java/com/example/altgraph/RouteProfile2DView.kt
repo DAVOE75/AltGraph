@@ -15,6 +15,7 @@ class RouteProfile2DView(context: Context) : View(context) {
     var altitudeGain: Double = 0.0
     var altitudeGainText: String = ""
     var fontFamilyKey: String = "sans-serif-condensed"
+    var numberFontKey: String = ""
     var fontSizeScale: Float = 1.0f
     var activeClimbs: List<RouteClimb> = emptyList()
     var tvColor: String = "green"
@@ -147,7 +148,8 @@ class RouteProfile2DView(context: Context) : View(context) {
         // Layout adaptation based on whether the view is rendered in vertical/tall layout
         val isVerticalLayout = !isRotated && (drawH > drawW * 1.15f)
 
-        // Apply fonts dynamically
+        // Apply fonts dynamically (cifras y datos con su propio tipo de letra)
+        val dataKey = numberFontKey.ifBlank { fontFamilyKey }
         FontHelper.applyFontToPaint(textPaint, fontFamilyKey, Typeface.BOLD)
         textPaint.textSize = (if (isVerticalLayout) 21f else 24f) * fontSizeScale
         
@@ -173,23 +175,23 @@ class RouteProfile2DView(context: Context) : View(context) {
 
         linePaint.color = primaryColor
         kmDoneTextPaint.color = primaryColor
-        FontHelper.applyFontToPaint(kmDoneTextPaint, fontFamilyKey, Typeface.BOLD)
+        FontHelper.applyFontToPaint(kmDoneTextPaint, dataKey, Typeface.BOLD)
         kmDoneTextPaint.textSize = (if (isVerticalLayout) 20f else 21f) * fontSizeScale
         
-        FontHelper.applyFontToPaint(kmRemainTextPaint, fontFamilyKey, Typeface.BOLD)
+        FontHelper.applyFontToPaint(kmRemainTextPaint, dataKey, Typeface.BOLD)
         kmRemainTextPaint.textSize = (if (isVerticalLayout) 20f else 21f) * fontSizeScale
 
         elevDoneTextPaint.color = primaryColor
-        FontHelper.applyFontToPaint(elevDoneTextPaint, fontFamilyKey, Typeface.BOLD)
+        FontHelper.applyFontToPaint(elevDoneTextPaint, dataKey, Typeface.BOLD)
         elevDoneTextPaint.textSize = (if (isVerticalLayout) 14.5f else 15f) * fontSizeScale
         
-        FontHelper.applyFontToPaint(elevRemainTextPaint, fontFamilyKey, Typeface.BOLD)
+        FontHelper.applyFontToPaint(elevRemainTextPaint, dataKey, Typeface.BOLD)
         elevRemainTextPaint.textSize = (if (isVerticalLayout) 14.5f else 15f) * fontSizeScale
         
-        FontHelper.applyFontToPaint(peakTextPaint, fontFamilyKey, Typeface.BOLD)
+        FontHelper.applyFontToPaint(peakTextPaint, dataKey, Typeface.BOLD)
         peakTextPaint.textSize = (if (isVerticalLayout) 14f else 16f) * fontSizeScale
         
-        FontHelper.applyFontToPaint(gridTextPaint, fontFamilyKey, Typeface.NORMAL)
+        FontHelper.applyFontToPaint(gridTextPaint, dataKey, Typeface.NORMAL)
         gridTextPaint.textSize = (if (isVerticalLayout) 12f else 14f) * fontSizeScale
 
         val minElev = profileElevations.minOrNull() ?: 0f

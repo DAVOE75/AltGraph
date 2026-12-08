@@ -322,6 +322,7 @@ class ClimbViewerDataType(extension: String) : DataTypeImpl(extension, "climb_3d
                         showRamps = prefs.show3dRamps,
                         showMaxGrade = prefs.showMaxGradient,
                         fontFamilyKey = prefs.fontFamilyKey,
+                        numberFontKey = prefs.numberFontKey,
                         rotate90 = prefs.climbRotate90Clockwise,
                         rotateMinus90 = false,
                         rampMinSlope = prefs.rampMinSlopePct,
@@ -370,16 +371,16 @@ class ClimbViewerDataType(extension: String) : DataTypeImpl(extension, "climb_3d
                         drawH = w.toFloat()
                     }
                     overlayPaint.textSize = (drawH * 0.12f).coerceIn(26f, 42f)
-                    FontHelper.applyFontToPaint(overlayPaint, prefs.fontFamilyKey)
+                    FontHelper.applyFontToPaint(overlayPaint, FontHelper.dataKey(prefs))
                     
                     subPaint.textSize = (drawH * 0.06f).coerceIn(16f, 24f)
                     subPaint.textAlign = Paint.Align.LEFT
-                    FontHelper.applyFontToPaint(subPaint, prefs.fontFamilyKey)
+                    FontHelper.applyFontToPaint(subPaint, FontHelper.dataKey(prefs))
                     
                     val maxGradePaint = Paint(subPaint).apply {
                         color = Color.parseColor("#EF4444") // Red
                     }
-                    FontHelper.applyFontToPaint(maxGradePaint, prefs.fontFamilyKey)
+                    FontHelper.applyFontToPaint(maxGradePaint, FontHelper.dataKey(prefs))
 
                     // Fondo blanco: textos oscuros y sin sombra negra para que se lean
                     if (prefs.chartLightBackground) {

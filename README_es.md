@@ -19,6 +19,19 @@ Revoluciona el concepto tradicional de altimetría ciclista incorporando una **S
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo.png" alt="ALTGRAPH Logo" width="350" />
 </p>
 
+## VERSIÓN 3.0.55: MODO PUERTO, TIPOGRAFÍAS NUEVAS Y ESTRATEGA MEJORADO
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055.png" alt="Climb mode" width="270" />
+</p>
+
+- **Modo puerto** (Estratega y Clinómetro): al empezar un puerto los colores siguen la pendiente del bloque activo, con destello y pitido de entrada, nombre y categoría, barra de progreso y aviso «CIMA» con tu tiempo al coronar. Sombra de texto opcional. El nombre se lee de los puertos de la ruta, igual que el perfil del puerto.
+- **Estratega**: elige las dos cifras grandes (distancia, tiempo a próxima cima, tiempo a meta, desnivel, VAM, pendiente, hora de llegada, altitud, distancia a cima).
+- **Clinómetro**: escala en dos tramos (extremo superior comprimido), panel reorganizado en tarjetas, paleta Wahoo de 11 bandas, chapa plateada ALTGRAPH© y la aguja larga oculta tras el arco interior.
+- **Tipografías**: nueva fuente de datos (Saira, Saira Narrow, Oswald, SIL OFL) para los números de todas las vistas, independiente de la fuente de texto.
+- **Mapa**: la ruta y la línea del Horizonte en el mapa usan ahora el esquema de color elegido.
+- **Horizonte**: distancia de predicción de 500 m y más mejoras al seguir la carretera.
+
 ## VERSIÓN 3.0.54: SEGUNDO ARCO DEL CLINÓMETRO, ARCOS LATERALES, ZONAS Y DESTELLO
 
 <p align="center">
@@ -612,6 +625,10 @@ El proyecto utiliza Gradle y Kotlin. Requiere JDK 17 y Android SDK (Plataforma 3
 - Construido sobre el SDK oficial **[karoo-ext](https://github.com/hammerheadnav/karoo-ext)** de Hammerhead (Licencia Apache 2.0).
 - Inspirado por la comunidad open-source de modding para Karoo (como la mítica extensión *Ki2* o *Climber+*).
 - Desarrollado por **David García Pascual**.
+
+#### Fuentes
+
+Saira y Oswald se incluyen bajo la [SIL Open Font License 1.1](app/src/main/assets/fonts/OFL-Saira-Oswald.txt) (Copyright 2020 The Saira Project Authors, Copyright 2016 The Oswald Project Authors). Se usan sin modificar, como archivos de fuente incluidos; el texto de la licencia se distribuye con la app.
 
 #### Licencia y Descargo de Responsabilidad
 

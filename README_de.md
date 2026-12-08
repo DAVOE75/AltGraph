@@ -11,6 +11,19 @@ Es revolutioniert die Radsport-Höhenmessung durch eine **Suite von 7 3D-Höhenv
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo-1.png" alt="ALTGRAPH Logo" width="350" />
 </p>
 
+## VERSION 3.0.55: ANSTIEGSMODUS, NEUE SCHRIFTEN UND BESSERER STRATEGE
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055.png" alt="Climb mode" width="270" />
+</p>
+
+- **Anstiegsmodus** (Stratege und Neigungsmesser): Zu Beginn eines Anstiegs folgen die Farben der Steigung des aktiven Blocks, mit Blitz und Signalton, Name und Kategorie, Fortschrittsbalken und »GIPFEL«-Banner mit deiner Zeit. Optionaler Textschatten. Der Name stammt aus den Anstiegen der Route, wie im Anstiegsprofil.
+- **Stratege**: Wähle die zwei großen Zahlen (Distanz, Zeit zum nächsten Gipfel, Zeit bis zum Ziel, Höhenmeter, VAM, Steigung, Ankunftszeit, Höhe, Distanz zum Gipfel).
+- **Neigungsmesser**: zweiteilige Skala (oberes Ende gestaucht), Panel in Karten gegliedert, Wahoo-Palette mit 11 Stufen, silbernes ALTGRAPH©-Schild und lange Nadel hinter dem inneren Bogen.
+- **Schriften**: neue Datenschrift (Saira, Saira Narrow, Oswald, SIL OFL) für die Zahlen in allen Ansichten, unabhängig von der Textschrift.
+- **Karte**: Route und Horizont-Linie auf der Karte nutzen jetzt das gewählte Farbschema.
+- **Horizont**: 500 m Vorhersagedistanz und weitere Verbesserungen beim Folgen der Straße.
+
 ## VERSION 3.0.54: ZWEITER BOGEN DES NEIGUNGSMESSERS, SEITENBÖGEN, ZONEN UND LEUCHTEN
 
 <p align="center">
@@ -453,6 +466,10 @@ Basiert auf dem offiziellen `karoo-ext` SDK, erfordert **kein Root** und ist 100
 2. Verbinde das Gerät mit dem PC und führe aus: `adb install -r app-release.apk`
 
 ---
+
+#### Schriftarten
+
+Saira und Oswald sind unter der [SIL Open Font License 1.1](app/src/main/assets/fonts/OFL-Saira-Oswald.txt) enthalten (Copyright 2020 The Saira Project Authors, Copyright 2016 The Oswald Project Authors). Sie werden unverändert als mitgelieferte Schriftdateien verwendet; der Lizenztext wird mit der App ausgeliefert.
 
 #### Lizenz
 

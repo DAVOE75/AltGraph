@@ -29,7 +29,7 @@
     <string name="data_type_route_bar_desc">Fita vertical de inclinação estilo radar para os próximos quilômetros</string>
     <string name="header_climb_strategist">ESTRATEGISTA DE ALTIMETRIA</string>
     <string name="label_dist_remaining">DISTÂNCIA RESTANTE</string>
-    <string name="label_time_to_summit">TEMPO ATÉ O CUME</string>
+    <string name="label_time_to_summit">TEMPO ATÉ À META</string>
     <string name="label_next_blocks">PRÓXIMOS %1$d m (BLOCOS DE %2$d m)</string>
     <string name="label_current_gradient">INCLINAÇÃO ATUAL</string>
     <string name="label_avg_gradient_tramo">INCLINAÇÃO MÉDIA</string>
@@ -738,4 +738,26 @@ Ficheiros de terreno: %3$d (%4$d MB)
     <string name="gauge_glow_radius">Raio do brilho (100 % preenche todo o relógio)</string>
     <string name="gauge_scale_main">Mostrar escala do clinômetro (centro)</string>
     <string name="gauge_scale_side">Mostrar escala dos arcos secundários (laterais e arco interior)</string>
+    <string name="gauge_compress">Escala em duas partes (as inclinações habituais ocupam a maior parte)</string>
+    <string name="gauge_knee">Ponto de corte</string>
+    <string name="gauge_knee_share">Parte do arco até ao ponto de corte</string>
+    <string name="gauge_sec_scale">Escala</string>
+    <string name="gauge_sec_glow">Brilho</string>
+    <string name="setting_number_font">Tipo de letra para números e dados (algarismos, unidades, %, separadores)</string>
+    <string name="number_font_same">Igual ao texto</string>
+    <string name="strat_stat_elev">Desnível até ao cume</string>
+    <string name="strat_stat_vam">VAM (ritmo de subida)</string>
+    <string name="strat_stat_grade">Inclinação média até ao cume</string>
+    <string name="strat_stat_eta">Hora de chegada à meta</string>
+    <string name="strat_stat_alt">Altitude</string>
+    <string name="setting_strat_left">Estratega: dado esquerdo</string>
+    <string name="setting_strat_right">Estratega: dado direito</string>
+    <string name="strat_stat_top">Tempo até ao próximo cume</string>
+    <string name="climb_mode_word">SUBIDA</string>
+    <string name="climb_summit_word">CUME</string>
+    <string name="setting_climb_mode">Modo subida: cor, progresso e avisos ao subir</string>
+    <string name="setting_climb_mode_desc">O Estratega e o Clinômetro mudam de cor conforme a inclinação do bloco ativo, mostram o progresso da subida e, no fim, o tempo no cume.</string>
+    <string name="setting_climb_beep">Aviso sonoro ao começar uma subida e no cume</string>
+    <string name="strat_stat_disttop">Distância ao cume</string>
+    <string name="setting_text_shadow">Sombra paralela atrás de números e textos (Estratega e Clinômetro)</string>
 </resources>

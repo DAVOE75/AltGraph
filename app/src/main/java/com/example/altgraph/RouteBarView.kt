@@ -455,7 +455,7 @@ class RouteBarView(context: Context) : View(context) {
 
 
         // Aplicar fuente del usuario a los textos
-        val fontFamilyKey = AppPreferences.getInstance(context).fontFamilyKey
+        val fontFamilyKey = FontHelper.dataKey(AppPreferences.getInstance(context))
         FontHelper.applyFontToPaint(percentTextPaint, fontFamilyKey, Typeface.BOLD)
         FontHelper.applyFontToPaint(tickTextPaint, fontFamilyKey, Typeface.NORMAL)
         FontHelper.applyFontToPaint(ghostTextPaint, fontFamilyKey, Typeface.BOLD)
@@ -1243,7 +1243,7 @@ class RouteBarView(context: Context) : View(context) {
             textSize = 38f // Reduced text size as requested
             textAlign = Paint.Align.CENTER
             setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
-            FontHelper.applyFontToPaint(this, AppPreferences.getInstance(context).fontFamilyKey, android.graphics.Typeface.BOLD)
+            FontHelper.applyFontToPaint(this, FontHelper.dataKey(AppPreferences.getInstance(context)), android.graphics.Typeface.BOLD)
         }
 
         if (isHorizontal) {

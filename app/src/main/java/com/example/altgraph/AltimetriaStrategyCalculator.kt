@@ -177,7 +177,11 @@ data class StrategyData(
     val strategistActiveIndex: Int = 0,
     // Fracción (0 a 1) recorrida del bloque actual; -1 = no disponible (Horizonte)
     val strategistProgress: Float = -1f,
-    val strategistPaged: Boolean = false
+    val strategistPaged: Boolean = false,
+    // Puerto en curso (modo puerto): categoría, nombre y fracción recorrida (0 a 1); progreso -1 = no estás en un puerto
+    val climbCategory: String? = null,
+    val climbName: String? = null,
+    val climbProgress: Float = -1f
 )
 
 // Posición fija de la baliza en la ventana (fracción desde el borde izquierdo): 200 m con zoom de 1 km
@@ -1645,6 +1649,37 @@ class AltimetriaStrategyCalculator {
         return out
     }
 
+    // Puerto del horizonte: categoría calculada y, si la ruta cargada pasa por su cima, el nombre del puerto de la ruta (o de su POI)
+    private fun enrichHorizonClimb(c: RouteClimb, coords: List<Pair<Double, Double>>, stepM: Double, riderIdx: Double): RouteClimb {
+        val cat = if (c.category.isBlank()) calculateClimbCategory(c).category else c.category
+        var out = c.copy(category = cat)
+        if (!out.name.isNullOrBlank() || routePoints.isEmpty() || coords.isEmpty()) return out
+        val si = (riderIdx + (c.endDistance) / stepM).toInt().coerceIn(0, coords.size - 1)
+        val (lat, lon) = coords[si]
+        val cosLat = Math.cos(Math.toRadians(lat))
+        var best: RoutePoint? = null
+        var bestD = 120.0
+        for (p in routePoints) {
+            val dy = (p.latitude - lat) * 111_320.0
+            val dx = (p.longitude - lon) * 111_320.0 * cosLat
+            val d = Math.sqrt(dx * dx + dy * dy)
+            if (d < bestD) { bestD = d; best = p }
+        }
+        val rp = best ?: return out
+        val rc = routeClimbs.firstOrNull { rp.distance in (it.startDistance - 150.0)..(it.endDistance + 150.0) }
+        if (rc != null) {
+            out = out.copy(name = rc.name?.takeIf { it.isNotBlank() })
+            if (out.name != null && rc.category.isNotBlank()) out = out.copy(category = rc.category)
+        }
+        if (out.name.isNullOrBlank()) {
+            val poi = routePois.filter { Math.abs(it.relativeDistance - rp.distance) < 250.0 && it.name.isNotBlank() }
+                .filter { val s = it.name.uppercase(); !s.contains("AGUA") && !s.contains("WATER") && !s.contains("FUENTE") && !s.contains("CAFE") && !s.contains("FOOD") }
+                .minByOrNull { Math.abs(it.relativeDistance - rp.distance) }
+            if (poi != null) out = out.copy(name = cleanClimbName(poi.name))
+        }
+        return out
+    }
+
     private fun calculateClimbCategory(climb: RouteClimb): RouteClimb {
         var accumulatedHardness = 0.0
         var maxRamp100m = climb.avgGrade
@@ -2825,6 +2860,12 @@ class AltimetriaStrategyCalculator {
                 val riderD = if (hzPaged) horizonProgress.toDouble() * (nElev - 1) * stepMeters else rideDistanceM
                 // Cota acumulada a partir de las mismas pendientes que pinta el 3D: así cada bloque es exactamente la media de lo que se ve
                 val hzCum = FloatArray(hGrades.size + 1)
+                // Puertos del trazado previsto (eje relativo al ciclista): el actual hasta su cima y el siguiente
+                val hzRiderIdx = horizonProgress.toDouble() * (nElev - 1)
+                val hzClimbs = detectHorizonClimbs(hElevs, stepMeters, hzRiderIdx)
+                val hzCur = hzClimbs.firstOrNull { it.startDistance <= 0.0 && it.endDistance > 0.0 }
+                    ?.let { enrichHorizonClimb(it, horizonResult.coordinates, stepMeters, hzRiderIdx) }
+                val hzNext = hzClimbs.filter { it.startDistance > 0.0 }.minByOrNull { it.startDistance }
                 for (q in hGrades.indices) hzCum[q + 1] = hzCum[q] + hGrades[q] * stepMeters.toFloat() / 100f
                 val hzPlan = strategistPlanFor(prefs, riderD, 0.0, false) { d ->
                     val f = ((d - originD) / stepMeters).coerceIn(0.0, (hGrades.size).toDouble())
@@ -2854,7 +2895,14 @@ class AltimetriaStrategyCalculator {
                     subBlockSizeMeters = stepMeters,
                     majorBlockSizeMeters = majorBlockSize,
                     profileElevations = hElevs,
-                    activeClimbs = detectHorizonClimbs(hElevs, stepMeters, horizonProgress.toDouble() * (nElev - 1)),
+                    activeClimbs = hzClimbs,
+                    distToClimbTop = hzCur?.endDistance,
+                    elevToClimbTop = hzCur?.let { (it.totalElevation * (it.endDistance / it.length.coerceAtLeast(1.0))).coerceAtLeast(0.0) },
+                    distToNextClimb = hzNext?.startDistance,
+                    nextClimbLength = hzNext?.length,
+                    climbCategory = hzCur?.category,
+                    climbName = hzCur?.name,
+                    climbProgress = hzCur?.let { ((-it.startDistance) / it.length.coerceAtLeast(1.0)).toFloat().coerceIn(0f, 1f) } ?: -1f,
                     isHorizon = true,
                     routeName = horizonResult.roadName ?: "Horizonte Libre",
                     routeTotalLength = 0.0, // sin ruta: la vista no debe dibujar bandera de meta ni totales de ruta
@@ -3520,6 +3568,9 @@ class AltimetriaStrategyCalculator {
             elevToClimbTop = elevToClimbTop,
             distToNextClimb = nextClimbInfo?.let { it.startDistance - riderPos },
             nextClimbLength = nextClimbInfo?.length,
+            climbCategory = curClimb?.category,
+            climbName = curClimb?.name,
+            climbProgress = curClimb?.let { ((riderPos - it.startDistance) / it.length.coerceAtLeast(1.0)).toFloat().coerceIn(0f, 1f) } ?: -1f,
             nextClimbGain = nextClimbInfo?.totalElevation,
             nextClimbGrade = nextClimbInfo?.avgGrade,
             currentHeartRate = currentHeartRate

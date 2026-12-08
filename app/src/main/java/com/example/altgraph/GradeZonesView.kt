@@ -24,7 +24,7 @@ class GradeZonesView(context: Context) : View(context) {
         color = Color.WHITE
         isAntiAlias = true
         val prefs = AppPreferences.getInstance(context)
-        FontHelper.applyFontToPaint(this, prefs.fontFamilyKey, Typeface.BOLD)
+        FontHelper.applyFontToPaint(this, FontHelper.dataKey(prefs), Typeface.BOLD)
     }
 
     private val rectF = RectF()

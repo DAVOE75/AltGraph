@@ -45,20 +45,25 @@ object GradeColorScale {
     }
 
     // Muestras de la escala de un esquema (de descenso fuerte a muro) para previsualizarla en los ajustes
+    // AltGraph y Wahoo tienen 11 bandas; el resto de esquemas, 9
     fun previewColors(sch: Int): List<Int> =
-        listOf(-8.0, -3.0, 1.0, 4.0, 6.5, 9.0, 11.5, 15.0, 19.0).map { Color.parseColor(getColorHex(it, sch)) }
+        (if (sch == 0 || sch == 1) listOf(-12.0, -7.0, -3.0, -1.0, 1.5, 4.0, 6.5, 9.0, 11.5, 15.0, 19.0)
+         else listOf(-8.0, -3.0, 1.0, 4.0, 6.5, 9.0, 11.5, 15.0, 19.0)).map { Color.parseColor(getColorHex(it, sch)) }
 
+    // Paleta Wahoo en las mismas 11 bandas que el esquema AltGraph: 4 de bajada (grises) y 7 de subida (verdes, amarillo, naranjas y granate)
     private fun wahooHex(grade: Double): String = when {
+        grade <= -10.0 -> "#2E2E2E"
         grade <= -5.0 -> "#4A4A4A"
+        grade <= -2.0 -> "#7C7C7C"
         grade < 0.0 -> "#B8B8B8"
-        grade < 2.0 -> "#8BC34A"
-        grade < 4.0 -> "#2E7D32"
+        grade < 3.0 -> "#8BC34A"
+        grade < 5.0 -> "#2E7D32"
         grade < 8.0 -> "#FDD835"
-        grade < 12.0 -> "#FB8C00"
-        grade < 20.0 -> "#800020"
+        grade < 10.0 -> "#FB8C00"
+        grade < 13.0 -> "#E4561A"
+        grade <= 17.0 -> "#800020"
         else -> "#B71C1C"
     }
-
     /**
      * Obtiene el código hexadecimal del color según la pendiente:
      * - < 0%: Gris claro tirando a blanco

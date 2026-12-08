@@ -19,6 +19,19 @@ It revolutionizes traditional cycling elevation profiles by featuring a **Suite 
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo.png" alt="ALTGRAPH Logo" width="350" />
 </p>
 
+## VERSION 3.0.55: CLIMB MODE, NEW FONTS AND SMARTER STRATEGIST
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055.png" alt="Climb mode" width="270" />
+</p>
+
+- **Climb mode** (Strategist and Clinometer): when a climb starts the colours follow the gradient of the active block, with an entry flash and beep, the climb name and category, a progress bar, and a "SUMMIT" banner with your time at the top. Optional text shadow. The name is read from the route climbs, the same as the climb profile.
+- **Strategist**: choose the two big figures (distance, time to next summit, time to finish, elevation, VAM, gradient, finish time, altitude, distance to summit).
+- **Clinometer**: two-part scale (compressed top end), panel reorganised into cards, Wahoo palette with 11 bands, silver ALTGRAPH© plate and the long needle hidden behind the inner arc.
+- **Fonts**: new data font (Saira, Saira Narrow, Oswald, SIL OFL) for numbers across all views, independent from the text font.
+- **Map**: the route and the Horizon line on the map now use the colour scheme you chose.
+- **Horizon**: 500 m prediction distance and further road-following improvements.
+
 ## VERSION 3.0.54: CLINOMETER SECOND ARC, SIDE ARCS, ZONES AND GLOW
 
 <p align="center">
@@ -512,6 +525,10 @@ Built on the official `karoo-ext` SDK, installation requires **no root** and is 
 2. Connect to PC and execute: `adb install -r app-release.apk`
 
 ---
+
+#### Fonts
+
+Saira and Oswald are included under the [SIL Open Font License 1.1](app/src/main/assets/fonts/OFL-Saira-Oswald.txt) (Copyright 2020 The Saira Project Authors, Copyright 2016 The Oswald Project Authors). They are used unmodified, as bundled font files; the license text is shipped with the app.
 
 #### License
 

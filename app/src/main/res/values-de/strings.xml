@@ -29,7 +29,7 @@
     <string name="data_type_route_bar_desc">Vertikales Radarband der Steigung für die kommenden Kilometer</string>
     <string name="header_climb_strategist">HÖHENPROFIL-STRATEGE</string>
     <string name="label_dist_remaining">RESTL. DISTANZ</string>
-    <string name="label_time_to_summit">ZEIT BIS ZUM GIPFEL</string>
+    <string name="label_time_to_summit">ZEIT BIS ZUM ZIEL</string>
     <string name="label_next_blocks">NÄCHSTE %1$d m (%2$d m BLÖCKE)</string>
     <string name="label_current_gradient">AKTUELLE STEIGUNG</string>
     <string name="label_avg_gradient_tramo">DURCHSCHN. STEIGUNG</string>
@@ -738,4 +738,26 @@ Gel?ndedateien: %3$d (%4$d MB)
     <string name="gauge_glow_radius">Leuchtradius (100 % füllt die ganze Anzeige)</string>
     <string name="gauge_scale_main">Skala des Neigungsmessers anzeigen (Mitte)</string>
     <string name="gauge_scale_side">Skala der Nebenbögen anzeigen (seitlich und innerer Bogen)</string>
+    <string name="gauge_compress">Zweiteilige Skala (übliche Steigungen nehmen den größten Teil ein)</string>
+    <string name="gauge_knee">Knickpunkt</string>
+    <string name="gauge_knee_share">Anteil des Bogens bis zum Knickpunkt</string>
+    <string name="gauge_sec_scale">Skala</string>
+    <string name="gauge_sec_glow">Leuchten</string>
+    <string name="setting_number_font">Schriftart für Zahlen und Daten (Ziffern, Einheiten, %, Trennzeichen)</string>
+    <string name="number_font_same">Wie der Text</string>
+    <string name="strat_stat_elev">Höhenmeter bis zum Gipfel</string>
+    <string name="strat_stat_vam">VAM (Steigrate)</string>
+    <string name="strat_stat_grade">Durchschnittssteigung bis zum Gipfel</string>
+    <string name="strat_stat_eta">Ankunftszeit im Ziel</string>
+    <string name="strat_stat_alt">Höhe</string>
+    <string name="setting_strat_left">Stratege: linker Wert</string>
+    <string name="setting_strat_right">Stratege: rechter Wert</string>
+    <string name="strat_stat_top">Zeit bis zum nächsten Gipfel</string>
+    <string name="climb_mode_word">ANSTIEG</string>
+    <string name="climb_summit_word">GIPFEL</string>
+    <string name="setting_climb_mode">Anstiegsmodus: Farbe, Fortschritt und Hinweise beim Klettern</string>
+    <string name="setting_climb_mode_desc">Stratege und Neigungsmesser wechseln die Farbe mit der Steigung des aktiven Blocks, zeigen den Fortschritt und am Ende die Gipfelzeit.</string>
+    <string name="setting_climb_beep">Signalton zu Beginn eines Anstiegs und am Gipfel</string>
+    <string name="strat_stat_disttop">Entfernung zum Gipfel</string>
+    <string name="setting_text_shadow">Schlagschatten hinter Zahlen und Texten (Stratege und Neigungsmesser)</string>
 </resources>

@@ -43,6 +43,7 @@ class GradeGaugeView(context: Context) : View(context) {
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#55FFFFFF"); strokeWidth = 2f }
     private val oval = RectF()
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val brandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND }
 
     // Aguja blanca con un borde fino del color de la pendiente actual (outline = null: sin borde)
@@ -65,6 +66,10 @@ class GradeGaugeView(context: Context) : View(context) {
     private var dualFtp = 250
 
     private var glowWhole = false
+    // Modo puerto: color de categoría, insignia, destello de entrada y aviso de cima
+    private var climb: ClimbVisual? = null
+    fun setClimb(c: ClimbVisual?) { climb = c }
+    private val climbOn: Boolean get() = (climb?.progress ?: -1f) >= 0f
     // Escalas: 0 = ninguna, 1 = solo marcas, 2 = marcas y números (centro/inclinómetro y arcos secundarios por separado)
     private var scaleMainMode = 2
     private var scaleSideMode = 2
@@ -159,7 +164,8 @@ class GradeGaugeView(context: Context) : View(context) {
         maxGrade = maxG
         avgGrade = avg
         allNumbers = numbers
-        scaleMode = newScaleMode.coerceIn(0, 3)
+        // En un puerto la escala pasa sola a la de subida (0 a 30 %)
+        scaleMode = if (climbOn) SCALE_POSITIVE else newScaleMode.coerceIn(0, 3)
         customMin = from.toDouble()
         customMax = maxOf(to, from + 5).toDouble()
         grade = newGrade
@@ -168,15 +174,60 @@ class GradeGaugeView(context: Context) : View(context) {
         style = newStyle.coerceIn(0, STYLE_COUNT - 1)
         showDial = dial
         showValue = centerValue
-        FontHelper.applyFontToPaint(textPaint, AppPreferences.getInstance(context).fontFamilyKey, Typeface.BOLD)
+        val ap = AppPreferences.getInstance(context)
+        wordKey = ap.fontFamilyKey
+        FontHelper.applyFontToPaint(textPaint, ap.numberFontKey.ifBlank { ap.fontFamilyKey }, Typeface.BOLD)
         invalidate()
+    }
+
+    // Las cifras y unidades usan el tipo de letra de números; las palabras (etiquetas, zonas) el del texto
+    private var wordKey = "sans-serif-condensed"
+    private inline fun <T> withWordFont(block: () -> T): T {
+        val tf = textPaint.typeface; val sx = textPaint.textScaleX; val ff = textPaint.fontFeatureSettings
+        FontHelper.applyFontToPaint(textPaint, wordKey, Typeface.BOLD)
+        try { return block() } finally { textPaint.typeface = tf; textPaint.textScaleX = sx; textPaint.fontFeatureSettings = ff }
     }
 
     private val startAngle get() = when (style) { STYLE_HALF, STYLE_DUAL -> 180.0; STYLE_RING -> 135.0; STYLE_CIRCLE -> 120.0; else -> 200.0 }
     private val sweep get() = when (style) { STYLE_HALF, STYLE_DUAL -> 180.0; STYLE_RING -> 270.0; STYLE_CIRCLE -> 300.0; else -> 140.0 }
 
     // Ángulo en pantalla (grados, sentido horario desde +x) de una pendiente: -20 % a un lado, +20 % al otro
-    private fun angleOf(g: Double): Double = startAngle + (g.coerceIn(scaleMin, scaleMax) - scaleMin) / (scaleMax - scaleMin) * sweep
+    // Escala en dos tramos: hasta el punto de corte (las pendientes habituales) ocupa la mayor parte del recorrido y el resto se comprime
+    private var compressOn = true
+    private var kneePct = 15.0
+    private var kneeShare = 0.75
+
+    fun setCompress(on: Boolean, knee: Int, sharePct: Int) {
+        compressOn = on; kneePct = knee.toDouble(); kneeShare = sharePct.coerceIn(50, 90) / 100.0
+    }
+
+    private fun compressed(): Boolean = compressOn && scaleMax > kneePct + 1.0 && scaleMin < kneePct - 1.0
+
+    // Las bajadas ocupan un tramo fijo (10 % del recorrido); a partir del 0 hasta el punto de corte va la parte principal y el resto queda comprimido
+    private fun negShare(): Double = if (compressed() && scaleMin < 0.0) 0.10 else 0.0
+    private fun mainShare(): Double = minOf(kneeShare, 0.95 - negShare())
+
+    // Posición (0..1) de una pendiente a lo largo del recorrido de la escala
+    private fun frac(g: Double): Double {
+        val v = g.coerceIn(scaleMin, scaleMax)
+        if (!compressed()) return (v - scaleMin) / (scaleMax - scaleMin)
+        val neg = negShare(); val main = mainShare()
+        if (neg > 0.0 && v < 0.0) return neg * (v - scaleMin) / (0.0 - scaleMin)
+        val lo = if (neg > 0.0) 0.0 else scaleMin
+        return if (v <= kneePct) neg + main * (v - lo) / (kneePct - lo)
+        else neg + main + (1.0 - neg - main) * (v - kneePct) / (scaleMax - kneePct)
+    }
+
+    // Pendiente que corresponde a una posición (0..1) del recorrido
+    private fun gradeAt(f: Double): Double {
+        if (!compressed()) return scaleMin + f * (scaleMax - scaleMin)
+        val neg = negShare(); val main = mainShare()
+        if (neg > 0.0 && f < neg) return scaleMin + f / neg * (0.0 - scaleMin)
+        val lo = if (neg > 0.0) 0.0 else scaleMin
+        return if (f <= neg + main) lo + (f - neg) / main * (kneePct - lo)
+        else kneePct + (f - neg - main) / (1.0 - neg - main) * (scaleMax - kneePct)
+    }
+    private fun angleOf(g: Double): Double = startAngle + frac(g) * sweep
 
     // Escalas con tramo largo de subida: del 17 al 25 % rojo cada vez más intenso y del 25 en adelante negro
     private fun ringColor(g: Double): Int {
@@ -193,6 +244,8 @@ class GradeGaugeView(context: Context) : View(context) {
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
+        // Sombra paralela opcional detrás de cifras y textos (ajuste del panel)
+        if (AppPreferences.getInstance(context).textShadow) textPaint.setShadowLayer(h * 0.012f, h * 0.008f, h * 0.012f, Color.argb(230, 0, 0, 0)) else textPaint.clearShadowLayer()
         val hasSlots = slots.isNotEmpty()
         val gaugeH = when {
             !showDial -> 0f
@@ -204,6 +257,51 @@ class GradeGaugeView(context: Context) : View(context) {
             val top = if (showDial) gaugeH + h * 0.04f else 0f
             if (showDial) canvas.drawLine(w * 0.04f, top, w * 0.96f, top, linePaint)
             drawSlots(canvas, w, top, h - top)
+        }
+        climb?.let { drawClimbOverlay(canvas, it, w, h) }
+    }
+
+    // Insignia de categoría y lo que falta de puerto en las esquinas superiores; destello de entrada y aviso de cima encima de todo
+    private fun drawClimbOverlay(canvas: Canvas, cv: ClimbVisual, w: Float, h: Float) {
+        val now = System.currentTimeMillis()
+        if (cv.progress >= 0f) {
+            val ts = h * 0.06f
+            textPaint.textSize = ts
+            textPaint.textAlign = Paint.Align.LEFT
+            textPaint.color = cv.accent
+            withWordFont { canvas.drawText("▲ " + cv.label, w * 0.03f, ts * 1.05f, textPaint) }
+            if (cv.remainingText.isNotBlank()) {
+                textPaint.textAlign = Paint.Align.RIGHT
+                textPaint.color = Color.WHITE
+                textPaint.textSize = ts * 0.8f
+                canvas.drawText(cv.remainingText, w * 0.95f, ts * 1.05f, textPaint)
+            }
+            textPaint.textAlign = Paint.Align.CENTER
+        }
+        if (cv.flashUntilMs > now) {
+            val a = (140f * ((cv.flashUntilMs - now).coerceAtMost(3500L) / 3500f)).toInt().coerceIn(0, 255)
+            ringPaint.style = Paint.Style.FILL
+            ringPaint.color = Color.argb(a, Color.red(cv.accent), Color.green(cv.accent), Color.blue(cv.accent))
+            canvas.drawRect(0f, 0f, w, h, ringPaint)
+            ringPaint.style = Paint.Style.STROKE
+        }
+        if (cv.summitUntilMs > now) {
+            ringPaint.style = Paint.Style.FILL
+            ringPaint.color = Color.argb(225, 13, 15, 18)
+            canvas.drawRoundRect(w * 0.12f, h * 0.22f, w * 0.88f, h * 0.62f, h * 0.04f, h * 0.04f, ringPaint)
+            ringPaint.style = Paint.Style.STROKE
+            ringPaint.strokeWidth = h * 0.012f
+            ringPaint.color = cv.accent
+            canvas.drawRoundRect(w * 0.12f, h * 0.22f, w * 0.88f, h * 0.62f, h * 0.04f, h * 0.04f, ringPaint)
+            textPaint.textAlign = Paint.Align.CENTER
+            textPaint.color = cv.accent
+            textPaint.textSize = h * 0.2f
+            withWordFont { canvas.drawText(context.getString(R.string.climb_summit_word), w / 2f, h * 0.42f, textPaint) }
+            val s = cv.summitSeconds
+            val time = if (s >= 3600) String.format(java.util.Locale.getDefault(), "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60) else String.format(java.util.Locale.getDefault(), "%02d:%02d", s / 60, s % 60)
+            textPaint.color = Color.WHITE
+            textPaint.textSize = h * 0.13f
+            canvas.drawText(time, w / 2f, h * 0.56f, textPaint)
         }
     }
 
@@ -246,7 +344,7 @@ class GradeGaugeView(context: Context) : View(context) {
             oval.set(cx - midR, cy - midR, cx + midR, cy + midR)
             ringPaint.strokeWidth = th
             for (i in 0 until steps) {
-                val gm = scaleMin + (i + 0.5) * span / steps
+                val gm = gradeAt((i + 0.5) / steps)
                 val active = when (style) {
                     STYLE_SWEEP -> gm >= g
                     STYLE_ZONES -> zoneOf(gm) == zoneOf(g)
@@ -260,13 +358,16 @@ class GradeGaugeView(context: Context) : View(context) {
         // Capas de arco hacia el interior que se desvanecen: cada tramo brilla con el color de su zona (más fuerte donde está encendido)
         fun glowInside(edgeR: Float, th: Float, colorAt: (Int) -> Int, activeAt: (Int) -> Boolean) {
             val layers = 14
+            // En un puerto el destello toma el color de la categoría y late despacio (3 pasos de 1 s)
+            val cvAccent = if (climbOn) climb?.accent else null
+            val pulse = if (cvAccent != null) 0.75f + 0.25f * Math.sin(2.0 * Math.PI * (System.currentTimeMillis() % 3000L) / 3000.0).toFloat() else 1f
             // Línea fina interior del color de cada tramo, translúcida
             run {
                 val lr = edgeR - th * 0.06f
                 oval.set(cx - lr, cy - lr, cx + lr, cy + lr)
                 ringPaint.strokeWidth = maxOf(1.5f, th * 0.07f)
                 for (i in 0 until steps) {
-                    ringPaint.color = colorAt(i)
+                    ringPaint.color = cvAccent ?: colorAt(i)
                     ringPaint.alpha = if (activeAt(i)) 150 else 50
                     canvas.drawArc(oval, (startAngle + i * stepSweep).toFloat(), stepSweep + 0.6f, false, ringPaint)
                 }
@@ -279,9 +380,9 @@ class GradeGaugeView(context: Context) : View(context) {
                 oval.set(cx - rr, cy - rr, cx + rr, cy + rr)
                 val f = 1f - k / layers.toFloat()
                 // Cada capa se pinta opaca en un grupo y se mezcla con una sola transparencia: sin costuras entre tramos
-                canvas.saveLayerAlpha(null, (glowPeak * f * f).toInt().coerceIn(0, 255))
+                canvas.saveLayerAlpha(null, (glowPeak * pulse * f * f).toInt().coerceIn(0, 255))
                 for (i in 0 until steps) {
-                    ringPaint.color = colorAt(i)
+                    ringPaint.color = cvAccent ?: colorAt(i)
                     ringPaint.alpha = if (activeAt(i)) 255 else 77
                     canvas.drawArc(oval, (startAngle + i * stepSweep).toFloat(), stepSweep + 1.2f, false, ringPaint)
                 }
@@ -292,8 +393,8 @@ class GradeGaugeView(context: Context) : View(context) {
         if (style == STYLE_DUAL) {
             // Anillo exterior: pendiente actual (fijo); interior: dato elegido (pendiente media por defecto)
             // Destello interior sutil del arco exterior: capas de arco hacia dentro con el color de cada zona
-            glowInside(r - thick, thick, { i -> if (glowWhole) ringColor(current) else ringColor(scaleMin + (i + 0.5) * span / steps) }) { i ->
-                val gm = scaleMin + (i + 0.5) * span / steps
+            glowInside(r - thick, thick, { i -> if (glowWhole) ringColor(current) else ringColor(gradeAt((i + 0.5) / steps)) }) { i ->
+                val gm = gradeAt((i + 0.5) / steps)
                 if (current >= 0) gm in 0.0..current else gm in current..0.0
             }
             ring(mid, thick, current)
@@ -315,8 +416,8 @@ class GradeGaugeView(context: Context) : View(context) {
                 canvas.drawArc(oval, (startAngle + i * stepSweep).toFloat() + gap / 2f, stepSweep - gap + (if (blocks) 0f else 0.6f), false, ringPaint)
             }
         } else {
-            glowInside(r - thick, thick, { i -> if (glowWhole) ringColor(current) else ringColor(scaleMin + (i + 0.5) * span / steps) }) { i ->
-                val gm = scaleMin + (i + 0.5) * span / steps
+            glowInside(r - thick, thick, { i -> if (glowWhole) ringColor(current) else ringColor(gradeAt((i + 0.5) / steps)) }) { i ->
+                val gm = gradeAt((i + 0.5) / steps)
                 when (style) {
                     STYLE_SWEEP -> gm >= current
                     STYLE_ZONES -> zoneOf(gm) == zoneOf(current)
@@ -342,6 +443,9 @@ class GradeGaugeView(context: Context) : View(context) {
         textPaint.color = Color.WHITE
         // Marcas de 1 en 1 (finas, sin número), de 5 en 5 (número pequeño) y de 10 en 10 (más largas, número mayor)
         val outer = r - thick * 1.05f
+        // Con la escala comprimida los números del tramo alto quedarían pegados: solo se dibuja uno si deja espacio al anterior y al del final
+        var lastLabelDeg = -1000.0
+        val endLabelDeg = angleOf(scaleMax)
         if (scaleMainMode > 0) for (t in Math.ceil(scaleMin).toInt()..Math.floor(scaleMax).toInt()) {
             val major = t % 10 == 0
             val mid5 = !major && t % 5 == 0
@@ -354,7 +458,10 @@ class GradeGaugeView(context: Context) : View(context) {
             )
             if (major || mid5 || t == 0 || t.toDouble() == scaleMin || t.toDouble() == scaleMax) {
                 val edge = t == 0 || t.toDouble() == scaleMin || t.toDouble() == scaleMax
-                if (scaleMainMode == 2 && (allNumbers || edge)) {
+                val degHere = angleOf(t.toDouble())
+                val roomOk = edge || (Math.abs(degHere - lastLabelDeg) >= 14.0 && Math.abs(degHere - endLabelDeg) >= 14.0)
+                if (scaleMainMode == 2 && (allNumbers || edge) && roomOk) {
+                    lastLabelDeg = degHere
                     textPaint.textSize = if (major || edge) r * 0.15f else r * 0.11f
                     val lr = outer - thick * 1.1f
                     canvas.drawText(abs(t).toString(), cx + lr * cos(a).toFloat(), cy + lr * sin(a).toFloat() + textPaint.textSize * 0.35f, textPaint)
@@ -444,8 +551,34 @@ class GradeGaugeView(context: Context) : View(context) {
             }
             val dMin = dualMin(); val dMax = dualMax()
             val dv = (if (dualValue.isNaN()) dMin else dualValue).coerceIn(dMin, dMax)
+            // Marca de relojería sobre el pivote: ALTGRAPH© en gris plata con semirrelieve, como una chapita de metal
+            run {
+                val bs = r * 0.075f
+                brandPaint.textSize = bs
+                brandPaint.letterSpacing = 0.18f
+                brandPaint.typeface = Typeface.create(textPaint.typeface, Typeface.BOLD)
+                val label = "ALTGRAPH\u00A9"
+                val bx = cx
+                val by = cy - r * 0.07f
+                brandPaint.shader = null
+                brandPaint.color = Color.argb(200, 0, 0, 0)
+                canvas.drawText(label, bx + bs * 0.05f, by + bs * 0.07f, brandPaint)
+                brandPaint.color = Color.argb(140, 255, 255, 255)
+                canvas.drawText(label, bx - bs * 0.04f, by - bs * 0.05f, brandPaint)
+                brandPaint.shader = android.graphics.LinearGradient(0f, by - bs, 0f, by, intArrayOf(Color.parseColor("#E5E9EE"), Color.parseColor("#9AA3AD"), Color.parseColor("#C9CFD6")), floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP)
+                canvas.drawText(label, bx, by, brandPaint)
+                brandPaint.shader = null
+            }
             dualNeedle(startAngle + (dv - dMin) / (dMax - dMin) * sweep, r * 0.40f, dualColor(dv))
+            // La aguja larga queda completamente por detrás del arco interior: se recorta todo el círculo del arco interior, así solo asoma por fuera
+            canvas.save()
+            val bandPath = Path().apply {
+                addCircle(cx, cy, r * 0.50f + thick * 0.45f, Path.Direction.CW)
+            }
+            @Suppress("DEPRECATION")
+            canvas.clipPath(bandPath, android.graphics.Region.Op.DIFFERENCE)
             dualNeedle(angleOf(grade), r * 0.92f, Color.WHITE, ringColor(grade.coerceIn(scaleMin, scaleMax)))
+            canvas.restore()
             needlePaint.color = Color.WHITE
             canvas.drawCircle(cx, cy, r * 0.05f, needlePaint)
         } else if (style == STYLE_CIRCLE) {
@@ -511,7 +644,7 @@ class GradeGaugeView(context: Context) : View(context) {
                         val zone = GradeZone.fromGrade(grade)
                         textPaint.color = GradeColorScale.getTelemetryColor(grade)
                         textPaint.textSize = r * (if (showMinMax) 0.15f else 0.19f)
-                        canvas.drawText(context.getString(zone.labelResId), cx, ly, textPaint)
+                        withWordFont { canvas.drawText(context.getString(zone.labelResId), cx, ly, textPaint) }
                         textPaint.color = MUTED_TEXT
                         textPaint.textSize = r * 0.12f
                         canvas.drawText(ZONE_NAMES[zoneOf(grade)] + " %", cx, ly + r * 0.15f, textPaint)
@@ -529,8 +662,8 @@ class GradeGaugeView(context: Context) : View(context) {
                         // Etiquetas pequeñas bajo cada dato
                         textPaint.color = MUTED_TEXT
                         textPaint.textSize = r * 0.11f
-                        canvas.drawText(context.getString(R.string.gauge_min), cx - r * off, ly + r * 0.14f, textPaint)
-                        canvas.drawText(context.getString(R.string.gauge_max), cx + r * off, ly + r * 0.14f, textPaint)
+                        withWordFont { canvas.drawText(context.getString(R.string.gauge_min), cx - r * off, ly + r * 0.14f, textPaint) }
+                        withWordFont { canvas.drawText(context.getString(R.string.gauge_max), cx + r * off, ly + r * 0.14f, textPaint) }
                     }
                 }
                 if (style == STYLE_TREND) drawTrend(canvas, cx + numW / 2f + r * 0.2f, gradeBase - r * 0.17f, r * 0.14f)
@@ -653,9 +786,8 @@ class GradeGaugeView(context: Context) : View(context) {
                 val tipY = cy + sin(ang).toFloat() * tipR
                 val pivX = cxS + (if (side == 0) -1f else 1f) * rs * 0.40f
                 val pivY = cy
-                var ux = tipX - pivX; var uy = tipY - pivY
-                val len = Math.hypot(ux.toDouble(), uy.toDouble()).toFloat().coerceAtLeast(1f)
-                ux /= len; uy /= len
+                // La punta sigue la dirección radial del arco (igual que el corte del relleno); el palo une el pivote con su base
+                val ux = cos(ang).toFloat(); val uy = sin(ang).toFloat()
                 val headL = rs * 0.12f
                 val hw = rs * 0.045f
                 val bx = tipX - ux * headL; val by = tipY - uy * headL
@@ -765,15 +897,15 @@ class GradeGaugeView(context: Context) : View(context) {
                 oval.set(cx(w) - mid, cy - mid, cx(w) + mid, cy + mid)
                 ringPaint.strokeWidth = thick
                 // Escala lineal sobre los 360°, con el cero arriba: las bajadas ocupan a su izquierda tanto como les toca por el rango
-                val ringStart = 270.0 + scaleMin / span * 360.0
-                fun angle(g: Double): Double = ringStart + (g - scaleMin) / span * 360.0
+                val ringStart = 270.0 - frac(0.0) * 360.0
+                fun angle(g: Double): Double = ringStart + frac(g) * 360.0
                 val steps = 72
                 run {
                     val lr = r - thick * 1.06f
                     oval.set(cx(w) - lr, cy - lr, cx(w) + lr, cy + lr)
                     ringPaint.strokeWidth = maxOf(1.5f, thick * 0.07f)
                     for (i in 0 until steps) {
-                        val g = scaleMin + (i + 0.5) * span / steps
+                        val g = gradeAt((i + 0.5) / steps)
                         ringPaint.color = ringColor(g)
                         ringPaint.alpha = if (if (cur >= 0) g in 0.0..cur else g in cur..0.0) 150 else 50
                         canvas.drawArc(oval, (ringStart + i * 360.0 / steps).toFloat(), 360f / steps + 0.5f, false, ringPaint)
@@ -789,7 +921,7 @@ class GradeGaugeView(context: Context) : View(context) {
                         val kf = 1f - k / glowLayers.toFloat()
                         canvas.saveLayerAlpha(null, (glowPeak * kf * kf).toInt().coerceIn(0, 255))
                         for (i in 0 until steps) {
-                            val g = scaleMin + (i + 0.5) * span / steps
+                            val g = gradeAt((i + 0.5) / steps)
                             ringPaint.color = glowColor(g)
                             ringPaint.alpha = if (if (cur >= 0) g in 0.0..cur else g in cur..0.0) 255 else 77
                             canvas.drawArc(oval, (ringStart + i * 360.0 / steps).toFloat(), 360f / steps + 1.2f, false, ringPaint)
@@ -800,7 +932,7 @@ class GradeGaugeView(context: Context) : View(context) {
                 oval.set(cx(w) - mid, cy - mid, cx(w) + mid, cy + mid)
                 ringPaint.strokeWidth = thick
                 for (i in 0 until steps) {
-                    val g = scaleMin + (i + 0.5) * span / steps
+                    val g = gradeAt((i + 0.5) / steps)
                     ringPaint.color = ringColor(g)
                     ringPaint.alpha = 120
                     canvas.drawArc(oval, (ringStart + i * 360.0 / steps).toFloat(), 360f / steps + 0.5f, false, ringPaint)
@@ -827,7 +959,7 @@ class GradeGaugeView(context: Context) : View(context) {
                 for (k in 1..6) {
                     val e = k * barW * 0.09f * (glowDepth / 0.4f)
                     for (i in 0 until steps) {
-                        val gm = scaleMax - (i + 0.5) * span / steps
+                        val gm = gradeAt(1.0 - (i + 0.5) / steps)
                         ringPaint.color = glowColor(gm)
                         ringPaint.alpha = glowAlpha(k, 7, if (cur >= 0) gm in 0.0..cur else gm in cur..0.0)
                         canvas.drawRect(x0 - e, top + i * stepH, x0 + barW + e, top + (i + 1) * stepH + 0.6f, ringPaint)
@@ -835,7 +967,7 @@ class GradeGaugeView(context: Context) : View(context) {
                 }
                 ringPaint.style = Paint.Style.STROKE
                 for (i in 0 until steps) {
-                    val gm = scaleMax - (i + 0.5) * span / steps
+                    val gm = gradeAt(1.0 - (i + 0.5) / steps)
                     val active = if (cur >= 0) gm in 0.0..cur else gm in cur..0.0
                     ringPaint.style = Paint.Style.FILL
                     ringPaint.color = ringColor(gm)
@@ -843,7 +975,7 @@ class GradeGaugeView(context: Context) : View(context) {
                     canvas.drawRect(x0, top + i * stepH, x0 + barW, top + (i + 1) * stepH + 0.6f, ringPaint)
                     ringPaint.style = Paint.Style.STROKE
                 }
-                fun yOf(g: Double): Float = (top + (scaleMax - g.coerceIn(scaleMin, scaleMax)) / span * (bottom - top)).toFloat()
+                fun yOf(g: Double): Float = (top + (1.0 - frac(g)) * (bottom - top)).toFloat()
                 for (t in Math.ceil(scaleMin).toInt()..Math.floor(scaleMax).toInt()) {
                     val major = t % 10 == 0
                     val mid5 = !major && t % 5 == 0
@@ -871,7 +1003,7 @@ class GradeGaugeView(context: Context) : View(context) {
                 val right = w * 0.96f
                 val top = gaugeH * 0.30f
                 val bottom = gaugeH - pad
-                fun yOf(g: Double): Float = (top + (scaleMax - g.coerceIn(scaleMin, scaleMax)) / span * (bottom - top)).toFloat()
+                fun yOf(g: Double): Float = (top + (1.0 - frac(g)) * (bottom - top)).toFloat()
                 val zeroY = yOf(0.0)
                 linePaint.strokeWidth = 2f
                 canvas.drawLine(left, zeroY, right, zeroY, linePaint)
@@ -908,14 +1040,14 @@ class GradeGaugeView(context: Context) : View(context) {
                 val right = w * 0.94f
                 val barH = gaugeH * 0.16f
                 val barTop = gaugeH * 0.50f
-                fun xOf(g: Double): Float = (left + (g.coerceIn(scaleMin, scaleMax) - scaleMin) / span * (right - left)).toFloat()
+                fun xOf(g: Double): Float = (left + frac(g) * (right - left)).toFloat()
                 val steps = 60
                 val stepW = (right - left) / steps
                 ringPaint.style = Paint.Style.FILL
                 for (k in 1..6) {
                     val e = k * barH * 0.09f * (glowDepth / 0.4f)
                     for (i in 0 until steps) {
-                        val gm = scaleMin + (i + 0.5) * span / steps
+                        val gm = gradeAt((i + 0.5) / steps)
                         ringPaint.color = glowColor(gm)
                         ringPaint.alpha = glowAlpha(k, 7, if (cur >= 0) gm in 0.0..cur else gm in cur..0.0)
                         canvas.drawRect(left + i * stepW, barTop - e, left + (i + 1) * stepW + 0.6f, barTop + barH + e, ringPaint)
@@ -923,7 +1055,7 @@ class GradeGaugeView(context: Context) : View(context) {
                 }
                 ringPaint.style = Paint.Style.STROKE
                 for (i in 0 until steps) {
-                    val gm = scaleMin + (i + 0.5) * span / steps
+                    val gm = gradeAt((i + 0.5) / steps)
                     val active = if (cur >= 0) gm in 0.0..cur else gm in cur..0.0
                     ringPaint.style = Paint.Style.FILL
                     ringPaint.color = ringColor(gm)
@@ -1004,7 +1136,7 @@ class GradeGaugeView(context: Context) : View(context) {
         for ((i, s) in slots.withIndex()) {
             // El renglón de la etiqueta mide (ancho del texto + 1,5 × tamaño) por el icono y el hueco
             textPaint.textSize = 1f
-            labelSize = min(labelSize, colW * 0.94f / (textPaint.measureText(labels[i]) + 1.5f))
+            labelSize = min(labelSize, colW * 0.94f / (withWordFont { textPaint.measureText(labels[i]) } + 1.5f))
             textPaint.textSize = unitSize0
             val unitW = if (s.unit.isEmpty()) 0f else textPaint.measureText(s.unit) + unitSize0 * 0.15f
             valueSize = min(valueSize, fit(s.value, valueSize, colW * 0.94f - unitW))
@@ -1014,14 +1146,14 @@ class GradeGaugeView(context: Context) : View(context) {
             val sx = colW * i + colW / 2f
             textPaint.color = Color.WHITE
             textPaint.textSize = labelSize
-            val labelW = textPaint.measureText(labels[i])
+            val labelW = withWordFont { textPaint.measureText(labels[i]) }
             val iconS = labelSize * 1.25f
             val rowW = iconS + labelSize * 0.25f + labelW
             val rowX = sx - rowW / 2f
             val labelBase = top + slotH * 0.28f
             drawIcon(canvas, s.key, rowX + iconS / 2f, labelBase - labelSize * 0.35f, iconS)
             textPaint.textAlign = Paint.Align.LEFT
-            canvas.drawText(labels[i], rowX + iconS + labelSize * 0.25f, labelBase, textPaint)
+            withWordFont { canvas.drawText(labels[i], rowX + iconS + labelSize * 0.25f, labelBase, textPaint) }
 
             textPaint.textSize = unitSize
             val unitW = if (s.unit.isEmpty()) 0f else textPaint.measureText(s.unit) + unitSize * 0.15f

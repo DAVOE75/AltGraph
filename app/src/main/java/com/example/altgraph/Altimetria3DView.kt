@@ -812,6 +812,7 @@ class Altimetria3DView @JvmOverloads constructor(
     private var profileTopLineY: Float = -1f
     private var profileGridStepY: Float = 0f
     private var currentFontKey: String = "sans-serif-condensed"
+    private var currentDataKey: String = "sans-serif-condensed"
 
     // Eje vertical ajustado: se conserva entre fotogramas y solo se recalcula cuando el perfil deja de caber
     private var fitAxisMin = 0f
@@ -843,6 +844,7 @@ class Altimetria3DView @JvmOverloads constructor(
         showRamps: Boolean = true,
         showMaxGrade: Boolean = true,
         fontFamilyKey: String = "sans-serif-condensed",
+        numberFontKey: String = "",
         rotate90: Boolean = false,
         rotateMinus90: Boolean = false,
         rampMinSlope: Double = 10.0,
@@ -937,22 +939,25 @@ class Altimetria3DView @JvmOverloads constructor(
         }
         this.routeName = routeName
 
+        // Títulos, nombres y etiquetas con el tipo de letra del texto; cifras, unidades y % con el de datos
+        val dataFontKey = numberFontKey.ifBlank { fontFamilyKey }
         FontHelper.applyFontToPaint(titlePaint, fontFamilyKey)
         FontHelper.applyFontToPaint(subTitleLabelPaint, fontFamilyKey)
-        FontHelper.applyFontToPaint(liveGradePaint, fontFamilyKey)
-        FontHelper.applyFontToPaint(maxGradePaint, fontFamilyKey)
-        FontHelper.applyFontToPaint(percentTextPaint, fontFamilyKey)
-        FontHelper.applyFontToPaint(subBlockPctTextPaint, fontFamilyKey)
-        FontHelper.applyFontToPaint(rampTextPaint, fontFamilyKey)
-        FontHelper.applyFontToPaint(cotaTextPaint, fontFamilyKey)
-        FontHelper.applyFontToPaint(axisTextPaint, fontFamilyKey)
+        FontHelper.applyFontToPaint(liveGradePaint, dataFontKey)
+        FontHelper.applyFontToPaint(maxGradePaint, dataFontKey)
+        FontHelper.applyFontToPaint(percentTextPaint, dataFontKey)
+        FontHelper.applyFontToPaint(subBlockPctTextPaint, dataFontKey)
+        FontHelper.applyFontToPaint(rampTextPaint, dataFontKey)
+        FontHelper.applyFontToPaint(cotaTextPaint, dataFontKey)
+        FontHelper.applyFontToPaint(axisTextPaint, dataFontKey)
         FontHelper.applyFontToPaint(poiLabelPaint, fontFamilyKey)
-        FontHelper.applyFontToPaint(baseDistTextPaint, fontFamilyKey)
-        FontHelper.applyFontToPaint(poiBadgeTextPaint, fontFamilyKey)
-        FontHelper.applyFontToPaint(zoomBtnPaint, fontFamilyKey)
-        FontHelper.applyFontToPaint(routeInfoValuePaint, fontFamilyKey)
+        FontHelper.applyFontToPaint(baseDistTextPaint, dataFontKey)
+        FontHelper.applyFontToPaint(poiBadgeTextPaint, dataFontKey)
+        FontHelper.applyFontToPaint(zoomBtnPaint, dataFontKey)
+        FontHelper.applyFontToPaint(routeInfoValuePaint, dataFontKey)
         FontHelper.applyFontToPaint(routeInfoLabelPaint, fontFamilyKey, Typeface.NORMAL)
         currentFontKey = fontFamilyKey
+        currentDataKey = dataFontKey
 
         postInvalidate()
     }
@@ -2392,7 +2397,7 @@ class Altimetria3DView @JvmOverloads constructor(
             color = Color.parseColor("#CBD5E1") // Gris muy claro para máximo contraste
             textSize = ((h * 0.075f) * fontScale).coerceIn(16f, fsHiSmall(23f))
             textAlign = Paint.Align.CENTER
-            FontHelper.applyFontToPaint(this, currentFontKey, Typeface.BOLD)
+            FontHelper.applyFontToPaint(this, currentDataKey, Typeface.BOLD)
         }
         
         val subBlockMeters = subBlockSizeMeters.toInt()
@@ -2405,7 +2410,7 @@ class Altimetria3DView @JvmOverloads constructor(
             color = Color.parseColor("#94A3B8") // Gris intermedio nítido
             textSize = ((h * 0.065f) * fontScale).coerceIn(13f, fsHiSmall(19f))
             textAlign = Paint.Align.CENTER
-            FontHelper.applyFontToPaint(this, currentFontKey, Typeface.NORMAL)
+            FontHelper.applyFontToPaint(this, currentDataKey, Typeface.NORMAL)
         }
 
         if (legendShown) {
@@ -2575,7 +2580,7 @@ class Altimetria3DView @JvmOverloads constructor(
                 color = fireColor
                 textSize = (h * 0.07f).coerceIn(9f, 14f) * (1f + (fontScale - 1f) * 0.6f)
                 textAlign = Paint.Align.LEFT
-                FontHelper.applyFontToPaint(this, currentFontKey, Typeface.BOLD)
+                FontHelper.applyFontToPaint(this, currentDataKey, Typeface.BOLD)
                 setShadowLayer(3f, 0f, 1f, Color.BLACK)
             }
             val wbalPct = (wbalFrac * 100).toInt()
@@ -2600,7 +2605,7 @@ class Altimetria3DView @JvmOverloads constructor(
                     color = Color.parseColor("#EF4444")
                     textSize = (h * 0.075f).coerceIn(9f, 13f) * (1f + (fontScale - 1f) * 0.6f)
                     textAlign = Paint.Align.CENTER
-                    FontHelper.applyFontToPaint(this, currentFontKey, Typeface.BOLD)
+                    FontHelper.applyFontToPaint(this, currentDataKey, Typeface.BOLD)
                     setShadowLayer(4f, 0f, 2f, Color.BLACK)
                 }
                 val failKm = String.format("%.1f", failMeters / 1000.0)
@@ -2736,7 +2741,7 @@ class Altimetria3DView @JvmOverloads constructor(
                 color = Color.parseColor("#38BDF8")
                 textSize = if (gearOnTop) gearTopTextSize else ((h * 0.075f) * fontScale).coerceIn(18f, 28f)
                 textAlign = Paint.Align.CENTER
-                FontHelper.applyFontToPaint(this, currentFontKey)
+                FontHelper.applyFontToPaint(this, currentDataKey)
                 setShadowLayer(3f, 0f, 1f, Color.BLACK)
             }
 
@@ -3698,7 +3703,7 @@ class Altimetria3DView @JvmOverloads constructor(
             isAntiAlias = true
         }
         reusableKmTextPaint?.textSize = 14f * fontScale
-        reusableKmTextPaint?.let { FontHelper.applyFontToPaint(it, currentFontKey, Typeface.BOLD) }
+        reusableKmTextPaint?.let { FontHelper.applyFontToPaint(it, currentDataKey, Typeface.BOLD) }
         val wallPaint = reusableWallPaint!!
         val topPaint = reusableTopPaint!!
         val kmTextPaint = reusableKmTextPaint!!
@@ -3801,7 +3806,7 @@ class Altimetria3DView @JvmOverloads constructor(
         val paint = reusableLegendPaint!!
         val textPaint = reusableLegendTextPaint!!
         textPaint.textSize = 11f * fontScale
-        FontHelper.applyFontToPaint(textPaint, currentFontKey, Typeface.NORMAL)
+        FontHelper.applyFontToPaint(textPaint, currentDataKey, Typeface.NORMAL)
         val titlePaint = reusableLegendTitlePaint!!
         titlePaint.textSize = 13f * fontScale
         FontHelper.applyFontToPaint(titlePaint, currentFontKey, Typeface.BOLD)
@@ -4037,7 +4042,7 @@ class Altimetria3DView @JvmOverloads constructor(
                     color = Color.WHITE
                     textSize = (h * 0.07f).coerceIn(8f, 12f) * (1f + (fontScale - 1f) * 0.6f)
                     textAlign = Paint.Align.CENTER
-                    FontHelper.applyFontToPaint(this, currentFontKey, Typeface.BOLD)
+                    FontHelper.applyFontToPaint(this, currentDataKey, Typeface.BOLD)
                     setShadowLayer(3f, 0f, 1f, Color.BLACK)
                 }
                 canvas.drawText("${localGrade.toInt()}%", apexX, apexY - 52f, apexTextPaint)

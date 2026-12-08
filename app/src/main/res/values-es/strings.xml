@@ -41,7 +41,7 @@
     <!-- UI Labels for AltimetriaView -->
     <string name="header_climb_strategist">ESTRATEGA DE PUERTO</string>
     <string name="label_dist_remaining">DIST. RESTANTE</string>
-    <string name="label_time_to_summit">TIEMPO A CIMA</string>
+    <string name="label_time_to_summit">TIEMPO A META</string>
     <string name="label_next_blocks">PRÓXIMOS %1$d m (Bloques de %2$d m)</string>
     <string name="label_current_gradient">PENDIENTE ACTUAL</string>
     <string name="label_avg_gradient_tramo">PENDIENTE MEDIA</string>
@@ -765,4 +765,26 @@ Archivos de terreno: %3$d (%4$d MB)
     <string name="gauge_glow_radius">Radio del destello (100 % rellena todo el reloj)</string>
     <string name="gauge_scale_main">Mostrar escala del inclinómetro (centro)</string>
     <string name="gauge_scale_side">Mostrar escala de los arcos secundarios (laterales y arco interior)</string>
+    <string name="gauge_compress">Escala en dos tramos (las pendientes habituales ocupan la mayor parte)</string>
+    <string name="gauge_knee">Punto de corte</string>
+    <string name="gauge_knee_share">Parte del arco hasta el punto de corte</string>
+    <string name="gauge_sec_scale">Escala</string>
+    <string name="gauge_sec_glow">Destello</string>
+    <string name="setting_number_font">Tipo de letra para números y datos (cifras, unidades, %, separadores)</string>
+    <string name="number_font_same">El mismo que el texto</string>
+    <string name="strat_stat_elev">Desnivel a cima</string>
+    <string name="strat_stat_vam">VAM (ritmo de ascenso)</string>
+    <string name="strat_stat_grade">Pendiente media a cima</string>
+    <string name="strat_stat_eta">Hora de llegada a meta</string>
+    <string name="strat_stat_alt">Altitud</string>
+    <string name="setting_strat_left">Estratega: dato izquierdo</string>
+    <string name="setting_strat_right">Estratega: dato derecho</string>
+    <string name="strat_stat_top">Tiempo a próxima cima</string>
+    <string name="climb_mode_word">PUERTO</string>
+    <string name="climb_summit_word">CIMA</string>
+    <string name="setting_climb_mode">Modo puerto: color, progreso y avisos al subir</string>
+    <string name="setting_climb_mode_desc">El Estratega y el Clinómetro cambian de color según la pendiente del bloque activo, muestran el progreso del puerto y, al terminar, el tiempo de la cima.</string>
+    <string name="setting_climb_beep">Pitido al empezar un puerto y al llegar a cima</string>
+    <string name="strat_stat_disttop">Distancia a cima</string>
+    <string name="setting_text_shadow">Sombra paralela detrás de cifras y textos (Estratega y Clinómetro)</string>
 </resources>

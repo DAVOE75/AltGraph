@@ -11,6 +11,19 @@ Elle révolutionne le concept traditionnel de l'altimétrie cycliste en intégra
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo-1.png" alt="Logo ALTGRAPH" width="350" />
 </p>
 
+## VERSION 3.0.55 : MODE COL, NOUVELLES POLICES ET STRATÈGE AMÉLIORÉ
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055.png" alt="Climb mode" width="270" />
+</p>
+
+- **Mode col** (Stratège et Clinomètre) : au début d'un col, les couleurs suivent la pente du bloc actif, avec flash et bip d'entrée, nom et catégorie, barre de progression et bandeau « SOMMET » avec votre temps. Ombre de texte en option. Le nom vient des cols de l'itinéraire, comme le profil du col.
+- **Stratège** : choisissez les deux grands chiffres (distance, temps au prochain sommet, temps à l'arrivée, dénivelé, VAM, pente, heure d'arrivée, altitude, distance au sommet).
+- **Clinomètre** : échelle en deux parties (haut comprimé), panneau réorganisé en cartes, palette Wahoo à 11 bandes, plaque argentée ALTGRAPH© et longue aiguille masquée derrière l'arc intérieur.
+- **Polices** : nouvelle police de données (Saira, Saira Narrow, Oswald, SIL OFL) pour les chiffres de toutes les vues, indépendante de la police du texte.
+- **Carte** : l'itinéraire et la ligne de l'Horizon sur la carte utilisent désormais le schéma de couleurs choisi.
+- **Horizon** : distance de prédiction de 500 m et autres améliorations du suivi de route.
+
 ## VERSION 3.0.54 : SECOND ARC DU CLINOMÈTRE, ARCS LATÉRAUX, ZONES ET HALO
 
 <p align="center">
@@ -453,6 +466,10 @@ Développé sur le SDK officiel `karoo-ext`, l'installation ne requiert **aucun 
 2. Connectez l'appareil au PC et lancez : `adb install -r app-release.apk`
 
 ---
+
+#### Polices
+
+Saira et Oswald sont incluses sous la [SIL Open Font License 1.1](app/src/main/assets/fonts/OFL-Saira-Oswald.txt) (Copyright 2020 The Saira Project Authors, Copyright 2016 The Oswald Project Authors). Elles sont utilisées sans modification, comme fichiers de police intégrés ; le texte de la licence est livré avec l'application.
 
 #### Licence
 

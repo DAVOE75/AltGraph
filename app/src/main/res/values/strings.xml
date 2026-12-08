@@ -42,7 +42,7 @@
     <!-- UI Labels for AltimetriaView -->
     <string name="header_climb_strategist">CLIMB STRATEGIST</string>
     <string name="label_dist_remaining">DIST. REMAINING</string>
-    <string name="label_time_to_summit">TIME TO SUMMIT</string>
+    <string name="label_time_to_summit">TIME TO FINISH</string>
     <string name="label_next_blocks">NEXT %1$d m (%2$d m BLOCKS)</string>
     <string name="label_current_gradient">CURRENT GRADIENT</string>
     <string name="label_avg_gradient_tramo">AVG GRADIENT</string>
@@ -765,4 +765,26 @@ Terrain files: %3$d (%4$d MB)
     <string name="gauge_glow_radius">Glow radius (100 % fills the whole gauge)</string>
     <string name="gauge_scale_main">Show inclinometer scale (center)</string>
     <string name="gauge_scale_side">Show scale of secondary arcs (sides and inner arc)</string>
+    <string name="gauge_compress">Two-part scale (usual gradients take most of the dial)</string>
+    <string name="gauge_knee">Break point</string>
+    <string name="gauge_knee_share">Share of the dial up to the break point</string>
+    <string name="gauge_sec_scale">Scale</string>
+    <string name="gauge_sec_glow">Glow</string>
+    <string name="setting_number_font">Font for numbers and data (figures, units, %, separators)</string>
+    <string name="number_font_same">Same as text</string>
+    <string name="strat_stat_elev">Elevation to top</string>
+    <string name="strat_stat_vam">VAM (climb rate)</string>
+    <string name="strat_stat_grade">Avg grade to top</string>
+    <string name="strat_stat_eta">ETA at finish</string>
+    <string name="strat_stat_alt">Altitude</string>
+    <string name="setting_strat_left">Strategist: left figure</string>
+    <string name="setting_strat_right">Strategist: right figure</string>
+    <string name="strat_stat_top">Time to next summit</string>
+    <string name="climb_mode_word">CLIMB</string>
+    <string name="climb_summit_word">SUMMIT</string>
+    <string name="setting_climb_mode">Climb mode: color, progress and alerts while climbing</string>
+    <string name="setting_climb_mode_desc">Strategist and Clinometer change color with the grade of the active block, show the climb progress and, at the end, the summit time.</string>
+    <string name="setting_climb_beep">Beep when a climb starts and at the summit</string>
+    <string name="strat_stat_disttop">Distance to top</string>
+    <string name="setting_text_shadow">Drop shadow behind figures and texts (Strategist and Clinometer)</string>
 </resources>

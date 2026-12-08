@@ -1,4 +1,4 @@
-﻿package com.example.altgraph
+package com.example.altgraph
 
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -308,6 +308,7 @@ class Altimetria3DGraphDataType(extension: String) : DataTypeImpl(extension, "al
                             showRamps = prefs.show3dRamps,
                             showMaxGrade = true,
                             fontFamilyKey = prefs.fontFamilyKey,
+                            numberFontKey = prefs.numberFontKey,
                             rotate90 = prefs.rotate90Clockwise,
                             rampMinSlope = prefs.rampMinSlopePct,
                             rampMaxSlope = prefs.rampMaxSlopePct,

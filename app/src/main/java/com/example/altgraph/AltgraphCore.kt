@@ -33,7 +33,11 @@ data class Snapshot(
     val rideStartElevation: Double = Double.NaN,
     val rideMaxGrade: Double = 0.0,
     val rideMinGrade: Double = 0.0,
-    val karooStats: Map<String, Double> = emptyMap()
+    val karooStats: Map<String, Double> = emptyMap(),
+    // Modo puerto: destello de entrada y aviso de cima (instantes en ms; 0 = ninguno) y tiempo empleado en el puerto
+    val climbFlashUntilMs: Long = 0L,
+    val climbSummitUntilMs: Long = 0L,
+    val climbSummitSeconds: Long = 0L
 )
 
 /**
@@ -53,11 +57,56 @@ class AltgraphCore(val calculator: AltimetriaStrategyCalculator = AltimetriaStra
     // W'bal: se acumula con cada tick (1 Hz). Se resetea cuando Power==0 o al inicio.
     private var wbalJoules: Double? = null  // null = sin potenciómetro todavía
 
+    // Modo puerto: histéresis de 3 lecturas para no parpadear, y avisos de entrada y cima
+    private var climbActive = false
+    private var climbOnTicks = 0
+    private var climbOffTicks = 0
+    private var climbStartMs = 0L
+    private var lastClimbProgress = 0f
+    private var climbFlashUntilMs = 0L
+    private var climbSummitUntilMs = 0L
+    private var climbSummitSeconds = 0L
+    private var tone: android.media.ToneGenerator? = null
+
+    private fun climbBeep(double: Boolean) {
+        try {
+            if (tone == null) tone = android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 80)
+            tone?.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, if (double) 120 else 350)
+            if (double) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ try { tone?.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 120) } catch (_: Exception) {} }, 220)
+        } catch (_: Exception) {}
+    }
+
+    private fun updateClimbMode(context: Context?, strategy: StrategyData) {
+        val prefs = context?.let { AppPreferences.getInstance(it) }
+        if (prefs == null || !prefs.climbModeEnabled) { climbActive = false; climbOnTicks = 0; climbOffTicks = 0; return }
+        val inClimb = strategy.climbProgress >= 0f
+        val now = System.currentTimeMillis()
+        if (inClimb) { climbOnTicks++; climbOffTicks = 0; lastClimbProgress = strategy.climbProgress }
+        else { climbOffTicks++; climbOnTicks = 0 }
+        if (!climbActive && climbOnTicks >= 3) {
+            climbActive = true
+            climbStartMs = now
+            climbFlashUntilMs = now + 3500L
+            if (prefs.climbModeBeep) climbBeep(true)
+        } else if (climbActive && climbOffTicks >= 3) {
+            climbActive = false
+            // Solo cuenta como cima si se salió del puerto casi arriba (no por perder la detección a mitad de subida)
+            if (lastClimbProgress >= 0.8f) {
+                climbSummitUntilMs = now + 7000L
+                climbSummitSeconds = ((now - climbStartMs) / 1000L).coerceAtLeast(0L)
+                if (prefs.climbModeBeep) climbBeep(false)
+            }
+        }
+    }
+
     /** Único punto que avanza el calculador (una vez por segundo). */
     fun tick(context: Context?, ftp: Int = 250, wPrime: Int = 20000): Snapshot {
         calculator.mapZoomLevel = null
         calculator.manualPanOffsetMeters = 0.0
         val strategy = calculator.calculateStrategy(context, advance = true)
+        // El esquema de color elegido vale para todo el proceso (mapa, horizonte, ruta, barras...): se refresca aquí cada segundo
+        context?.let { GradeColorScale.scheme = AppPreferences.getInstance(it).colorScheme }
+        updateClimbMode(context, strategy)
         val power = strategy.currentPower
 
         // W'bal: integración de Skiba (1 segundo por tick)
@@ -134,7 +183,10 @@ class AltgraphCore(val calculator: AltimetriaStrategyCalculator = AltimetriaStra
             rideStartElevation = calculator.rideStartElevation,
             rideMaxGrade = calculator.rideMaxGrade,
             rideMinGrade = calculator.rideMinGrade,
-            karooStats = HashMap(calculator.karooStats)
+            karooStats = HashMap(calculator.karooStats),
+            climbFlashUntilMs = climbFlashUntilMs,
+            climbSummitUntilMs = climbSummitUntilMs,
+            climbSummitSeconds = climbSummitSeconds
         )
     }
 

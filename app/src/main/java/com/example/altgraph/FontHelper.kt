@@ -41,6 +41,9 @@ object FontHelper {
     val options = listOf(
         FontOption("landasans", "Landasans (Ultra Condensed)", "Landasans (Ultra Condensed)", "Landasans (Ultra Étroite)", "Landasans (Ultra Stretta)", "Landasans (Ultra Schmal)", 0.70f),
         FontOption("barlow-condensed", "Barlow Condensed (Pro)", "Barlow Condensed (Pro)", "Barlow Condensed (Pro)", "Barlow Condensed (Pro)", "Barlow Condensed (Pro)", 0.85f),
+        FontOption("saira", "Saira (dígitos de ancho fijo)", "Saira (equal-width digits)", "Saira (chiffres à largeur fixe)", "Saira (cifre a larghezza fissa)", "Saira (Ziffern gleicher Breite)", 1.0f),
+        FontOption("saira-narrow", "Saira Estrecha (más alta)", "Saira Narrow (taller)", "Saira Étroite (plus haute)", "Saira Stretta (più alta)", "Saira Schmal (höher)", 1.0f),
+        FontOption("oswald-bold", "Oswald Bold", "Oswald Bold", "Oswald Bold", "Oswald Bold", "Oswald Bold", 1.0f),
         FontOption("sans-serif-condensed", "Condensed (Estrecha/Alta)", "Condensed (Narrow/Tall)", "Condensed (Étroite)", "Condensed (Stretta)", "Condensed (Schmal)", 0.72f),
         FontOption("sans-serif", "Sans-Serif (Estándar)", "Sans-Serif (Standard)", "Sans-Serif (Standard)", "Sans-Serif (Standard)", "Sans-Serif (Standard)", 1.0f),
         FontOption("sans-serif-medium", "Sans Medium", "Sans Medium", "Sans Medium", "Sans Medium", "Sans Medium", 1.0f),
@@ -78,6 +81,34 @@ object FontHelper {
                         Typeface.create("sans-serif-condensed", style)
                     }
                 }
+                "saira", "saira-narrow" -> {
+                    // Saira es una fuente variable (SIL OFL): el eje de anchura da la versión estrecha sin otro archivo
+                    if (ctx != null) {
+                        try {
+                            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                                val wdth = if (familyKey == "saira-narrow") 62 else 100
+                                Typeface.Builder(ctx.assets, "fonts/Saira.ttf")
+                                    .setFontVariationSettings("'wght' 700, 'wdth' $wdth")
+                                    .build() ?: Typeface.createFromAsset(ctx.assets, "fonts/Saira.ttf")
+                            } else Typeface.createFromAsset(ctx.assets, "fonts/Saira.ttf")
+                        } catch (e: Exception) {
+                            Typeface.create("sans-serif-condensed", style)
+                        }
+                    } else {
+                        Typeface.create("sans-serif-condensed", style)
+                    }
+                }
+                "oswald-bold" -> {
+                    if (ctx != null) {
+                        try {
+                            Typeface.createFromAsset(ctx.assets, "fonts/Oswald-Bold.ttf")
+                        } catch (e: Exception) {
+                            Typeface.create("sans-serif-condensed", style)
+                        }
+                    } else {
+                        Typeface.create("sans-serif-condensed", style)
+                    }
+                }
                 "sans-serif-condensed" -> {
                     val base = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
                     Typeface.create(base, style)
@@ -108,6 +139,9 @@ object FontHelper {
         return tf
     }
 
+    // Clave del tipo de letra de números y datos: si no se eligió ninguno, el mismo que el del texto
+    fun dataKey(prefs: AppPreferences): String = prefs.numberFontKey.ifBlank { prefs.fontFamilyKey }
+
     fun getScaleX(familyKey: String): Float {
         return options.find { it.key == familyKey }?.scaleX ?: 0.72f
     }
@@ -115,5 +149,7 @@ object FontHelper {
     fun applyFontToPaint(paint: Paint, familyKey: String, style: Int = Typeface.BOLD, context: Context? = null) {
         paint.typeface = getTypeface(familyKey, style, context)
         paint.textScaleX = getScaleX(familyKey)
+        // Saira trae cifras tabulares: el número no se desplaza de lado al cambiar de dígitos
+        paint.fontFeatureSettings = if (familyKey.startsWith("saira")) "tnum" else null
     }
 }

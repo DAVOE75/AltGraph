@@ -105,6 +105,8 @@ class GradeGaugeDataField(extension: String) : DataTypeImpl(extension, "grade_ga
                             val dualVal = valueFor(prefs.gaugeDualKind)
                             val sl = prefs.gaugeSideLeft - 1; val sr = prefs.gaugeSideRight - 1
                             gaugeView.setSides(sl, if (sl >= 0) valueFor(sl) ?: Double.NaN else Double.NaN, sr, if (sr >= 0) valueFor(sr) ?: Double.NaN else Double.NaN)
+                            gaugeView.setClimb(ClimbMode.visual(context, prefs, snap))
+                            gaugeView.setCompress(prefs.gaugeCompress, prefs.gaugeKnee, prefs.gaugeKneeShare)
                             gaugeView.setScales(prefs.gaugeScaleMain, prefs.gaugeScaleSide)
                             gaugeView.setGlow(prefs.gaugeGlowIntensity, prefs.gaugeGlowRadius)
                             gaugeView.setDual(prefs.gaugeDualKind, dualVal ?: Double.NaN, prefs.gaugeDualNeedles, imp, prefs.maxHeartRate, prefs.userFtp, prefs.gaugeGlowWhole)

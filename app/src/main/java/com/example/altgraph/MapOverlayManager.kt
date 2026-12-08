@@ -47,6 +47,9 @@ class MapOverlayManager(
         true
     }
 
+    private var lastNav: OnNavigationState? = null
+    private var lastScheme = -1
+
     fun start(emitter: Emitter<MapEffect>) {
         consumerId = karooSystem.addConsumer<OnNavigationState> { navEvent ->
             scope.launch(worker + job) { updateOverlay(navEvent, emitter) }
@@ -54,6 +57,11 @@ class MapOverlayManager(
         scope.launch(worker + job) {
             while (isActive) {
                 delay(1500)
+                // Si cambia el esquema de color, la ruta del mapa se vuelve a pintar con los colores nuevos
+                val sc = prefs.colorScheme
+                GradeColorScale.scheme = sc
+                if (lastScheme != -1 && sc != lastScheme) lastNav?.let { try { updateOverlay(it, emitter) } catch (e: Exception) { Log.w("MapOverlayManager", "repaint failed", e) } }
+                lastScheme = sc
                 try { drawHorizon(emitter) } catch (e: Exception) { Log.w("MapOverlayManager", "horizon overlay failed", e) }
             }
         }
@@ -145,6 +153,9 @@ class MapOverlayManager(
 
     private fun updateOverlay(navEvent: OnNavigationState, emitter: Emitter<MapEffect>) {
         if (stopped) return
+        // El esquema de color elegido (p. ej. Wahoo) vale también para el mapa: este proceso no pasa por los campos de datos
+        GradeColorScale.scheme = prefs.colorScheme
+        lastNav = navEvent
         val nav = navEvent.state
         val route = nav as? OnNavigationState.NavigationState.NavigatingRoute
         val dest = nav as? OnNavigationState.NavigationState.NavigatingToDestination
@@ -162,7 +173,7 @@ class MapOverlayManager(
         }
 
         val routeId = polyEnc!!.take(30) +
-            "|$mode|${prefs.eliteSmoothMapOverlayEnabled}|${prefs.eliteRadarResolution}"
+            "|$mode|${prefs.eliteSmoothMapOverlayEnabled}|${prefs.eliteRadarResolution}|${prefs.colorScheme}"
         Log.d("MapOverlayManager", "updateOverlay: routeId=$routeId, last=$lastRouteId")
         if (polyEnc.isEmpty()) {
             clearPolylines(emitter)

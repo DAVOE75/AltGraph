@@ -134,6 +134,26 @@ class RoadHorizonPredictor(private val context: Context) {
     private fun trailSnapshot(): List<GeoPoint> = synchronized(trail) { ArrayList(trail) }
     private fun trailLongSnapshot(): List<GeoPoint> = synchronized(trail) { ArrayList(trailLong) }
 
+    // Giro medio (grados por metro) de la trayectoria reciente: compara el rumbo de los ~50 m más recientes con el de los 50 m anteriores
+    private fun trailTurnRate(): Double {
+        val tr = trailLongSnapshot()
+        if (tr.size < 4) return 0.0
+        val last = tr.last()
+        fun pointBack(dist: Double): GeoPoint? {
+            var acc = 0.0
+            for (i in tr.indices.reversed()) {
+                val next = if (i == tr.size - 1) last else tr[i + 1]
+                acc += tr[i].distanceTo(next)
+                if (acc >= dist) return tr[i]
+            }
+            return null
+        }
+        val p50 = pointBack(50.0) ?: return 0.0
+        val p100 = pointBack(100.0) ?: return 0.0
+        val b1 = p100.bearingTo(p50)
+        val b2 = p50.bearingTo(last)
+        return (angleDifference(b1, b2) / 50.0).coerceIn(-0.8, 0.8)
+    }
     private fun offsetPoint(p: GeoPoint, bearingDeg: Double, meters: Double): GeoPoint {
         val rad = Math.toRadians(bearingDeg)
         return GeoPoint(
@@ -422,12 +442,24 @@ class RoadHorizonPredictor(private val context: Context) {
 
         // Ninguna via bajo el ciclista (camino que no esta en el mapa): mejor seguir en recta el rumbo real que una calle lejana
         var deadReckon = false
-        if (snapDist > 60.0 && !stationary || forceDead) {
+        if (snapDist > 79.0 && !stationary || forceDead) {
             deadReckon = true
             val pts = ArrayList<GeoPoint>()
             pts.add(currentPoint)
             var m = 25.0
-            while (m <= minOf(distanceMeters, 1000.0)) { pts.add(offsetPoint(currentPoint, headingDeg, m)); m += 25.0 }
+            // Sin vía en los datos: en lugar de una recta se sigue la curvatura que lleva el ciclista (giro por metro de los últimos ~100 m), que se va apagando
+            val rate = trailTurnRate()
+            var hd = headingDeg
+            var totalTurn = 0.0
+            var damp = 1.0
+            var cur = currentPoint
+            while (m <= minOf(distanceMeters, 1000.0)) {
+                val dTurn = (rate * 25.0 * damp).coerceIn(-150.0 - totalTurn, 150.0 - totalTurn)
+                hd += dTurn; totalTurn += dTurn; damp *= 0.93
+                cur = offsetPoint(cur, hd, 25.0)
+                pts.add(cur)
+                m += 25.0
+            }
             bestRoad = RoadSegment(pts, null, null, "unknown", false, false, false, false)
             bestIndex = 0
             bestForward = true
@@ -488,7 +520,7 @@ class RoadHorizonPredictor(private val context: Context) {
             // "Ya visitado" solo cuenta con puntos de más de 30 m atrás: con tramos cortos (nodos de pasos, paradas...) el siguiente
             // punto queda a pocos metros del propio cruce y se rechazaba, cortando el trazado en una recta
             val olderPoints = pointsOlderThan(projectedPoints, 30.0)
-            val candidateRoads = reader.getRoadsNear(junctionPoint, radiusMeters = 30.0)
+            val candidateRoads = reader.getRoadsNear(junctionPoint, radiusMeters = 60.0)
                 .filter { it !== currentRoad }
 
             var bestNextRoad: RoadSegment? = null
@@ -498,7 +530,7 @@ class RoadHorizonPredictor(private val context: Context) {
             val currentBearing = bearingBack(projectedPoints, BEARING_LOOK_M) ?: headingDeg
 
             var eligibleCount = 0
-            for (tol in doubleArrayOf(25.0, 90.0)) {
+            for (tol in doubleArrayOf(25.0, 90.0, 120.0)) {
             for (cand in candidateRoads) {
                 // La via candidata puede empezar, acabar o cruzar por un vertice cercano al cruce (con huecos en el mapa se amplia la tolerancia)
                 val jv = cand.points.indices.minByOrNull { cand.points[it].distanceTo(junctionPoint) } ?: continue
@@ -514,7 +546,10 @@ class RoadHorizonPredictor(private val context: Context) {
                     val turnAngle = abs(signedTurn)
                     val sameName = (currentRoad.name != null && currentRoad.name == cand.name)
                     // Seguir por la misma calle o por la que sigue recta no es una suposición: solo hay duda en bifurcaciones y T
-                    val continuation = (sameName && turnAngle <= MAX_TURN) || turnAngle <= STRAIGHT_ANGLE
+                    // Una vía de categoría inferior (camino, pista...) no cuenta como continuación solo por seguir recta: en una curva con pocos nodos
+                    // ganaba al camino lateral y la predicción dejaba la carretera. Compite con el resto de salidas, donde manda la jerarquía
+                    val lowerClass = appPrefs.horizonRoadHierarchy && !sameName && roadRank(cand.kind) > roadRank(currentRoad.kind)
+                    val continuation = !lowerClass && ((sameName && turnAngle <= MAX_TURN) || turnAngle <= STRAIGHT_ANGLE)
 
                     val baseScore = when (appPrefs.horizonJunctionMode) {
                         1 -> (if (sameName) 0.0 else 300.0) + turnAngle // misma calle por nombre, luego menor giro
@@ -548,7 +583,9 @@ class RoadHorizonPredictor(private val context: Context) {
                     }
                     val isContinuation = continuation || (onRing && score < 10_000.0)
                     val revisits = olderPoints.any { it.distanceTo(nextPt) < 8.0 }
-                    val eligibleTurn = turnAngle < MAX_TURN || (onRing && turnAngle <= 170.0)
+                    // Último intento (tolerancia 120 m): se admiten giros más cerrados antes de dar la vía por terminada, para no cortar el trazado en recta
+                    val turnLimit = if (tol > 100.0) 150.0 else MAX_TURN
+                    val eligibleTurn = turnAngle < turnLimit || (onRing && turnAngle <= 170.0)
                     if (!revisits && eligibleTurn) eligibleCount++
                     if (!revisits && eligibleTurn && score < bestNextAngle) {
                         bestNextAngle = score

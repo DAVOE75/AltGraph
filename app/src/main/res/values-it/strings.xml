@@ -29,7 +29,7 @@
     <string name="data_type_route_bar_desc">Nastro verticale di pendenza stile radar per i prossimi chilometri</string>
     <string name="header_climb_strategist">STRATEGA ALTIMETRIA</string>
     <string name="label_dist_remaining">DISTANZA RIMANENTE</string>
-    <string name="label_time_to_summit">TEMPO ALLA VETTA</string>
+    <string name="label_time_to_summit">TEMPO AL TRAGUARDO</string>
     <string name="label_next_blocks">PROSSIMI %1$d m (BLOCCHI DA %2$d m)</string>
     <string name="label_current_gradient">PENDENZA ATTUALE</string>
     <string name="label_avg_gradient_tramo">PENDENZA MEDIA</string>
@@ -738,4 +738,26 @@ File del terreno: %3$d (%4$d MB)
     <string name="gauge_glow_radius">Raggio dell\'alone (100 % riempie tutto il quadrante)</string>
     <string name="gauge_scale_main">Mostra la scala del clinometro (centro)</string>
     <string name="gauge_scale_side">Mostra la scala degli archi secondari (laterali e arco interno)</string>
+    <string name="gauge_compress">Scala in due parti (le pendenze abituali occupano la maggior parte)</string>
+    <string name="gauge_knee">Punto di taglio</string>
+    <string name="gauge_knee_share">Parte dell\'arco fino al punto di taglio</string>
+    <string name="gauge_sec_scale">Scala</string>
+    <string name="gauge_sec_glow">Alone</string>
+    <string name="setting_number_font">Carattere per numeri e dati (cifre, unità, %, separatori)</string>
+    <string name="number_font_same">Uguale al testo</string>
+    <string name="strat_stat_elev">Dislivello alla cima</string>
+    <string name="strat_stat_vam">VAM (ritmo di salita)</string>
+    <string name="strat_stat_grade">Pendenza media alla cima</string>
+    <string name="strat_stat_eta">Ora di arrivo al traguardo</string>
+    <string name="strat_stat_alt">Altitudine</string>
+    <string name="setting_strat_left">Stratega: dato sinistro</string>
+    <string name="setting_strat_right">Stratega: dato destro</string>
+    <string name="strat_stat_top">Tempo alla prossima cima</string>
+    <string name="climb_mode_word">SALITA</string>
+    <string name="climb_summit_word">CIMA</string>
+    <string name="setting_climb_mode">Modalità salita: colore, progresso e avvisi in salita</string>
+    <string name="setting_climb_mode_desc">Stratega e Clinometro cambiano colore in base alla pendenza del blocco attivo, mostrano il progresso della salita e, alla fine, il tempo in cima.</string>
+    <string name="setting_climb_beep">Segnale acustico all\'inizio di una salita e in cima</string>
+    <string name="strat_stat_disttop">Distanza alla cima</string>
+    <string name="setting_text_shadow">Ombra portata dietro cifre e testi (Stratega e Clinometro)</string>
 </resources>

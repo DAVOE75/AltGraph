@@ -11,6 +11,19 @@ Rivoluziona il concetto tradizionale di altimetria ciclistica integrando una **S
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/logo-1.png" alt="Logo ALTGRAPH" width="350" />
 </p>
 
+## VERSIONE 3.0.55: MODALITÀ SALITA, NUOVI FONT E STRATEGA MIGLIORATO
+
+<p align="center">
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055.png" alt="Climb mode" width="270" />
+</p>
+
+- **Modalità salita** (Stratega e Clinometro): all'inizio di una salita i colori seguono la pendenza del blocco attivo, con lampo e segnale acustico d'ingresso, nome e categoria, barra di progresso e avviso «VETTA» con il tuo tempo. Ombra del testo opzionale. Il nome viene dalle salite del percorso, come il profilo della salita.
+- **Stratega**: scegli le due cifre grandi (distanza, tempo alla prossima vetta, tempo all'arrivo, dislivello, VAM, pendenza, ora d'arrivo, altitudine, distanza alla vetta).
+- **Clinometro**: scala in due parti (estremo superiore compresso), pannello riorganizzato in schede, palette Wahoo a 11 fasce, targhetta argentata ALTGRAPH© e lancetta lunga nascosta dietro l'arco interno.
+- **Font**: nuovo font per i dati (Saira, Saira Narrow, Oswald, SIL OFL) per i numeri di tutte le viste, indipendente dal font del testo.
+- **Mappa**: il percorso e la linea dell'Orizzonte sulla mappa usano ora lo schema di colori scelto.
+- **Orizzonte**: distanza di previsione di 500 m e altri miglioramenti nel seguire la strada.
+
 ## VERSIONE 3.0.54: SECONDO ARCO DEL CLINOMETRO, ARCHI LATERALI, ZONE E ALONE
 
 <p align="center">
@@ -453,6 +466,10 @@ Basato sull'SDK ufficiale `karoo-ext`, l'installazione **non richiede permessi d
 2. Collega il dispositivo al PC ed esegui: `adb install -r app-release.apk`
 
 ---
+
+#### Caratteri
+
+Saira e Oswald sono incluse con la [SIL Open Font License 1.1](app/src/main/assets/fonts/OFL-Saira-Oswald.txt) (Copyright 2020 The Saira Project Authors, Copyright 2016 The Oswald Project Authors). Sono usate senza modifiche, come file di carattere incorporati; il testo della licenza è distribuito con l'app.
 
 #### Licenza
 

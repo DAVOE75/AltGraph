@@ -12,7 +12,7 @@ object ZoomLadder {
 
     // routeMaxMeters: longitud de la ruta; el último paso hacia fuera la muestra entera
     // Horizonte Táctico: kilómetros enteros de 1 a 10 y luego 15 y 20 km
-    private val HORIZON_LEVELS = intArrayOf(1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 15000, 20000)
+    private val HORIZON_LEVELS = intArrayOf(500, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 15000, 20000)
 
     /** Niveles de vista del horizonte hasta la distancia predictiva (que es siempre el nivel más lejano). */
     fun horizonLevels(pred: Int): List<Int> = (HORIZON_LEVELS.filter { it < pred } + pred).distinct().sorted()

@@ -441,6 +441,21 @@ class MainActivity : Activity() {
         fontCard.addView(fontValueText)
         fontCard.addView(fontSpinner)
 
+        // Tipo de letra de los números y datos (cifras, unidades, %, separadores); independiente del de los textos
+        val numberFontLabel = createSectionLabel(getString(R.string.setting_number_font))
+        val numberFontKeys = listOf("") + FontHelper.options.map { it.key }
+        val numberFontLabels = listOf(getString(R.string.number_font_same)) + FontHelper.options.map { it.getLocalizedLabel() }
+        val numberFontSpinner = Spinner(this).apply {
+            setAdapter(ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, numberFontLabels))
+            setSelection(numberFontKeys.indexOf(prefs.numberFontKey).coerceAtLeast(0))
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) { prefs.numberFontKey = numberFontKeys[position] }
+                override fun onNothingSelected(parent: AdapterView<*>?) {}
+            }
+        }
+        fontCard.addView(numberFontLabel)
+        fontCard.addView(numberFontSpinner)
+
         // Opción: Girar 90° Modo Apaisado
         val rotate90Card = createCardContainer()
         val switchRotate90 = Switch(this).apply {
@@ -1832,6 +1847,50 @@ class MainActivity : Activity() {
         })
         tab2dContainer.addView(blockCard)
         tab2dContainer.addView(totalCard)
+        // Datos grandes del Estratega: dos a elegir entre los de subida
+        val stratKeys = listOf("dist", "time", "top", "elev", "vam", "grade", "eta", "alt")
+        val stratLabels = listOf(R.string.label_dist_remaining, R.string.label_time_to_summit, R.string.strat_stat_top, R.string.strat_stat_elev, R.string.strat_stat_vam, R.string.strat_stat_grade, R.string.strat_stat_eta, R.string.strat_stat_alt)
+            .map { getString(it).lowercase().replaceFirstChar { c -> c.uppercase() } }
+        val statsCard = createCardContainer()
+        fun statSpinner(title: Int, get: () -> String, set: (String) -> Unit) {
+            statsCard.addView(createSectionLabel(getString(title)))
+            statsCard.addView(Spinner(this).apply {
+                adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, stratLabels)
+                setSelection(stratKeys.indexOf(get()).coerceAtLeast(0))
+                onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) { set(stratKeys[position]) }
+                    override fun onNothingSelected(parent: AdapterView<*>?) {}
+                }
+            })
+        }
+        statSpinner(R.string.setting_strat_left, { prefs.strategistStatLeft }) { prefs.strategistStatLeft = it }
+        statSpinner(R.string.setting_strat_right, { prefs.strategistStatRight }) { prefs.strategistStatRight = it }
+        tab2dContainer.addView(statsCard)
+        // Modo puerto (Estratega y Clinómetro): color de categoría, cartel, progreso, avisos y datos automáticos mientras subes un puerto
+        val climbModeCard = createCardContainer()
+        climbModeCard.addView(Switch(this).apply {
+            text = getString(R.string.setting_climb_mode)
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            isChecked = prefs.climbModeEnabled
+            setOnCheckedChangeListener { _, c -> prefs.climbModeEnabled = c }
+        })
+        climbModeCard.addView(TextView(this).apply { text = getString(R.string.setting_climb_mode_desc); textSize = 12f; setTextColor(Color.LTGRAY); setPadding(0, dp(4), 0, dp(8)) })
+        climbModeCard.addView(Switch(this).apply {
+            text = getString(R.string.setting_text_shadow)
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            isChecked = prefs.textShadow
+            setOnCheckedChangeListener { _, c -> prefs.textShadow = c }
+        })
+        climbModeCard.addView(Switch(this).apply {
+            text = getString(R.string.setting_climb_beep)
+            textSize = 15f
+            setTextColor(Color.WHITE)
+            isChecked = prefs.climbModeBeep
+            setOnCheckedChangeListener { _, c -> prefs.climbModeBeep = c }
+        })
+        tab2dContainer.addView(climbModeCard)
         tab2dContainer.addView(visibleBlocksCard)
         tab2dContainer.addView(showPctCard)
         grp(tab2dContainer, R.string.grp_attack_alerts)
@@ -1996,7 +2055,7 @@ class MainActivity : Activity() {
             roadHorizonCard.addView(horizonDivider()); roadHorizonCard.addView(v)
             pendingDesc?.let { addDescNow(it); pendingDesc = null }
         }
-        val hzValues = listOf(1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 15000, 20000)
+        val hzValues = listOf(500, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 15000, 20000)
         val hzCurrent = ZoomLadder.nearestHorizonLevel(prefs.horizonDistanceM)
         roadHorizonCard.addView(horizonSpinner(getString(R.string.setting_horizon_zoom), hzValues, hzCurrent) {
             // Al elegir otra distancia, la vista vuelve a ser esa distancia; abrir el panel sin cambiarla no toca el zoom
@@ -2368,6 +2427,10 @@ class MainActivity : Activity() {
                 setPadding(0, 0, 0, dp(4))
             })
         }
+        fun gaugeDivider(card: LinearLayout) {
+            card.addView(View(this).apply { setBackgroundColor(Color.parseColor("#33FFFFFF")) },
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)).apply { setMargins(0, dp(12), 0, dp(4)) })
+        }
         fun gaugeSwitch(card: LinearLayout, res: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
             card.addView(Switch(this).apply {
                 text = getString(res)
@@ -2393,15 +2456,6 @@ class MainActivity : Activity() {
             card.addView(row)
             return row
         }
-
-        val gaugeShowCard = createCardContainer()
-        gaugeHeading(gaugeShowCard, R.string.gauge_sec_show)
-        gaugeSwitch(gaugeShowCard, R.string.gauge_show_dial, prefs.gaugeShowDial) { prefs.gaugeShowDial = it }
-        gaugeSwitch(gaugeShowCard, R.string.gauge_show_value, prefs.gaugeShowValue) { prefs.gaugeShowValue = it }
-        gaugeSwitch(gaugeShowCard, R.string.gauge_all_numbers, prefs.gaugeAllNumbers) { prefs.gaugeAllNumbers = it }
-        gaugeSpinner(gaugeShowCard, getString(R.string.gauge_show_minmax),
-            listOf(R.string.gauge_under_zone, R.string.gauge_under_minmax, R.string.gauge_under_both, R.string.gauge_under_none).map { getString(it) },
-            prefs.gaugeUnderMode) { prefs.gaugeUnderMode = it }
 
         val gaugeDesignCard = createCardContainer()
         gaugeHeading(gaugeDesignCard, R.string.gauge_sec_design)
@@ -2441,6 +2495,8 @@ class MainActivity : Activity() {
             dualBox.visibility = if (it == GradeGaugeView.STYLE_DUAL) View.VISIBLE else View.GONE
             sideBox.visibility = if (it == GradeGaugeView.STYLE_CIRCLE || it == GradeGaugeView.STYLE_RING || it == GradeGaugeView.STYLE_COMPASS) View.VISIBLE else View.GONE
         }
+        gaugeDivider(dualBox)
+        gaugeDivider(sideBox)
         gaugeDesignCard.addView(dualBox)
         gaugeDesignCard.addView(sideBox)
         val sideLabels = listOf(getString(R.string.gauge_side_none)) + listOf(R.string.gauge_dual_avg, R.string.gauge_dual_speed, R.string.gauge_dual_power, R.string.gauge_dual_hr, R.string.gauge_dual_cadence).map { getString(it) }
@@ -2451,10 +2507,37 @@ class MainActivity : Activity() {
         gaugeSpinner(dualSpinnerCard, getString(R.string.gauge_dual_title), dualLabels, prefs.gaugeDualKind) { prefs.gaugeDualKind = it }
         gaugeSwitch(dualSpinnerCard, R.string.gauge_dual_needles, prefs.gaugeDualNeedles) { prefs.gaugeDualNeedles = it }
         dualBox.addView(dualSpinnerCard)
-        gaugeSwitch(gaugeDesignCard, R.string.gauge_glow_whole, prefs.gaugeGlowWhole) { prefs.gaugeGlowWhole = it }
-        gaugeSwitch(gaugeDesignCard, R.string.gauge_scale_main, prefs.gaugeScaleMain) { prefs.gaugeScaleMain = it }
-        gaugeSwitch(gaugeDesignCard, R.string.gauge_scale_side, prefs.gaugeScaleSide) { prefs.gaugeScaleSide = it }
-        // Deslizadores tipo volumen: arrastrar la bolita a derecha o izquierda sube o baja el valor
+
+        // Escala: rango, escala en dos tramos y qué se dibuja en las escalas
+        val gaugeScaleCard = createCardContainer()
+        gaugeHeading(gaugeScaleCard, R.string.gauge_sec_scale)
+        val gaugeScaleLabels = listOf(R.string.gauge_scale_full, R.string.gauge_scale_positive, R.string.gauge_scale_mixed, R.string.gauge_scale_custom).map { getString(it) }
+        val fromValues = listOf(-30, -25, -20, -15, -10, -5, 0)
+        val toValues = listOf(10, 15, 20, 25, 30, 35, 40)
+        val customRow = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        gaugeSpinner(gaugeScaleCard, getString(R.string.gauge_scale), gaugeScaleLabels, prefs.gaugeScale) {
+            prefs.gaugeScale = it
+            customRow.visibility = if (it == GradeGaugeView.SCALE_CUSTOM) View.VISIBLE else View.GONE
+        }
+        gaugeSpinner(customRow, getString(R.string.gauge_scale_from), fromValues.map { "$it %" }, fromValues.indexOf(prefs.gaugeFrom).let { if (it < 0) 2 else it }) { prefs.gaugeFrom = fromValues[it] }
+        gaugeSpinner(customRow, getString(R.string.gauge_scale_to), toValues.map { "$it %" }, toValues.indexOf(prefs.gaugeTo).let { if (it < 0) 2 else it }) { prefs.gaugeTo = toValues[it] }
+        customRow.visibility = if (prefs.gaugeScale == GradeGaugeView.SCALE_CUSTOM) View.VISIBLE else View.GONE
+        gaugeScaleCard.addView(customRow)
+        gaugeDivider(gaugeScaleCard)
+        // Escala en dos tramos: las pendientes habituales ocupan la mayor parte del arco
+        val kneeBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = if (prefs.gaugeCompress) View.VISIBLE else View.GONE }
+        gaugeSwitch(gaugeScaleCard, R.string.gauge_compress, prefs.gaugeCompress) { prefs.gaugeCompress = it; kneeBox.visibility = if (it) View.VISIBLE else View.GONE }
+        gaugeScaleCard.addView(kneeBox)
+        val kneeValues = listOf(10, 12, 15, 18, 20)
+        gaugeSpinner(kneeBox, getString(R.string.gauge_knee), kneeValues.map { "$it %" }, kneeValues.indexOf(prefs.gaugeKnee).coerceAtLeast(2)) { prefs.gaugeKnee = kneeValues[it] }
+        val shareValues = listOf(70, 75, 80)
+        gaugeSpinner(kneeBox, getString(R.string.gauge_knee_share), shareValues.map { "$it %" }, shareValues.indexOf(prefs.gaugeKneeShare).coerceAtLeast(1)) { prefs.gaugeKneeShare = shareValues[it] }
+        gaugeDivider(gaugeScaleCard)
+        gaugeSwitch(gaugeScaleCard, R.string.gauge_scale_main, prefs.gaugeScaleMain) { prefs.gaugeScaleMain = it }
+        gaugeSwitch(gaugeScaleCard, R.string.gauge_scale_side, prefs.gaugeScaleSide) { prefs.gaugeScaleSide = it }
+        gaugeSwitch(gaugeScaleCard, R.string.gauge_all_numbers, prefs.gaugeAllNumbers) { prefs.gaugeAllNumbers = it }
+
+        // Destello: color e intensidad y radio con deslizadores tipo volumen
         fun gaugeSlider(card: LinearLayout, title: String, value: Int, onChange: (Int) -> Unit) {
             val label = TextView(this).apply { textSize = 12f; setTextColor(Color.LTGRAY); setPadding(0, dp(8), 0, 0) }
             fun setLabel(v: Int) { label.text = "$title: $v %" }
@@ -2470,23 +2553,23 @@ class MainActivity : Activity() {
                 })
             })
         }
-        gaugeSlider(gaugeDesignCard, getString(R.string.gauge_glow_intensity), prefs.gaugeGlowIntensity) { prefs.gaugeGlowIntensity = it }
-        gaugeSlider(gaugeDesignCard, getString(R.string.gauge_glow_radius), prefs.gaugeGlowRadius) { prefs.gaugeGlowRadius = it }
-        val gaugeScaleLabels = listOf(R.string.gauge_scale_full, R.string.gauge_scale_positive, R.string.gauge_scale_mixed, R.string.gauge_scale_custom).map { getString(it) }
-        val fromValues = listOf(-30, -25, -20, -15, -10, -5, 0)
-        val toValues = listOf(10, 15, 20, 25, 30, 35, 40)
-        val customRow = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        gaugeSpinner(gaugeDesignCard, getString(R.string.gauge_scale), gaugeScaleLabels, prefs.gaugeScale) {
-            prefs.gaugeScale = it
-            customRow.visibility = if (it == GradeGaugeView.SCALE_CUSTOM) View.VISIBLE else View.GONE
-        }
-        gaugeSpinner(customRow, getString(R.string.gauge_scale_from), fromValues.map { "$it %" }, fromValues.indexOf(prefs.gaugeFrom).let { if (it < 0) 2 else it }) { prefs.gaugeFrom = fromValues[it] }
-        gaugeSpinner(customRow, getString(R.string.gauge_scale_to), toValues.map { "$it %" }, toValues.indexOf(prefs.gaugeTo).let { if (it < 0) 2 else it }) { prefs.gaugeTo = toValues[it] }
-        customRow.visibility = if (prefs.gaugeScale == GradeGaugeView.SCALE_CUSTOM) View.VISIBLE else View.GONE
-        gaugeDesignCard.addView(customRow)
-        val gaugeScales = listOf(80, 90, 100, 110, 120)
-        gaugeSpinner(gaugeDesignCard, getString(R.string.gauge_text_size), gaugeScales.map { "$it %" }, gaugeScales.indexOf(prefs.gaugeTextScale).let { if (it < 0) 2 else it }) { prefs.gaugeTextScale = gaugeScales[it] }
+        val gaugeGlowCard = createCardContainer()
+        gaugeHeading(gaugeGlowCard, R.string.gauge_sec_glow)
+        gaugeSwitch(gaugeGlowCard, R.string.gauge_glow_whole, prefs.gaugeGlowWhole) { prefs.gaugeGlowWhole = it }
+        gaugeSlider(gaugeGlowCard, getString(R.string.gauge_glow_intensity), prefs.gaugeGlowIntensity) { prefs.gaugeGlowIntensity = it }
+        gaugeSlider(gaugeGlowCard, getString(R.string.gauge_glow_radius), prefs.gaugeGlowRadius) { prefs.gaugeGlowRadius = it }
 
+        // Elementos visibles: qué se muestra además del dial y el tamaño del texto
+        val gaugeShowCard = createCardContainer()
+        gaugeHeading(gaugeShowCard, R.string.gauge_sec_show)
+        gaugeSwitch(gaugeShowCard, R.string.gauge_show_dial, prefs.gaugeShowDial) { prefs.gaugeShowDial = it }
+        gaugeSwitch(gaugeShowCard, R.string.gauge_show_value, prefs.gaugeShowValue) { prefs.gaugeShowValue = it }
+        val gaugeScales = listOf(80, 90, 100, 110, 120)
+        gaugeSpinner(gaugeShowCard, getString(R.string.gauge_text_size), gaugeScales.map { "$it %" }, gaugeScales.indexOf(prefs.gaugeTextScale).let { if (it < 0) 2 else it }) { prefs.gaugeTextScale = gaugeScales[it] }
+        gaugeDivider(gaugeShowCard)
+        gaugeSpinner(gaugeShowCard, getString(R.string.gauge_show_minmax),
+            listOf(R.string.gauge_under_zone, R.string.gauge_under_minmax, R.string.gauge_under_both, R.string.gauge_under_none).map { getString(it) },
+            prefs.gaugeUnderMode) { prefs.gaugeUnderMode = it }
         val gaugeFieldsCard = createCardContainer()
         gaugeHeading(gaugeFieldsCard, R.string.gauge_sec_fields)
         val gaugeKeys = listOf(GradeGaugeDataField.STAT_NONE) + GradeGaugeView.STAT_KEYS
@@ -2720,8 +2803,10 @@ class MainActivity : Activity() {
         // ── Radar ELITE sub-features ─────────────────────────────────────────
         val eliteSubLabel = createSectionLabel(getString(R.string.label_elite_features))
         val gaugeGroupMarker = grp(tabEliteContainer, R.string.grp_gauge)
-        tabEliteContainer.addView(gaugeShowCard)
         tabEliteContainer.addView(gaugeDesignCard)
+        tabEliteContainer.addView(gaugeScaleCard)
+        tabEliteContainer.addView(gaugeGlowCard)
+        tabEliteContainer.addView(gaugeShowCard)
         tabEliteContainer.addView(gaugeFieldsCard)
 
         val ghostGroupMarker = grp(tabEliteContainer, R.string.grp_ghost_ride)

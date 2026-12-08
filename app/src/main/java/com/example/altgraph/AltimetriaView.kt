@@ -31,13 +31,22 @@ class AltimetriaView @JvmOverloads constructor(
     private var activeProgress: Float = -1f
     private var pagedBlocks: Boolean = false
 
+    // Dos datos grandes elegidos por el usuario (valor, unidad, etiqueta); null = distancia restante y tiempo a cima
+    private var statSlots: List<Triple<String, String, String>>? = null
+    // Modo puerto: color de categoría, progreso, destello de entrada y aviso de cima
+    private var climb: ClimbVisual? = null
+    // Texto secundario: gris normalmente; blanco suave sobre el fondo de categoría de un puerto
+    private var mutedNow: Int = MUTED
+    fun setClimb(c: ClimbVisual?) { climb = c }
+    fun setStatSlots(slots: List<Triple<String, String, String>>?) { statSlots = slots }
+
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
         typeface = Typeface.DEFAULT_BOLD
     }
 
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = MUTED
+        color = mutedNow
         typeface = Typeface.DEFAULT_BOLD
     }
 
@@ -45,6 +54,14 @@ class AltimetriaView @JvmOverloads constructor(
         color = Color.WHITE
         typeface = Typeface.DEFAULT_BOLD
         textAlign = Paint.Align.CENTER
+    }
+
+    // Sombra paralela opcional detrás de cifras y etiquetas (ajuste del panel)
+    private fun applyTextShadow() {
+        val on = AppPreferences.getInstance(context).textShadow
+        for (p in arrayOf(textPaint, labelPaint)) {
+            if (on) p.setShadowLayer(height * 0.012f, height * 0.008f, height * 0.012f, Color.argb(230, 0, 0, 0)) else p.clearShadowLayer()
+        }
     }
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -66,6 +83,7 @@ class AltimetriaView @JvmOverloads constructor(
         showBlockPct: Boolean = true,
         visibleBlocksCount: Int = 5,
         fontFamilyKey: String = "sans-serif-condensed",
+        numberFontKey: String = "",
         activeBlockIndex: Int = -1,
         pagedBlocks: Boolean = false,
         activeBlockProgress: Float = -1f
@@ -85,10 +103,16 @@ class AltimetriaView @JvmOverloads constructor(
         this.showBlockPercentages = showBlockPct
         this.visibleBlocksCount = visibleBlocksCount.coerceIn(1, 10)
 
+        // Etiquetas con el tipo de letra del texto; cifras, unidades y % con el de números y datos
+        val numKey = numberFontKey.ifBlank { fontFamilyKey }
         val tf = FontHelper.getTypeface(fontFamilyKey)
-        textPaint.typeface = tf
+        val ntf = FontHelper.getTypeface(numKey)
+        textPaint.typeface = ntf
         labelPaint.typeface = tf
-        blockTextPaint.typeface = tf
+        blockTextPaint.typeface = ntf
+        val tnum = if (numKey.startsWith("saira")) "tnum" else null
+        textPaint.fontFeatureSettings = tnum
+        blockTextPaint.fontFeatureSettings = tnum
 
         postInvalidate()
     }
@@ -142,10 +166,10 @@ class AltimetriaView @JvmOverloads constructor(
         canvas.drawText(value, startX, valueBase, textPaint)
         if (unit.isNotEmpty()) {
             textPaint.textSize = us
-            textPaint.color = MUTED
+            textPaint.color = mutedNow
             canvas.drawText(unit, startX + vw2 + gap2, valueBase, textPaint)
         }
-        labelPaint.color = MUTED
+        labelPaint.color = mutedNow
         labelPaint.letterSpacing = 0.08f
         drawFitted(canvas, label.uppercase(), labelPaint, cx, labelBase, labelSize, colW * 0.92f, Paint.Align.CENTER)
         labelPaint.letterSpacing = 0f
@@ -159,20 +183,39 @@ class AltimetriaView @JvmOverloads constructor(
         if (w <= 0 || h <= 0) return
 
         canvas.drawColor(BG)
-        val accent = zoneAccent()
+        applyTextShadow()
+        val cv = climb
+        mutedNow = MUTED
+        // En un puerto el color de la categoría sustituye al de la zona, con un tinte suave de fondo y una franja más gruesa
+        val accent = cv?.accent ?: zoneAccent()
         val pad = w * 0.045f
+        // El fondo del puerto sigue el color del bloque activo (el del borde blanco) y cambia con él
+        val bgAccent = accent
+        if (cv != null) {
+            fillPaint.color = Color.argb(46, Color.red(bgAccent), Color.green(bgAccent), Color.blue(bgAccent))
+            canvas.drawRect(0f, 0f, w, h, fillPaint)
+            val fl = cv.flashUntilMs - System.currentTimeMillis()
+            if (fl > 0) {
+                val a = (150f * (fl.coerceAtMost(3500L) / 3500f)).toInt().coerceIn(0, 255)
+                fillPaint.color = Color.argb(a, Color.red(bgAccent), Color.green(bgAccent), Color.blue(bgAccent))
+                canvas.drawRect(0f, 0f, w, h, fillPaint)
+            }
+        }
 
-        // Franja superior con el color de la zona de esfuerzo
+        // Franja superior con el color de la zona de esfuerzo (o de la categoría del puerto)
         fillPaint.color = accent
-        canvas.drawRect(0f, 0f, w, h * 0.03f, fillPaint)
+        canvas.drawRect(0f, 0f, w, h * (if (cv != null) 0.05f else 0.03f), fillPaint)
 
-        // Título con punto de zona
+        // Título con punto de zona (en un puerto va en blanco sobre el fondo de categoría y un poco más abajo de la franja)
         val titleSize = h * 0.07f
+        val titleBase = if (cv != null) h * 0.125f else h * 0.105f
         fillPaint.color = accent
-        canvas.drawCircle(pad + titleSize * 0.35f, h * 0.105f - titleSize * 0.32f, titleSize * 0.3f, fillPaint)
+        canvas.drawCircle(pad + titleSize * 0.35f, titleBase - titleSize * 0.32f, titleSize * 0.3f, fillPaint)
         labelPaint.color = accent
         labelPaint.letterSpacing = 0.14f
-        drawFitted(canvas, context.getString(R.string.header_climb_strategist).uppercase(), labelPaint, pad + titleSize * 1.0f, h * 0.105f, titleSize, w - 2 * pad - titleSize, Paint.Align.LEFT)
+        val titleText = if (cv != null) (context.getString(R.string.climb_mode_word) + " · " + cv.label + (cv.name?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")).uppercase()
+            else context.getString(R.string.header_climb_strategist).uppercase()
+        drawFitted(canvas, titleText, labelPaint, pad + titleSize * 1.0f, titleBase, titleSize, w - 2 * pad - titleSize, Paint.Align.LEFT)
         labelPaint.letterSpacing = 0f
 
         // Tres cifras: distancia, tiempo y pendiente media
@@ -190,10 +233,27 @@ class AltimetriaView @JvmOverloads constructor(
         val valueSize = h * 0.30f
         val labelBase = h * 0.545f
         val labelSize = h * 0.07f
-        drawStat(canvas, pad + colW * 0.5f, colW, distValue, distUnit, context.getString(R.string.label_dist_remaining), Color.WHITE, valueBase, valueSize, labelBase, labelSize)
-        drawStat(canvas, pad + colW * 1.5f, colW, timeText, "", context.getString(R.string.label_time_to_summit), Color.WHITE, valueBase, valueSize, labelBase, labelSize)
+        val chosen = statSlots
+        if (chosen != null && chosen.size >= 2) {
+            drawStat(canvas, pad + colW * 0.5f, colW, chosen[0].first, chosen[0].second, chosen[0].third, Color.WHITE, valueBase, valueSize, labelBase, labelSize)
+            drawStat(canvas, pad + colW * 1.5f, colW, chosen[1].first, chosen[1].second, chosen[1].third, Color.WHITE, valueBase, valueSize, labelBase, labelSize)
+        } else {
+            drawStat(canvas, pad + colW * 0.5f, colW, distValue, distUnit, context.getString(R.string.label_dist_remaining), Color.WHITE, valueBase, valueSize, labelBase, labelSize)
+            drawStat(canvas, pad + colW * 1.5f, colW, timeText, "", context.getString(R.string.label_time_to_summit), Color.WHITE, valueBase, valueSize, labelBase, labelSize)
+        }
         linePaint.strokeWidth = 2f
         canvas.drawLine(pad + colW, h * 0.17f, pad + colW, h * 0.55f, linePaint)
+        // Barra de progreso del puerto, bajo las cifras grandes
+        if (cv != null && cv.progress >= 0f) {
+            val bx0 = pad; val bx1 = w - pad
+            val by0 = h * 0.562f; val by1 = h * 0.58f
+            rect.set(bx0, by0, bx1, by1)
+            fillPaint.color = Color.argb(60, 255, 255, 255)
+            canvas.drawRoundRect(rect, (by1 - by0) / 2f, (by1 - by0) / 2f, fillPaint)
+            rect.set(bx0, by0, bx0 + (bx1 - bx0) * cv.progress.coerceIn(0f, 1f), by1)
+            fillPaint.color = accent
+            canvas.drawRoundRect(rect, (by1 - by0) / 2f, (by1 - by0) / 2f, fillPaint)
+        }
 
         // Bloques
         val count = min(visibleBlocksCount, nextBlocks.size)
@@ -204,7 +264,7 @@ class AltimetriaView @JvmOverloads constructor(
             context.getString(R.string.label_next_blocks, totalMeters, blockSizeMeters.toInt())
         }
         canvas.drawLine(pad, h * 0.585f, w - pad, h * 0.585f, linePaint)
-        labelPaint.color = MUTED
+        labelPaint.color = mutedNow
         labelPaint.letterSpacing = 0.05f
         drawFitted(canvas, blocksTitle.uppercase(), labelPaint, w / 2f, h * 0.69f, h * 0.085f, w - 2 * pad, Paint.Align.CENTER)
         labelPaint.letterSpacing = 0f
@@ -331,6 +391,27 @@ class AltimetriaView @JvmOverloads constructor(
             textPaint.color = Color.WHITE
             val alertText = context.getString(R.string.alert_attack) + "  ·  " + context.getString(R.string.alert_attack_sub)
             drawFitted(canvas, alertText, textPaint, w / 2f, rect.centerY() + h * 0.03f, h * 0.085f, w - 2 * pad, Paint.Align.CENTER)
+        }
+
+        if (cv != null) drawClimbOverlay(canvas, cv, w, h, pad)
+    }
+
+    // Destello de entrada al puerto (se desvanece) y aviso de cima con el tiempo empleado
+    private fun drawClimbOverlay(canvas: Canvas, cv: ClimbVisual, w: Float, h: Float, pad: Float) {
+        val now = System.currentTimeMillis()
+        if (cv.summitUntilMs > now) {
+            rect.set(pad, h * 0.17f, w - pad, h * 0.56f)
+            fillPaint.color = Color.argb(238, 13, 15, 18)
+            canvas.drawRoundRect(rect, h * 0.03f, h * 0.03f, fillPaint)
+            alertStrokePaint.color = cv.accent
+            alertStrokePaint.strokeWidth = h * 0.012f
+            canvas.drawRoundRect(rect, h * 0.03f, h * 0.03f, alertStrokePaint)
+            textPaint.color = cv.accent
+            drawFitted(canvas, context.getString(R.string.climb_summit_word), textPaint, w / 2f, h * 0.38f, h * 0.2f, w - 4 * pad, Paint.Align.CENTER)
+            val s = cv.summitSeconds
+            val time = if (s >= 3600) String.format(Locale.getDefault(), "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60) else String.format(Locale.getDefault(), "%02d:%02d", s / 60, s % 60)
+            textPaint.color = Color.WHITE
+            drawFitted(canvas, time, textPaint, w / 2f, h * 0.51f, h * 0.1f, w - 4 * pad, Paint.Align.CENTER)
         }
     }
 

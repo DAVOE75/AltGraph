@@ -11,6 +11,10 @@ class AppPreferences(context: Context) {
     /** Copia de todos los ajustes, para detectar si algo cambió entre frames. */
     val snapshot: Map<String, *> get() = prefs.all
 
+    // Tipo de letra de los números y datos (cifras, unidades, %, separadores); vacío = el mismo que el del texto
+    var numberFontKey: String
+        get() = prefs.getString("number_font_key", "") ?: ""
+        set(value) = prefs.edit().putString("number_font_key", value).apply()
     var fontFamilyKey: String
         get() = prefs.getString(KEY_FONT_FAMILY, "sans-serif-condensed") ?: "sans-serif-condensed"
         set(value) = prefs.edit().putString(KEY_FONT_FAMILY, value).apply()
@@ -380,10 +384,10 @@ class AppPreferences(context: Context) {
 
     // Gradiómetro (ELITE): métrica de cada uno de los tres campos inferiores y escala del texto (%)
     var gaugeStat1: String
-        get() = prefs.getString("gauge_stat_1", GradeGaugeView.STAT_AVG) ?: GradeGaugeView.STAT_AVG
+        get() = prefs.getString("gauge_stat_1", GradeGaugeView.STAT_HR) ?: GradeGaugeView.STAT_HR
         set(value) = prefs.edit().putString("gauge_stat_1", value).apply()
     var gaugeStat2: String
-        get() = prefs.getString("gauge_stat_2", GradeGaugeView.STAT_ELEV) ?: GradeGaugeView.STAT_ELEV
+        get() = prefs.getString("gauge_stat_2", GradeGaugeView.STAT_POWER) ?: GradeGaugeView.STAT_POWER
         set(value) = prefs.edit().putString("gauge_stat_2", value).apply()
     var gaugeStat3: String
         get() = prefs.getString("gauge_stat_3", GradeGaugeView.STAT_ASC) ?: GradeGaugeView.STAT_ASC
@@ -392,16 +396,16 @@ class AppPreferences(context: Context) {
         get() = prefs.getInt("gauge_text_scale", 100)
         set(value) = prefs.edit().putInt("gauge_text_scale", value).apply()
     var gaugeStyle: Int
-        get() = prefs.getInt("gauge_style", 0)
+        get() = prefs.getInt("gauge_style", GradeGaugeView.STYLE_DUAL)
         set(value) = prefs.edit().putInt("gauge_style", value).apply()
     var gaugeScale: Int
-        get() = prefs.getInt("gauge_scale", 0)
+        get() = prefs.getInt("gauge_scale", GradeGaugeView.SCALE_CUSTOM)
         set(value) = prefs.edit().putInt("gauge_scale", value).apply()
     var gaugeFrom: Int
-        get() = prefs.getInt("gauge_from", -20)
+        get() = prefs.getInt("gauge_from", -10)
         set(value) = prefs.edit().putInt("gauge_from", value).apply()
     var gaugeTo: Int
-        get() = prefs.getInt("gauge_to", 20)
+        get() = prefs.getInt("gauge_to", 30)
         set(value) = prefs.edit().putInt("gauge_to", value).apply()
     var gaugeAllNumbers: Boolean
         get() = prefs.getBoolean("gauge_all_numbers", true)
@@ -410,8 +414,35 @@ class AppPreferences(context: Context) {
         get() = prefs.getInt("gauge_under_mode", GradeGaugeView.UNDER_MINMAX)
         set(value) = prefs.edit().putInt("gauge_under_mode", value).apply()
     var gaugeDualKind: Int
-        get() = prefs.getInt("gauge_dual_kind", 0)
+        get() = prefs.getInt("gauge_dual_kind", GradeGaugeView.DUAL_SPEED)
         set(value) = prefs.edit().putInt("gauge_dual_kind", value).apply()
+    // Datos grandes del Estratega (izquierda y derecha): dist, time, elev, vam, grade, eta, alt
+    var strategistStatLeft: String
+        get() = prefs.getString("strategist_stat_left", "dist") ?: "dist"
+        set(value) = prefs.edit().putString("strategist_stat_left", value).apply()
+    var strategistStatRight: String
+        get() = prefs.getString("strategist_stat_right", "time") ?: "time"
+        set(value) = prefs.edit().putString("strategist_stat_right", value).apply()
+    // Modo puerto: color, avisos y datos automáticos mientras subes un puerto
+    // Sombra paralela detrás de cifras y textos del Estratega y el Clinómetro
+    var textShadow: Boolean
+        get() = prefs.getBoolean("text_shadow", false)
+        set(value) = prefs.edit().putBoolean("text_shadow", value).apply()
+    var climbModeEnabled: Boolean
+        get() = prefs.getBoolean("climb_mode", true)
+        set(value) = prefs.edit().putBoolean("climb_mode", value).apply()
+    var climbModeBeep: Boolean
+        get() = prefs.getBoolean("climb_mode_beep", true)
+        set(value) = prefs.edit().putBoolean("climb_mode_beep", value).apply()
+    var gaugeCompress: Boolean
+        get() = prefs.getBoolean("gauge_compress", true)
+        set(value) = prefs.edit().putBoolean("gauge_compress", value).apply()
+    var gaugeKnee: Int
+        get() = prefs.getInt("gauge_knee", 15)
+        set(value) = prefs.edit().putInt("gauge_knee", value).apply()
+    var gaugeKneeShare: Int
+        get() = prefs.getInt("gauge_knee_share", 75)
+        set(value) = prefs.edit().putInt("gauge_knee_share", value).apply()
     var gaugeScaleMain: Boolean
         get() = prefs.getBoolean("gauge_scale_main", true)
         set(value) = prefs.edit().putBoolean("gauge_scale_main", value).apply()
@@ -435,7 +466,7 @@ class AppPreferences(context: Context) {
         get() = prefs.getInt("gauge_side_right", 0)
         set(value) = prefs.edit().putInt("gauge_side_right", value).apply()
     var gaugeDualNeedles: Boolean
-        get() = prefs.getBoolean("gauge_dual_needles", false)
+        get() = prefs.getBoolean("gauge_dual_needles", true)
         set(value) = prefs.edit().putBoolean("gauge_dual_needles", value).apply()
     var gaugeShowDial: Boolean
         get() = prefs.getBoolean("gauge_show_dial", true)
