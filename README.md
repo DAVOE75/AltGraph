@@ -23,6 +23,7 @@ It revolutionizes traditional cycling elevation profiles by featuring a **Suite 
 
 <p align="center">
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055.png" alt="Climb mode" width="270" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055_b.png" alt="Climb mode on a steeper block" width="270" />
 </p>
 
 - **Climb mode** (Strategist and Clinometer): when a climb starts the colours follow the gradient of the active block, with an entry flash and beep, the climb name and category, a progress bar, and a "SUMMIT" banner with your time at the top. Optional text shadow. The name is read from the route climbs, the same as the climb profile.

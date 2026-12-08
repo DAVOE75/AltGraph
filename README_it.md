@@ -15,6 +15,7 @@ Rivoluziona il concetto tradizionale di altimetria ciclistica integrando una **S
 
 <p align="center">
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055.png" alt="Climb mode" width="270" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055_b.png" alt="Climb mode on a steeper block" width="270" />
 </p>
 
 - **Modalità salita** (Stratega e Clinometro): all'inizio di una salita i colori seguono la pendenza del blocco attivo, con lampo e segnale acustico d'ingresso, nome e categoria, barra di progresso e avviso «VETTA» con il tuo tempo. Ombra del testo opzionale. Il nome viene dalle salite del percorso, come il profilo della salita.

@@ -23,6 +23,7 @@ Revoluciona el concepto tradicional de altimetría ciclista incorporando una **S
 
 <p align="center">
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055.png" alt="Climb mode" width="270" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055_b.png" alt="Climb mode on a steeper block" width="270" />
 </p>
 
 - **Modo puerto** (Estratega y Clinómetro): al empezar un puerto los colores siguen la pendiente del bloque activo, con destello y pitido de entrada, nombre y categoría, barra de progreso y aviso «CIMA» con tu tiempo al coronar. Sombra de texto opcional. El nombre se lee de los puertos de la ruta, igual que el perfil del puerto.

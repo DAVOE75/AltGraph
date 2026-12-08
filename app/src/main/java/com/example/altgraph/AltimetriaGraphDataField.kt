@@ -148,9 +148,11 @@ class AltimetriaGraphDataType(extension: String) : DataTypeImpl(extension, "alti
         fun slot(key: String): Triple<String, String, String> = when (key) {
             "time" -> {
                 val t = s.timeToSummit
+                if (s.isHorizon || t <= 0L) Triple("--", "", context.getString(R.string.label_time_to_summit)) else {
                 val txt = if (t >= 3600) String.format(java.util.Locale.getDefault(), "%d:%02d:%02d", t / 3600, (t % 3600) / 60, t % 60)
                     else String.format(java.util.Locale.getDefault(), "%02d:%02d", (t % 3600) / 60, t % 60)
                 Triple(txt, "", context.getString(R.string.label_time_to_summit))
+                }
             }
             "disttop" -> {
                 val d = s.distToClimbTop ?: 0.0
@@ -196,9 +198,11 @@ class AltimetriaGraphDataType(extension: String) : DataTypeImpl(extension, "alti
                 Triple(v, u, context.getString(R.string.strat_stat_alt))
             }
             else -> {
+                if (s.isHorizon || s.remainingDistance <= 0.0) Triple("--", "", context.getString(R.string.label_dist_remaining)) else {
                 val txt = if (Units.imperial(context)) Units.distImperial(s.remainingDistance) else String.format(java.util.Locale.getDefault(), "%.1f km", s.remainingDistance / 1000.0)
                 val (v, u) = split(txt)
                 Triple(v, u, context.getString(R.string.label_dist_remaining))
+                }
             }
         }
         return if (inClimb) listOf(slot("disttop"), slot("elev")) else listOf(slot(prefs.strategistStatLeft), slot(prefs.strategistStatRight))

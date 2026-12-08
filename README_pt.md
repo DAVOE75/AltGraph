@@ -15,6 +15,7 @@ Revoluciona o conceito tradicional de altimetria de ciclismo incorporando um **C
 
 <p align="center">
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055.png" alt="Climb mode" width="270" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055_b.png" alt="Climb mode on a steeper block" width="270" />
 </p>
 
 - **Modo subida** (Estratega e Clinômetro): ao começar uma subida as cores seguem a inclinação do bloco ativo, com flash e sinal sonoro de entrada, nome e categoria, barra de progresso e aviso «CUME» com o seu tempo. Sombra de texto opcional. O nome vem das subidas da rota, tal como o perfil da subida.

@@ -15,6 +15,7 @@ Elle révolutionne le concept traditionnel de l'altimétrie cycliste en intégra
 
 <p align="center">
  <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055.png" alt="Climb mode" width="270" />
+ <img src="https://raw.githubusercontent.com/DAVOE75/ALTGRAPH/main/art/climb_mode_3055_b.png" alt="Climb mode on a steeper block" width="270" />
 </p>
 
 - **Mode col** (Stratège et Clinomètre) : au début d'un col, les couleurs suivent la pente du bloc actif, avec flash et bip d'entrée, nom et catégorie, barre de progression et bandeau « SOMMET » avec votre temps. Ombre de texte en option. Le nom vient des cols de l'itinéraire, comme le profil du col.
